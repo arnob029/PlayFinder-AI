@@ -1,0 +1,11 @@
+{
+  "page_title": "Discover Sports Facilities",
+  "filter": {
+    "location": "Location",
+    "sport": "Sport",
+    "facility_type": "Facility Type"
+  },
+  "empty": {
+    "message": "No facilities found matching your filters."
+  }
+}

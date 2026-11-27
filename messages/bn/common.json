@@ -1,0 +1,99 @@
+{
+  "brand_name": "PlayFinder AI",
+  "nav": {
+    "discover": "খুঁজুন",
+    "players": "খেলোয়াড়",
+    "matches": "ম্যাচ",
+    "login": "লগ ইন",
+    "signup": "সাইন আপ",
+    "logout": "লগ আউট",
+    "dashboard": "আমার ড্যাশবোর্ড",
+    "language_switcher_label": "ভাষা",
+    "home": "হোম",
+    "owner_dashboard": "মালিক ড্যাশবোর্ড",
+    "admin_dashboard": "অ্যাডমিন ড্যাশবোর্ড",
+    "my_profile": "আমার প্রোফাইল",
+    "settings": "সেটিংস",
+    "mock_role_switcher_label": "ভূমিকা পরিবর্তন (ডেমো)"
+  },
+  "button": {
+    "view_details": "বিস্তারিত দেখুন",
+    "book_now": "বুক করুন",
+    "join_match": "ম্যাচে যোগ দিন",
+    "create_match": "ম্যাচ তৈরি করুন",
+    "submit": "জমা দিন",
+    "cancel": "বাতিল",
+    "save": "সংরক্ষণ করুন",
+    "back": "ফিরে যান",
+    "try_again": "আবার চেষ্টা করুন",
+    "load_more": "আরও দেখুন"
+  },
+  "status": {
+    "match_open": "উন্মুক্ত",
+    "match_full": "পূর্ণ",
+    "match_in_progress": "চলমান",
+    "match_completed": "সম্পন্ন",
+    "match_verified": "যাচাইকৃত",
+    "match_cancelled": "বাতিল",
+    "match_disputed": "বিতর্কিত",
+    "booking_pending": "অপেক্ষমাণ",
+    "booking_confirmed": "নিশ্চিত",
+    "booking_rejected": "প্রত্যাখ্যাত",
+    "booking_cancelled": "বাতিল",
+    "booking_expired": "মেয়াদোত্তীর্ণ",
+    "booking_completed": "সম্পন্ন"
+  },
+  "aria": {
+    "close_menu": "নেভিগেশন মেনু বন্ধ করুন",
+    "open_menu": "নেভিগেশন মেনু খুলুন",
+    "user_avatar_menu": "ব্যবহারকারীর অ্যাকাউন্ট মেনু",
+    "notification_bell": "নোটিফিকেশন",
+    "language_switcher": "ভাষা পরিবর্তন করুন",
+    "main_navigation": "প্রধান নেভিগেশন",
+    "mobile_drawer": "নেভিগেশন ড্রয়ার",
+    "dashboard_sidebar": "ড্যাশবোর্ড নেভিগেশন",
+    "close_drawer": "নেভিগেশন ড্রয়ার বন্ধ করুন",
+    "breadcrumb": "ব্রেডক্রাম্ব",
+    "footer_navigation": "ফুটার নেভিগেশন"
+  },
+  "roles": {
+    "guest": "অতিথি",
+    "player": "খেলোয়াড়",
+    "owner": "টার্ফ মালিক",
+    "super_admin": "সুপার অ্যাডমিন",
+    "moderator": "মডারেটর"
+  },
+  "footer": {
+    "tagline": "বাংলাদেশে খেলার মাঠ খুঁজুন, টার্ফ স্লট বুক করুন এবং খেলার সাথী পান।",
+    "navigation_heading": "অন্বেষণ করুন",
+    "copyright": "PlayFinder AI — ধাপ ১.৩ ইউআই ভিত্তি",
+    "demo_notice": "শুধুমাত্র ইউআই প্রদর্শনের জন্য মক সেশন ও সিন্থেটিক ডেটা।"
+  },
+  "breadcrumb": {
+    "home": "হোম"
+  },
+  "language": {
+    "en": "EN",
+    "bn": "বাংলা",
+    "switch_to_en": "ভাষা ইংরেজিতে পরিবর্তন করুন",
+    "switch_to_bn": "ভাষা বাংলায় পরিবর্তন করুন"
+  },
+  "skill_level": {
+    "beginner": "শিক্ষানবিশ",
+    "intermediate": "মধ্যবর্তী",
+    "advanced": "উন্নত",
+    "professional": "পেশাদার",
+    "any": "যেকোনো দক্ষতা"
+  },
+  "sport": {
+    "football": "ফুটবল",
+    "cricket": "ক্রিকেট",
+    "badminton": "ব্যাডমিন্টন",
+    "basketball": "বাস্কেটবল",
+    "tennis": "টেনিস"
+  },
+  "loading": "লোড হচ্ছে…",
+  "error_generic": "কিছু একটা সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
+  "empty_generic": "কোনো ফলাফল পাওয়া যায়নি।",
+  "shell_placeholder_subtitle": "দ্বিভাষিক ভিত্তি (ইংরেজি ও বাংলা) — ধাপ ১.৩ মাইলস্টোন ৩"
+}

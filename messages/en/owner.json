@@ -1,0 +1,11 @@
+{
+  "sidebar": {
+    "facility_switcher": "Select Facility",
+    "overview": "Overview",
+    "bookings": "Bookings",
+    "availability": "Availability",
+    "promotions": "Promotions",
+    "analytics": "Analytics",
+    "settings": "Settings"
+  }
+}

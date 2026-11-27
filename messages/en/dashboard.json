@@ -1,0 +1,11 @@
+{
+  "sidebar": {
+    "overview": "Overview",
+    "matches": "My Matches",
+    "bookings": "My Bookings",
+    "favourites": "Favourite Facilities",
+    "notifications": "Notifications",
+    "my_profile": "My Profile",
+    "settings": "Settings"
+  }
+}

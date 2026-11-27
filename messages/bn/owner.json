@@ -1,0 +1,11 @@
+{
+  "sidebar": {
+    "facility_switcher": "মাঠ নির্বাচন করুন",
+    "overview": "সংক্ষিপ্ত বিবরণ",
+    "bookings": "বুকিংসমূহ",
+    "availability": "সময়সূচি",
+    "promotions": "প্রচারণা",
+    "analytics": "বিশ্লেষণ",
+    "settings": "সেটিংস"
+  }
+}

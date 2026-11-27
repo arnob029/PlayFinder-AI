@@ -1,0 +1,99 @@
+{
+  "brand_name": "PlayFinder AI",
+  "nav": {
+    "discover": "Discover",
+    "players": "Players",
+    "matches": "Matches",
+    "login": "Log In",
+    "signup": "Sign Up",
+    "logout": "Log Out",
+    "dashboard": "My Dashboard",
+    "language_switcher_label": "Language",
+    "home": "Home",
+    "owner_dashboard": "Owner Dashboard",
+    "admin_dashboard": "Admin Dashboard",
+    "my_profile": "My Profile",
+    "settings": "Settings",
+    "mock_role_switcher_label": "Switch Role (Demo)"
+  },
+  "button": {
+    "view_details": "View Details",
+    "book_now": "Book Now",
+    "join_match": "Join Match",
+    "create_match": "Create Match",
+    "submit": "Submit",
+    "cancel": "Cancel",
+    "save": "Save",
+    "back": "Back",
+    "try_again": "Try Again",
+    "load_more": "Load More"
+  },
+  "status": {
+    "match_open": "Open",
+    "match_full": "Full",
+    "match_in_progress": "In Progress",
+    "match_completed": "Completed",
+    "match_verified": "Verified",
+    "match_cancelled": "Cancelled",
+    "match_disputed": "Disputed",
+    "booking_pending": "Pending",
+    "booking_confirmed": "Confirmed",
+    "booking_rejected": "Rejected",
+    "booking_cancelled": "Cancelled",
+    "booking_expired": "Expired",
+    "booking_completed": "Completed"
+  },
+  "aria": {
+    "close_menu": "Close navigation menu",
+    "open_menu": "Open navigation menu",
+    "user_avatar_menu": "User account menu",
+    "notification_bell": "Notifications",
+    "language_switcher": "Switch language",
+    "main_navigation": "Main navigation",
+    "mobile_drawer": "Navigation drawer",
+    "dashboard_sidebar": "Dashboard navigation",
+    "close_drawer": "Close navigation drawer",
+    "breadcrumb": "Breadcrumb",
+    "footer_navigation": "Footer navigation"
+  },
+  "roles": {
+    "guest": "Guest",
+    "player": "Player",
+    "owner": "Turf Owner",
+    "super_admin": "Super Admin",
+    "moderator": "Moderator"
+  },
+  "footer": {
+    "tagline": "Discover sports facilities, book turf slots, and find players in Bangladesh.",
+    "navigation_heading": "Explore",
+    "copyright": "PlayFinder AI — Phase 1.3 UI Foundation",
+    "demo_notice": "UI-only mock session & synthetic data demonstration."
+  },
+  "breadcrumb": {
+    "home": "Home"
+  },
+  "language": {
+    "en": "EN",
+    "bn": "বাংলা",
+    "switch_to_en": "Switch language to English",
+    "switch_to_bn": "Switch language to Bangla"
+  },
+  "skill_level": {
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced",
+    "professional": "Professional",
+    "any": "Any Skill Level"
+  },
+  "sport": {
+    "football": "Football",
+    "cricket": "Cricket",
+    "badminton": "Badminton",
+    "basketball": "Basketball",
+    "tennis": "Tennis"
+  },
+  "loading": "Loading…",
+  "error_generic": "Something went wrong. Please try again.",
+  "empty_generic": "No results found.",
+  "shell_placeholder_subtitle": "Bilingual foundation (English & Bangla) — Phase 1.3 Milestone 3"
+}

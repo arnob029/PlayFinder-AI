@@ -1,0 +1,12 @@
+{
+  "discovery": {
+    "page_title": "Find Players",
+    "empty": "No players found matching your filters."
+  },
+  "profile": {
+    "matches_played": "Matches Played",
+    "match_history": "Match History",
+    "reviews": "Verified Reviews"
+  },
+  "privacy_notice": "Public profile — no private information is displayed."
+}

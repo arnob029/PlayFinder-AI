@@ -1,0 +1,11 @@
+{
+  "sidebar": {
+    "overview": "সংক্ষিপ্ত বিবরণ",
+    "matches": "আমার ম্যাচ",
+    "bookings": "আমার বুকিং",
+    "favourites": "পছন্দের মাঠ",
+    "notifications": "নোটিফিকেশন",
+    "my_profile": "আমার প্রোফাইল",
+    "settings": "সেটিংস"
+  }
+}

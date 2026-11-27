@@ -1,0 +1,19 @@
+{
+  "tabs": {
+    "about": "সম্পর্কে",
+    "amenities": "সুবিধাসমূহ",
+    "pricing": "মূল্য তালিকা",
+    "hours": "খোলার সময়",
+    "contact": "যোগাযোগ"
+  },
+  "booking": {
+    "calendar_title": "উপলব্ধ স্লট",
+    "slot_available": "উপলব্ধ",
+    "slot_booked": "বুক করা",
+    "slot_blocked": "ব্লক করা",
+    "book_cta": "এই স্লটটি বুক করুন"
+  },
+  "booking_status_context": {
+    "request_submitted": "বুকিং অনুরোধ জমা হয়েছে এবং মালিকের অনুমোদনের অপেক্ষায় রয়েছে।"
+  }
+}

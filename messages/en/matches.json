@@ -1,0 +1,32 @@
+{
+  "discovery": {
+    "page_title": "Open Matches",
+    "card_slots": "{count, plural, one {# spot remaining} other {# spots remaining}}",
+    "empty": "No open matches right now."
+  },
+  "detail": {
+    "organizer_label": "Organizer",
+    "participants_label": "Participants",
+    "venue_label": "Venue",
+    "meeting_instructions_label": "Meeting Point",
+    "join_cta": "Join this Match",
+    "request_cta": "Request to Join",
+    "review_cta": "Write a Review"
+  },
+  "create": {
+    "page_title": "Create a Match",
+    "submit_button": "Create Match"
+  },
+  "participant_status": {
+    "invited": "Invited",
+    "joined": "Joined",
+    "confirmed": "Confirmed",
+    "left": "Left",
+    "removed": "Removed"
+  },
+  "join_request_status": {
+    "pending": "Pending",
+    "rejected": "Rejected",
+    "cancelled": "Cancelled"
+  }
+}

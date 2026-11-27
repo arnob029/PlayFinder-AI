@@ -1,0 +1,32 @@
+{
+  "discovery": {
+    "page_title": "উন্মুক্ত ম্যাচ",
+    "card_slots": "{count, plural, one {#টি আসন বাকি} other {#টি আসন বাকি}}",
+    "empty": "এই মুহূর্তে কোনো উন্মুক্ত ম্যাচ নেই।"
+  },
+  "detail": {
+    "organizer_label": "আয়োজক",
+    "participants_label": "অংশগ্রহণকারী",
+    "venue_label": "ভেন্যু",
+    "meeting_instructions_label": "সাক্ষাতের স্থান",
+    "join_cta": "ম্যাচে যোগ দিন",
+    "request_cta": "যোগদানের অনুরোধ পাঠান",
+    "review_cta": "রিভিউ লিখুন"
+  },
+  "create": {
+    "page_title": "নতুন ম্যাচ তৈরি করুন",
+    "submit_button": "ম্যাচ তৈরি করুন"
+  },
+  "participant_status": {
+    "invited": "আমন্ত্রিত",
+    "joined": "যোগদানকৃত",
+    "confirmed": "নিশ্চিতকৃত",
+    "left": "ত্যাগ করেছেন",
+    "removed": "অপসারিত"
+  },
+  "join_request_status": {
+    "pending": "অপেক্ষমাণ",
+    "rejected": "প্রত্যাখ্যাত",
+    "cancelled": "বাতিলকৃত"
+  }
+}

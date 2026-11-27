@@ -1,0 +1,19 @@
+{
+  "tabs": {
+    "about": "About",
+    "amenities": "Amenities",
+    "pricing": "Pricing",
+    "hours": "Opening Hours",
+    "contact": "Contact"
+  },
+  "booking": {
+    "calendar_title": "Available Slots",
+    "slot_available": "Available",
+    "slot_booked": "Booked",
+    "slot_blocked": "Blocked",
+    "book_cta": "Book This Slot"
+  },
+  "booking_status_context": {
+    "request_submitted": "Booking request submitted and awaiting owner approval."
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "sidebar": {
+    "overview": "Overview",
+    "verification": "Facility Verification Queue",
+    "reports": "Misconduct Reports",
+    "users": "User Management",
+    "appeals": "Appeals",
+    "audit_log": "Moderation Log",
+    "analytics": "Platform Analytics"
+  }
+}
