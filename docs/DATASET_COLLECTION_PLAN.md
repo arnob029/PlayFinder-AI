@@ -19,6 +19,14 @@ Data collection must follow strict integrity, licensing, and privacy guidelines.
 
 ## 2. Geographic & Administrative Data
 
+### Discover area reference (2026-12-12)
+
+The UI uses 495 bilingual upazila records grouped by all 64 existing district identifiers. English names and district mappings come from Bangladesh Bureau of Statistics geocodes published by UN OCHA and HDX. Bangla labels come from the bilingual Bangladesh GeoCode reference. The local snapshot keeps only the English and Bangla labels and groups them by the existing district slugs. It adds selected urban localities, including Dhaka police districts and Tarabo municipality. The snapshot provides upazila coverage and selected urban areas. Neighborhood, thana and municipality coverage is partial.
+
+- [Bangladesh Bureau of Statistics / UN OCHA Bangladesh COD-AB](https://data.humdata.org/dataset/cod-ab-bgd) · [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/)
+- [Bangladesh GeoCode dataset and attribution](https://github.com/nuhil/bangladesh-geocode#data-sources) · [National Portal district list](https://bangladesh.gov.bd/views/district-list/District-List/) · [National Portal upazila list](https://bangladesh.gov.bd/views/upazila-list/)
+- [Dhaka Metropolitan Police directory](https://dmp.gov.bd/find-your-local-police/) · [LGED Tarabo municipality reference](https://oldweb.lged.gov.bd/UploadedDocument/ProjectLibraryGallery/2390/RUTDP_TAR_2024-25_W01.pdf#page=6)
+
 ### Purpose
 
 - Power location-based discovery and filtering.

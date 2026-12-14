@@ -55,7 +55,7 @@ Turf owners manage and promote their sports facilities.
 
 Administrators manage the overall platform.
 
-**Hierarchy:** Super Admin and Moderator roles (ADR-013).
+**Account role:** Super Admin (ADR-017).
 
 **Capabilities:**
 
@@ -72,21 +72,7 @@ Administrators manage the overall platform.
 - Maintain platform safety and integrity.
 - Access an admin-specific dashboard.
 
-**Proposed Admin Permission Matrix (Pending Project-Owner Approval):**
-
-| Capability | Super Admin | Moderator |
-|---|---|---|
-| Review misconduct reports & flag content | Yes | Yes |
-| Moderate inappropriate reviews/comments | Yes | Yes |
-| Resolve match completion disputes | Yes | Proposed (with escalation) |
-| Verify or reject facility listings | Yes | Proposed (or Super Admin only) |
-| Temporary user suspension | Yes | Proposed (limited duration) |
-| Permanent user ban / account deletion | Yes | No (escalate to Super Admin) |
-| Manage user appeals (final decision) | Yes | Escalated / No for own decisions |
-| Manage Moderator & Admin roles/permissions | Yes | No |
-| Access system-level analytics & audit logs | Yes | Limited (moderation metrics only) |
-
-> **Note:** Exact permission boundaries between Super Admin and Moderator require project-owner approval before Phase 2 RBAC and RLS implementation.
+Super Admin owns platform moderation, dispute resolution, appeals, account status, facility verification and audit oversight. Provision Super Admin identities through trusted operations.
 
 ---
 
@@ -96,9 +82,9 @@ Administrators manage the overall platform.
 
 **Functional Requirements:**
 
-- User registration with email (minimum).
-- User login with secure authentication.
-- Role-based account access (Player, Turf Owner, Admin).
+- Public email registration for Player and Turf Owner.
+- Secure login resolves the account role automatically.
+- Role-based access for Player, Turf Owner and Super Admin. Guests may browse permitted public pages.
 - Player and Owner profile creation and editing.
 - Profile image upload.
 - Account settings management.
@@ -307,7 +293,7 @@ Facility detail pages include:
 
 1. A player submits a misconduct report.
 2. The report is recorded with evidence and context.
-3. Moderators review the report.
+3. A Super Admin reviews the report.
 4. A decision is made.
 5. Appropriate action is taken.
 6. The affected user is notified.

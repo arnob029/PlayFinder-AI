@@ -24,14 +24,23 @@ export function Select({
   error,
   required,
   className = "",
+  "aria-describedby": externalDescribedBy,
   ...props
 }: SelectProps) {
   const generatedId = React.useId();
   const selectId = id ?? generatedId;
+
   const helperId = helperText ? `${selectId}-helper` : undefined;
   const errorId = error ? `${selectId}-error` : undefined;
-  const describedBy =
-    [errorId, helperId].filter(Boolean).join(" ") || undefined;
+
+  const describedBy = [
+    ...new Set(
+      [externalDescribedBy, errorId, helperId]
+        .filter((value): value is string => Boolean(value))
+        .flatMap((value) => value.trim().split(/\s+/))
+        .filter(Boolean),
+    ),
+  ].join(" ") || undefined;
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -64,6 +73,7 @@ export function Select({
             {placeholder}
           </option>
         ) : null}
+
         {options.map((option) => (
           <option
             key={option.value}

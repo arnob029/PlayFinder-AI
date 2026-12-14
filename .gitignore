@@ -17,10 +17,14 @@
 
 # production
 /build
+/dist/
+/.vercel/
 
 # misc
 .DS_Store
 *.pem
+*.key
+*.pfx
 
 # debug
 npm-debug.log*
@@ -30,6 +34,16 @@ yarn-error.log*
 
 # env files
 .env*
+!/.env.example
+!/services/player_synergy_ai/.env.example
+
+# Local Supabase and Python state
+/supabase/.temp/
+/supabase/.branches/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
 
 # typescript
 *.tsbuildinfo

@@ -1,18 +1,25 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
+
 import {
   Inter,
   JetBrains_Mono,
   Manrope,
   Noto_Sans_Bengali,
 } from "next/font/google";
+
 import { notFound } from "next/navigation";
+
 import { routing } from "@/lib/i18n/routing";
 import { MockAuthProvider } from "@/lib/auth/MockAuthContext";
+import { isFixtureMode } from "@/lib/supabase/config";
+import { getAccountSession } from "@/lib/auth/account-session";
+import { PlatformStoreProvider } from "@/lib/data/PlatformStoreContext";
+
 import { GlobalHeader } from "@/components/navigation/GlobalHeader";
+import { PageBackButton } from "@/components/navigation/PageBackButton";
 import { Footer } from "@/components/navigation/Footer";
-import "../globals.css";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -44,7 +51,8 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "PlayFinder AI",
-  description: "PlayFinder AI — Sports Facility Discovery & Match Platform",
+  description:
+    "PlayFinder AI - Sports Facility Discovery & Match Platform",
 };
 
 export function generateStaticParams() {
@@ -65,22 +73,25 @@ export default async function LocaleLayout({
   }
 
   setRequestLocale(locale);
-  const messages = await getMessages();
+
+  const fixtureMode = isFixtureMode();
+  const [messages, accountSession] = await Promise.all([
+    getMessages(),
+    fixtureMode ? undefined : getAccountSession(),
+  ]);
+
+  const page = <><GlobalHeader /><PageBackButton />{children}<Footer /></>;
 
   return (
-    <html
+    <div
       lang={locale}
       className={`${manrope.variable} ${inter.variable} ${notoSansBengali.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="bg-bg-canvas text-text-primary antialiased">
-        <NextIntlClientProvider locale={locale} messages={messages}>
-          <MockAuthProvider>
-            <GlobalHeader />
-            {children}
-            <Footer />
-          </MockAuthProvider>
-        </NextIntlClientProvider>
-      </body>
-    </html>
+      <NextIntlClientProvider locale={locale} messages={messages}>
+        <MockAuthProvider accountSession={accountSession}>
+          {fixtureMode ? <PlatformStoreProvider>{page}</PlatformStoreProvider> : page}
+        </MockAuthProvider>
+      </NextIntlClientProvider>
+    </div>
   );
 }

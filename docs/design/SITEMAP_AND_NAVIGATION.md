@@ -26,7 +26,7 @@
 | 11 | `/register` | Register (Player / Owner) | A | Public (redirect if authed) | noindex |
 | 12 | `/dashboard` | Player dashboard | D, F, L, M | Protected — Player | noindex |
 | 13 | `/owner/dashboard` | Owner dashboard | C, D, J, M | Protected — Turf Owner | noindex |
-| 14 | `/admin/dashboard` | Admin dashboard | I, M | Protected — Super Admin / Moderator | noindex |
+| 14 | `/admin/dashboard` | Admin dashboard | I, M | Protected — Super Admin | noindex |
 
 ### 1.2 Route Hierarchy (Parent → Child)
 
@@ -156,7 +156,7 @@ Drawer slides in from the left side. Overlay background dims the page content.
 | Moderation Log | `/admin/dashboard#moderation-log` |
 | Platform Analytics | `/admin/dashboard#analytics` |
 
-**Super Admin vs. Moderator access:** Per the proposed permission matrix in `PRODUCT_REQUIREMENTS.md` §1.3 — exact permission boundaries require owner approval before Phase 2 RBAC implementation. Sidebar items may be conditionally hidden based on role.
+Super Admin access follows ADR-017. Protected data requires an active authenticated Super Admin account.
 
 ### 2.6 Breadcrumbs
 

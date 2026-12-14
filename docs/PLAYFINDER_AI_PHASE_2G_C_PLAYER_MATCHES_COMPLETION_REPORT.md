@@ -1,0 +1,71 @@
+# PlayFinder AI Phase 2G-C | Connected Players and Matches
+
+**2026-12-13, Asia/Dhaka. GO for local review and authenticated acceptance. NO-GO for hosted migration or website release.** The connected Player projection, pagination and core Match writes are implemented. Migration 011 passed on disposable native Supabase. The website builds and public HTTP checks passed in both locales. Hosted staging and authenticated browser workflows remain unverified.
+
+## Resolved blockers
+
+| Blocker and root cause | Implementation and evidence |
+|---|---|
+| Migration 008's public Player RPC returned only username, name and skill. The application fetched at most 100 rows and searched that bounded result. | Migration 011 adds `search_community_players` and `get_community_player`. The server applies search, skill, sport, sport-specific position and district filters before a stable username cursor. The UI requests 26 records, displays up to 25, and retains filters on page links. Profile lookup uses its own RPC and can find records beyond page one. Native tests walked six pages across 130 public players and independently looked up record 130. |
+| Public sports, position and location fields were missing. Direct player tables carry private or freely entered data. | The projection publishes sports derived from existing sport associations, canonical positions grouped by sport, and a canonical Bangladeshi preferred district when available. Unrecognized private/free-form districts are omitted. Area, contact, account identifiers, availability, consent and private profile attributes stay outside the projection. Suspended and email-unconfirmed Player profiles are excluded. Native tests covered cricket and football on one profile, cross-sport filter rejection and omission of private field sentinels. |
+| Migration 008 denied browser roles direct match writes. The connected Create route had no approved backend operation, and match detail could only retrieve participation. | Migration 011 adds `create_community_match`, `list_community_join_requests` and `change_community_participation`. An active Player can create an Open match and request to join an upcoming match. The organizer can view that match's pending requests and confirm participants. Joined and Confirmed players can leave. Explicit status, caller identity and capacity checks are applied after a match row lock. The existing Tier 3 RPC grants venue and instructions to the organizer and confirmed participants. |
+| Phase 2F found a hardcoded Bangla document language on English routes and three corrupted Bangla labels. A standalone Phase 2G-A report was absent. | The root resolves the document language through next-intl. Corrected the section fallback and Admin sidebar booking and contact request labels. EN and BN HTTP responses asserted the corresponding `html lang`. |
+
+New public matches store only a validated district in public location fields. Private venue and meeting instructions are saved in `match_private_details` in the creation transaction. The RPCs derive the actor from `auth.uid()` with an active Player role, scope organizer access to the target match, and grant no new direct browser access to the tables. This phase retains public and signed-in participation summaries, the existing Tier 3 venue boundary, and the separate fixture path. The application uses a request-scoped session client for every connected mutation.
+
+## Changed files
+
+| File | Purpose |
+|---|---|
+| `supabase/migrations/011_connected_community.sql` | Forward projection and write RPCs using the existing profiles, sport, match, member and private-detail tables. Adds a private helper and view, with explicit function grants. |
+| `supabase/tests/connected_community.sql` | Transaction-scoped synthetic native database tests for pagination, privacy, grants and authorization. |
+| `src/lib/data/services/connected-players.ts` | Projected directory cursor and dedicated profile lookup. |
+| `src/components/player/ConnectedPlayers.tsx` | Localized filters, preferred sports, positions and district, cursor links and separate lookup failure. |
+| `src/lib/data/services/connected-matches.ts` | Connected sport options, authorization-derived capabilities and scoped organizer requests. |
+| `src/lib/data/services/community-match-actions.ts` | Session-checked Server Actions for creation and participation, parameter validation and localized route refresh. |
+| `src/components/matches/ConnectedMatches.tsx` | Creation and participation controls and error handling in connected route components. |
+| `src/components/matches/ConnectedMatchWrites.tsx` | Localized forms with submission state and private venue inputs. |
+| `src/lib/data/__tests__/connected-community.test.tsx` | Projection, cursor, profile, venue, creation rendering and participation authorization tests. |
+| `src/app/layout.tsx` | Resolves the document language for the current request. |
+| `messages/en/players.json`, `messages/bn/players.json` | Localized district, profile lookup and pagination states. |
+| `messages/en/matches.json`, `messages/bn/matches.json` | Localized participation actions, outcome states and district visibility copy. |
+| `messages/bn/common.json`, `messages/bn/admin.json` | Repairs the Phase 2F Bangla placeholders. |
+| `docs/CURRENT_PROJECT_STATUS.md`, `docs/CHANGELOG.md`, `docs/PLAYFINDER_AI_PHASE_2G_C_PLAYER_MATCHES_COMPLETION_REPORT.md` | Continuity, changelog and evidence. |
+
+Migration 011 SHA-256 is `dfa1e8bf2d9d9555dc8cd7dc82936b790f7d09d9360a3a15360c23f8c814084a`. Migrations 001–010 byte-match the Phase 2E payload. The original seal verification passed for all 189 payload entries, including 172 website files and ten migrations. Migration 011 and the current application candidate are outside that approved artifact. `git --no-optional-locks ls-files -- supabase/migrations` still returned no tracked migration paths. A new reviewed release manifest must enumerate and pin the exact SQL and compatible website source. [Phase 2E seal and procedures](./PLAYFINDER_AI_PHASE_2E_RELEASE_SEAL_REPORT.md)
+
+## Verification
+
+The website commands ran on copies under `D:\Playfinder_AI\.next\phase2gc-fixture-iMMdoK` and `D:\Playfinder_AI\.next\phase2gc-connected-IDeFro`, using installed dependencies, empty npm configs, an allowlisted process environment, local font fixtures and loopback-only networking. The local runner was `C:\Users\User\AppData\Local\Temp\playfinder-phase2gc-UpI58n\checks.cjs`.
+
+| Exact command | Result |
+|---|---|
+| `npm.cmd exec --offline -- next typegen` | Exit 0. Route types generated. |
+| `npm.cmd exec --offline -- tsc --noEmit --incremental false` | Exit 0. Initial run detected a dynamic sport-key typing error that was corrected. |
+| `npm.cmd test` | Exit 0. **149 passed in 16 files**, including 19 connected community tests. The initial run exposed an async component rendering issue in the Jsdom test harness. Rendering the already-resolved translations fixed the test and avoided repeated translation lookups. |
+| `npm.cmd run lint` | Exit 0. Zero errors and one existing `ImageUploadField.tsx` image optimization warning. An initial React purity rule failure was fixed by computing the eligibility flag in the service. |
+| `npm.cmd run build -- --webpack`, separately in fixture and synthetic connected modes | Both exit 0. Both compiled, passed TypeScript and completed the 29-entry generation phase. The final route table lists dynamic server rendering. Existing middleware convention deprecation remained. |
+| `node 'C:\Users\User\AppData\Local\Temp\playfinder-phase2gc-UpI58n\community-smoke.cjs' smoke fixture` | Exit 0. Fixture Player profiles, Match details and listing/creation shells responded in EN and BN. |
+| `node 'C:\Users\User\AppData\Local\Temp\playfinder-phase2gc-UpI58n\community-smoke.cjs' smoke connected` | Exit 0. EN/BN Home, Discover and its location route, facility details, Player list/detail, Match list/detail, guest Create, About, Login and Register responded with 200. Player, Owner and Super Admin dashboards rendered their guest guards. Root language redirect and missing-token Auth callback returned the expected 307 responses. Private sentinel data was absent on public community pages. An unavailable Player RPC produced an alert without fixture results. |
+| `node 'C:\Users\User\AppData\Local\Temp\playfinder-phase2e-a3mcxvn4.rty\seal.cjs' verify 'D:\Playfinder_AI\dist\playfinder-ai-phase-2e-aa2b3804d5343549' 'aa2b3804d534354936d1c15a9afac6c77fb74f6eb903a297f3590716129a2357'` | Exit 0. Verified 189 sealed payload entries. PowerShell `Get-FileHash` also verified the same ten SQL files against the repository copies. |
+| `git --no-optional-locks diff --check` | Exit 0. Working-copy line-ending warnings were emitted. This Git command does not check untracked file content. |
+
+Native checks ran through WSL Ubuntu 24.04 on the unpublished disposable `supabase_db_playfinder-ai-native-recovery-k5sgui` and `supabase_rest_playfinder-ai-native-recovery-k5sgui` containers. PostgreSQL reported **17.12**. The Linux Supabase CLI was pinned at **3.6.0** and matched the Phase 2E Linux digest `3451936986c6d57470abe8237dbb8cfc4e7bf503aa37be23dc1ee2c672c6da5b`.
+
+| Native command or HTTP probe | Actual result |
+|---|---|
+| `supabase migration up --local --workdir /tmp/playfinder-integrity`, `supabase migration list --local --workdir /tmp/playfinder-integrity`, then the same `migration up` again | All exit 0. Applied 011 after the existing 001–010 chain. Local files and ledger listed 001–011. Repeat reported that the local database was up to date. A direct final ledger query returned exactly 001–011. |
+| `docker exec -i supabase_db_playfinder-ai-native-recovery-k5sgui psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres < /mnt/d/Playfinder_AI/supabase/tests/connected_community.sql` | Exit 0. Covered public projection, six cursor pages, direct record 130, forbidden writes, Owner and suspended actors, organizer-only confirmation, capacity, private venue authorization before confirmation and after leaving, and Asia/Dhaka conversion. Fixtures rolled back. Final test-profile count was zero. The first two attempts exposed issues in the test assertions around private schema visibility and read ordering after writes. The corrected suite passed without modifying migration 011. |
+| `docker exec -i supabase_db_playfinder-ai-native-recovery-k5sgui psql -Xq -v ON_ERROR_STOP=1 -U postgres -d postgres < /mnt/d/Playfinder_AI/supabase/tests/<suite>.sql` | `phase_1_authorization` and `owner_facility_persistence` exited 0. `account_and_privacy` stopped on `permission denied for function current_user_role`, and the wrapper returned exit 1. That legacy suite targets 001–007, and 008 intentionally revokes the grant it expects. The current authenticated role still lacks execute permission. [Legacy suite baseline](./SUPABASE_PHASE_2A_PRE_EXECUTION_REHEARSAL_REPORT.md) |
+| Anonymous `curl` within Docker to `http://supabase_rest_playfinder-ai-native-recovery-k5sgui:3000` | `GET /rpc/search_community_players?p_limit=2` and `GET /rpc/get_community_player?p_username=nonexistent` returned HTTP 200 with empty arrays after fixture rollback. `GET /player_profiles?select=user_id`, `GET /rpc/get_match_tier3_details?p_match_id=12345678-1234-4234-8234-123456789abc` and `POST /rpc/create_community_match` returned HTTP 401 with code `42501`. |
+
+Native actor tests used role changes and synthetic session claims. Anonymous REST reached real local PostgREST. Website connected probes reached a local stub. Authenticated browser submissions, signed-token REST, concurrent multi-session capacity stress, and a migration 011 interruption drill were outside the executed checks. The two disposable containers were stopped at the end of verification.
+
+## Remaining work and release gate
+
+1. **Restore the catalog and verify public staging.** The last verified hosted result was an empty application schema and `PGRST205` for `public.facility_catalog`. Phase 2F traced that failure to Home, both Discover routes and facility details. The local healthy-catalog control verifies rendering. It supplies no evidence of current hosted schema, availability or running build identity. Request the owner's separate metadata-only staging inventory approval, name the operator and record preservation, tested recovery and isolation before asking for migration approval.
+2. **Review a separate migration 011 release.** Pin the forward SQL and its compatible application build. Keep the 001–010 seal intact. Reconcile the ledger and expected objects before and after each authorized checkpoint. Phase 2B demonstrated a possible object/ledger split at 010. Stop and preserve evidence on any ledger or object mismatch and use the approved recovery procedure before any separately authorized retry.
+3. **Accept real connected workflows.** Verify authenticated Player and organizer browser actions in both locales and exercise simultaneous capacity claims. Then verify registration/confirmation, booking availability and reservation lifecycle, two-Owner and staff isolation, and contact intake. The completed HTTP checks covered public and guest paths. Moderator has no separately registered role or dashboard under ADR-017. [Phase 2F route inventory](./PLAYFINDER_AI_PHASE_2F_FULL_FRONTEND_DIAGNOSIS_REPORT.md)
+4. **Complete adjacent product work when scoped.** A separate preferred-sport setting without a sport association and a connected profile preference editor remain pending. Displaying more precise location requires approved structured data and privacy rules. Match invitations, cancellation or editing, facility booking linkage, and reviews are outside the core create/join/confirm/leave interfaces. Existing Phase 2F gaps in catalog exception recovery, account recovery, broader moderation and provider/browser acceptance remain.
+
+**Completed locally:** Player projection, directory pagination and lookup, Match creation and core participation, and the confirmed locale fixes. **Partially verified:** connected website behavior with an anonymous synthetic API and native database role tests. **Pending:** preservation approval, authenticated end-to-end acceptance, staging repair and deployment.

@@ -111,7 +111,7 @@ Next.js server-side functionality serves as the primary backend:
 
 - **Supabase Row Level Security (RLS)** — enforced for all tables.
 - **Server-side authorization** — layered on top of RLS for sensitive actions.
-- **Role-based policies** — Player, Turf Owner, Super Admin, Moderator.
+- **Role-based policies** — Player, Turf Owner and Super Admin.
 
 ### Key Database Constraints
 
@@ -129,7 +129,7 @@ Next.js server-side functionality serves as the primary backend:
 |---------|---------------|
 | **Provider** | Supabase Auth |
 | **Methods** | Email/password (minimum) |
-| **Roles** | Player, Turf Owner, Super Admin, Moderator |
+| **Roles** | Player, Turf Owner and Super Admin. Guests use anonymous public access. |
 | **Session management** | Supabase session handling |
 | **Route protection** | Next.js middleware + server-side checks |
 | **RLS integration** | Auth user ID used in Row Level Security policies |

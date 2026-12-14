@@ -1,19 +1,72 @@
 {
+  "no_verified_pin": "This facility has no verified map pin.",
+  "back_to_discover": "Back to Facilities",
+  "save_favourite": "Save to Favourites",
+  "saved_favourite": "Saved",
+  "no_images": "No facility images uploaded yet",
+  "no_rating": "No rating yet",
+  "reviews_count": "{count, plural, one {# review} other {# reviews}}",
+  "under_construction_title": "Upcoming / Under Construction",
+  "under_construction_desc": "Expected opening date: {date}. Booking is not active until verification completes.",
   "tabs": {
     "about": "About",
+    "sports": "Sports",
     "amenities": "Amenities",
     "pricing": "Pricing",
     "hours": "Opening Hours",
-    "contact": "Contact"
+    "location": "Location",
+    "contact": "Business Contact",
+    "reviews": "Facility Reviews",
+    "promotions": "Promotions & Events"
   },
+  "closed": "Closed",
+  "minutes": "minutes",
+  "no_amenities": "No amenity information listed.",
+  "no_hours": "Opening hours not configured yet.",
+  "no_pricing": "Free access or pricing not configured.",
+  "no_reviews": "No verified facility reviews yet.",
   "booking": {
-    "calendar_title": "Available Slots",
+    "loading_slots": "Loading booking slots…",
+    "slots_unavailable": "Booking slots could not be loaded.",
+    "retry_slots": "Retry loading slots",
+    "manage_confirm": "Confirm booking",
+    "manage_reject": "Reject booking",
+    "manage_cancel": "Cancel booking",
+    "manage_error": "The booking could not be changed. Check its current status.",
+    "manage_unavailable": "Bookings are temporarily unavailable.",
+    "facility_unavailable": "Facility unavailable",
+    "manage_status": {
+      "Pending": "Pending",
+      "Confirmed": "Confirmed",
+      "Rejected": "Rejected",
+      "Cancelled": "Cancelled",
+      "Expired": "Expired",
+      "Completed": "Completed"
+    },
+    "slot_unavailable": "This slot could not be reserved. Check the latest availability and try again.",
+    "calendar_title": "Book a Slot",
+    "mode_request": "Request Booking — owner approval required",
+    "mode_instant": "Instant Booking — confirmed automatically",
+    "date_label": "Select Date",
+    "duration_label": "Slot Duration",
+    "custom_duration": "Custom (min)",
     "slot_available": "Available",
+    "slot_selected": "Selected",
     "slot_booked": "Booked",
     "slot_blocked": "Blocked",
-    "book_cta": "Book This Slot"
+    "slot_expired": "Expired",
+    "no_slots": "No booking slots available for this date.",
+    "notes_label": "Notes for turf owner (optional)",
+    "notes_placeholder": "e.g. 5v5 practice match, bib rental needed...",
+    "book_cta": "Book This Slot",
+    "request_cta": "Submit Booking Request",
+    "login_required": "Log in as a player to book a turf slot.",
+    "login_cta": "Log In to Book",
+    "payment_mvp_note": "Online payment is deferred for MVP — no payment is charged here.",
+    "create_match_cta": "Create Match from Booking"
   },
   "booking_status_context": {
-    "request_submitted": "Booking request submitted and awaiting owner approval."
+    "request_submitted": "Booking request submitted and awaiting owner approval (Status: Pending).",
+    "instant_confirmed": "Slot reserved and confirmed! Booking ID: {bookingId}."
   }
 }

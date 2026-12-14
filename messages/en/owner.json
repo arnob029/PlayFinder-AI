@@ -1,5 +1,70 @@
 {
+  "facilities": {
+    "heading": "Manage facilities",
+    "create_title": "New facility",
+    "edit_title": "Edit facility",
+    "select_facility": "Choose a facility",
+    "name": "Facility name",
+    "description": "Description",
+    "address": "Public business address",
+    "phone": "Public business phone (optional)",
+    "email": "Public business email (optional)",
+    "latitude": "Latitude (optional)",
+    "longitude": "Longitude (optional)",
+    "division": "Division",
+    "district": "District",
+    "area": "Area or upazila",
+    "choose": "Select an option",
+    "facility_type": "Facility type",
+    "ground_type": "Ground type",
+    "booking_mode": "Booking mode",
+    "manual_location": "Enter a public facility address. Coordinates are optional and must be provided as a pair for a map pin.",
+    "sports": "Sports (select at least one)",
+    "amenities": "Amenities (optional)",
+    "taxonomy_unavailable": "Sports are unavailable. The listing cannot be saved right now.",
+    "submit": "Submit for verification",
+    "save_edit": "Save changes",
+    "saving": "Saving facility…",
+    "saved_new": "Facility saved and pending verification.",
+    "saved_edit": "Facility changes saved.",
+    "invalid": "Check the required fields, location, sport and contact details.",
+    "denied": "You do not have access to save this facility.",
+    "unavailable": "Facility management is unavailable. Please try again later.",
+    "image_preview": "Image preview",
+    "image_local": "Images are previewed on this device only. They are not saved or sent with the facility.",
+    "select_images": "Select images",
+    "remove_image": "Remove image",
+    "status": {
+      "pending_verification": "Pending verification",
+      "active": "Approved",
+      "suspended": "Suspended · not listed",
+      "under_construction": "Under construction"
+    },
+    "option": {
+      "commercial_turf": "Commercial turf",
+      "public_playground": "Public playground",
+      "other": "Other",
+      "indoor_turf": "Indoor turf",
+      "outdoor_turf": "Outdoor turf",
+      "request": "Request booking",
+      "instant": "Instant booking",
+      "unspecified": "Unspecified"
+    }
+  },
+  "published_slots": {
+    "heading": "Published booking slots",
+    "start": "Starts ({timezone})",
+    "duration": "Minutes",
+    "price": "Price (BDT)",
+    "update": "Update slot",
+    "publish": "Publish slot",
+    "saved": "Slot saved.",
+    "error": "The slot could not be saved. Check the values and try again.",
+    "unavailable": "Published slots are unavailable.",
+    "empty": "There are no facilities available for publishing slots."
+  },
   "sidebar": {
+    "facilities": "Manage facilities",
     "facility_switcher": "Select Facility",
     "overview": "Overview",
     "bookings": "Bookings",
@@ -7,5 +72,24 @@
     "promotions": "Promotions",
     "analytics": "Analytics",
     "settings": "Settings"
+  },
+  "title": "Turf Owner Dashboard",
+  "auth_required": "Log in as a Turf Owner to manage facilities and bookings.",
+  "sections": {
+    "overview": "Facility Overview",
+    "manage_facility": "Add / Edit Facility & Images",
+    "bookings": "Booking Requests & Schedule",
+    "availability": "Slot Blocking & Availability",
+    "promotions": "Promotions & Events",
+    "analytics": "Facility Analytics",
+    "settings": "Owner Settings"
+  },
+  "actions": {
+    "approve": "Approve",
+    "reject": "Reject",
+    "block_slot": "Block / Unblock Slot",
+    "add_facility": "Register New Facility",
+    "publish_promo": "Submit Promotion",
+    "save_settings": "Save Facility Settings"
   }
 }

@@ -113,6 +113,7 @@ Public. No authentication required.
 | **Filter Sidebar / Top Filter Bar** | Location (division → district → area), sport category, facility type (commercial turf / public playground / other), price range, distance (when GPS available), availability filter. |
 | **Results Area** | Toggle between list view (facility cards) and map view (Leaflet map with facility pins). Active view preference stored in URL param or state. |
 | **Facility Card (List View)** | Facility name, type badge (Verified / Playground / Other), sport categories, area & district, price range, rating snippet, thumbnail image, "View Details" link. |
+| **Compare Facilities** | Select up to three public listings from the results. Compare location, type, status, sports, amenities, starting price and rating. Selections stay on the page when filtering or switching views, with controls to remove or clear them. The cards stack on narrow screens. Fixture mode labels synthetic data. |
 | **Map View** | Leaflet map centered on selected area or user GPS. Facility pins color-coded by type. Click pin → map popover with facility summary + "View Details" link. |
 | **Empty / No Results** | "No facilities found in this area yet. [Adjust your filters] or [browse all]." |
 | **Breadcrumb** | Home → Discover |
@@ -699,7 +700,7 @@ noindex. `<title>`: `Log In — PlayFinder`
 
 ```typescript
 interface LoginPayload { email: string; password: string; }
-interface LoginResponse { role: 'player' | 'owner' | 'admin' | 'moderator'; redirectTo: string; }
+interface LoginResponse { role: 'player' | 'owner' | 'super_admin'; redirectTo: string; }
 ```
 
 ---
@@ -885,13 +886,13 @@ interface OwnerBookingSummary {
 ## Route 14 — `/admin/dashboard` (Admin Dashboard)
 
 ### Purpose
-Platform administration and moderation interface for Super Admin and Moderator roles.
+Platform administration and moderation interface for Super Admin.
 
 ### Access Rule
-**Protected — Super Admin or Moderator.** All other roles → their dashboard or `/login`.
+**Protected — Super Admin.** Signed-out users can reach the login page.
 
 > [!NOTE]
-> Exact permission boundaries between Super Admin and Moderator are pending project-owner approval (see `PRODUCT_REQUIREMENTS.md §1.3`). This spec covers the full surface; individual items may be conditionally hidden by role in Phase 2 RBAC implementation.
+Account roles and authorization follow ADR-017.
 
 ### Layout Zones
 

@@ -1,4 +1,18 @@
 {
+  "community_notifications": {
+    "heading": "Match notifications",
+    "empty": "You have no match notifications.",
+    "unavailable": "Match notifications are unavailable.",
+    "read": "Read",
+    "mark_read": "Mark as read",
+    "mark_failed": "The notification could not be marked as read.",
+    "match_invited": "You were invited to a match.",
+    "match_invitation_declined": "A player declined your match invitation.",
+    "match_confirmed": "The organizer confirmed your place.",
+    "match_join_requested": "A player requested to join your match.",
+    "match_player_left": "A player left your match.",
+    "match_updated": "The organizer updated your match."
+  },
   "sidebar": {
     "overview": "Overview",
     "matches": "My Matches",
@@ -7,5 +21,32 @@
     "notifications": "Notifications",
     "my_profile": "My Profile",
     "settings": "Settings"
+  },
+  "title": "Player Dashboard",
+  "auth_required": "Please log in as a Player to view your dashboard.",
+  "sections": {
+    "overview": "Activity Overview",
+    "profile": "Sports Profile & Positions",
+    "matches": "Upcoming Matches & Invitations",
+    "bookings": "Booking History",
+    "history": "Match History",
+    "favourites": "Favourite Facilities",
+    "notifications": "Notifications",
+    "ratings": "Reputation & Ratings",
+    "settings": "Settings & Privacy"
+  },
+  "actions": {
+    "mark_all_read": "Mark all read",
+    "save_profile": "Save Profile",
+    "saved_notice": "Profile & privacy preferences updated.",
+    "cancel_booking": "Cancel Booking",
+    "create_match_from_booking": "Create Match",
+    "accept": "Accept",
+    "decline": "Decline",
+    "logout": "Log Out"
+  },
+  "privacy": {
+    "contact_consent": "Allow confirmed match organizers/participants to view my optional contact preference",
+    "ai_consent": "Allow anonymized match features for Player Synergy AI prototype scoring"
   }
 }

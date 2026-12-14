@@ -51,23 +51,17 @@ const SUPER_ADMIN_SIDEBAR_ITEMS: SidebarItem[] = [
   { labelKey: "analytics", anchor: "#analytics" },
 ];
 
-const MODERATOR_SIDEBAR_ITEMS: SidebarItem[] = [
-  { labelKey: "overview", anchor: "" },
-  { labelKey: "verification", anchor: "#facilities" },
-  { labelKey: "reports", anchor: "#reports" },
-  { labelKey: "appeals", anchor: "#appeals" },
-  { labelKey: "audit_log", anchor: "#moderation-log" },
-];
-
 const MOCK_OWNER_FACILITIES =
   MOCK_OWNER_DASHBOARD_BY_FACILITY["mock-fac-1"].facilities;
 
 export interface DashboardSidebarProps {
+  connected?: boolean;
   selectedFacilityId?: string;
   onFacilityChange?: (facilityId: string) => void;
 }
 
 export function DashboardSidebar({
+  connected = false,
   selectedFacilityId,
   onFacilityChange,
 }: DashboardSidebarProps) {
@@ -91,7 +85,7 @@ export function DashboardSidebar({
   }
 
   const { items, namespace, basePath, showFacilitySwitcher } =
-    getSidebarConfig(session.role, session.username);
+    getSidebarConfig(session.role, session.username, connected);
 
   const tNamespace = useTranslations(namespace);
 
@@ -160,6 +154,7 @@ export function DashboardSidebar({
 
 /** Responsive mobile tab strip for < lg breakpoints */
 export function DashboardTabStrip({
+  connected = false,
   selectedFacilityId,
   onFacilityChange,
 }: DashboardSidebarProps) {
@@ -183,7 +178,7 @@ export function DashboardTabStrip({
   }
 
   const { items, namespace, basePath, showFacilitySwitcher } =
-    getSidebarConfig(session.role, session.username);
+    getSidebarConfig(session.role, session.username, connected);
 
   const tNamespace = useTranslations(namespace);
 
@@ -245,6 +240,7 @@ export function DashboardTabStrip({
 function getSidebarConfig(
   role: string,
   username: string | null,
+  connected: boolean,
 ): {
   items: SidebarItem[];
   namespace: string;
@@ -254,28 +250,32 @@ function getSidebarConfig(
   switch (role) {
     case "owner":
       return {
-        items: OWNER_SIDEBAR_ITEMS,
+        items: connected ? [
+          OWNER_SIDEBAR_ITEMS[0],
+          { labelKey: "facilities", anchor: "#manage-facilities" },
+          OWNER_SIDEBAR_ITEMS[1],
+          OWNER_SIDEBAR_ITEMS[2],
+          OWNER_SIDEBAR_ITEMS[5],
+        ] : OWNER_SIDEBAR_ITEMS,
         namespace: "owner",
         basePath: "/owner/dashboard",
-        showFacilitySwitcher: true,
+        showFacilitySwitcher: !connected,
       };
     case "super_admin":
       return {
-        items: SUPER_ADMIN_SIDEBAR_ITEMS,
-        namespace: "admin",
-        basePath: "/admin/dashboard",
-        showFacilitySwitcher: false,
-      };
-    case "moderator":
-      return {
-        items: MODERATOR_SIDEBAR_ITEMS,
+        items: connected ? [
+          SUPER_ADMIN_SIDEBAR_ITEMS[0],
+          SUPER_ADMIN_SIDEBAR_ITEMS[1],
+          { labelKey: "bookings", anchor: "#bookings" },
+          { labelKey: "contact_requests", anchor: "#contact-requests" },
+        ] : SUPER_ADMIN_SIDEBAR_ITEMS,
         namespace: "admin",
         basePath: "/admin/dashboard",
         showFacilitySwitcher: false,
       };
     default:
       return {
-        items: getPlayerSidebarItems(username),
+        items: getPlayerSidebarItems(username).filter((item) => !connected || ["", "#bookings", "#settings"].includes(item.anchor)),
         namespace: "dashboard",
         basePath: "/dashboard",
         showFacilitySwitcher: false,

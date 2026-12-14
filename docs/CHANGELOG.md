@@ -14,6 +14,260 @@ All meaningful project changes are recorded here in reverse chronological order.
 
 ---
 
+## 2026-12-14 — Owner confirmed complete staging facility intake
+
+- Recorded the owner's manual import and independent read-only verification of all 20 pending facilities, with zero missing, zero publication, zero map pins and zero bookable slots. Preserved the original SQL and earlier failure and rehearsal evidence.
+- Corrected mobile menu handling when switching to desktop so the hidden drawer releases its document scroll lock. Added a regression test for restored vertical scrolling.
+- Verified 12 localized Player/Matches wheel-scroll cases and two viewport transitions in Chrome. The production build, 311 tests and source integrity checks passed. Prepared the accumulated implementation for a private GitHub push and staging Vercel deployment.
+
+## 2026-12-14 — Manual Dashboard facility intake prepared and rehearsed
+
+- Prepared a complete guarded SQL Editor script for the 15 missing Appendix A records. It verifies the saved staging baseline and actual slug uniqueness, preserves existing rows and sports, and keeps all candidates pending with null coordinates and no bookable slots.
+- Disposable PostgreSQL verified the first insert, a completed rerun, 20 persisted readbacks, duplicate-identity rollback and unchanged existing rows and ledger. Staging awaits owner execution and readback. Automated hosted import attempts were stopped.
+
+## 2026-12-14 — Full pending intake and deployment preparation
+
+- Preserved all 20 owner-supplied facility rows and rehearsed an atomic pending expansion, duplicate gate and exact readback. Corrected PowerShell array handling. Staging readback after a later CLI write failure still showed the original five rows.
+- Prepared private source publishing, the Vercel staging website build, isolated Python 3.14 model packaging, target-bound environment validation and a deployed website smoke test. The model and migrations 001–015 retained their verified bytes. No production connection or deployment occurred.
+
+## 2026-12-14 — Connected Match edits, in-app notifications and verified map pins
+
+- Added organizer-scoped edits, transactional match notifications, a private recipient inbox and audited facility map-pin review. The 014 and 015 drafts and exact candidate scopes were resealed after the disposable rehearsal. Staging remains at 012.
+- Distinguished failed booking-slot requests from empty availability and shared the strict compatibility feature contract between the UI and gateway. Recorded source conflicts that keep facility pins pending and the consented inputs required for future personal recommendations.
+
+## 2026-12-14 — Staging input recovery and local acceptance continuation
+
+- Preserved the failed Auth attempt and separated role, roster address and masked password collection. Verified the repaired flow with 14 PowerShell 5.1 input checks. The corrected live attempt was rejected by staging Auth.
+- Added the model-backed compatibility form, Owner event submission and audited Super Admin publication and removal. The production build, 296 tests and disposable 012–015 checkpoints passed. Headless Chrome verified 36 localized renders across three viewport widths and the actual model form. Recorded the exact forward draft scopes. Staging remains at 012.
+
+## 2026-12-14 — Supplied model verified and Community workflows rehearsed
+
+- Verified the exact owner-supplied Random Forest artifact through FastAPI and Next.js. Added localized Player preferences, Match invitations and Event enrollment with disposable 013–015 database verification. The forward drafts remain unapplied on staging.
+
+## 2026-12-14 — Local acceptance repairs and first staging venue intake
+
+- Added localized password recovery, repaired malformed route and direction requests, and made connected scoring report unavailable inference. Added a disposable booking conflict regression and imported the first five corroborated Appendix A facilities as pending. Recorded acceptance evidence and remaining dependencies.
+
+## 2026-12-14 — Migration 012 applied and verified on staging
+
+- Added the guarded 012 apply runner and checked the exact function body in the SELECT-only postflight. The dry run listed 012 alone, the native push exited 0, and postflight verified the exact 001–012 ledger, unchanged 001–011 fingerprint and zero failures.
+
+## 2026-12-14 — Migration 011 applied and Migration 012 staging preflight passed
+
+- Verified the 011-only staging apply and unchanged 001–010 ledger fingerprint. Built the exact 012 candidate, passed its disposable rehearsal, and verified the staging ledger through 011 with a SELECT-only preflight. Migration 012 awaits explicit apply approval.
+
+## 2026-12-14 — Migration 011 read-only preflight prepared
+
+- Built the exact 001–011 release from the verified 010 baseline, rehearsed 011 locally, verified the Community contracts and pinned a SELECT-only staging preflight. No hosted operation occurred.
+
+## 2026-12-14 — Migration 010 applied and verified on staging
+
+- Added the guarded 010 apply runner and SELECT-only postflight. The dry run listed 010 alone, the native push exited 0, and the postflight confirmed the exact 001–010 ledger, unchanged 001–009 fingerprint and zero failures.
+
+## 2026-12-14 — Migration 009 verified and Migration 010 preflight prepared
+
+- Reconciled the saved 009-only staging apply and postflight. Prepared the exact 001–010 candidate, ran the isolated PostgreSQL rehearsal, and pinned the SELECT-only preflight and owner scopes. This preparation used local evidence and a disposable database.
+
+## 2026-12-14 — Migration 008 verified and Migration 009 preflight prepared
+
+- Reconciled the saved staging apply and postflight evidence for 008. Prepared the exact 001–009 candidate, reviewed 009 dependencies and added a SELECT-only preflight and trusted owner scopes. No hosted operation or SQL ran during preparation.
+
+## 2026-12-14 — Reusable migration apply window refresh
+
+- Added an interactive owner attestation to renew the execution window of an existing hash-pinned migration approval. The 008 apply runner and shared checkpoint gate verify the original approval and the exact refreshed file from its returned digest. Tested locally with synthetic attestations.
+
+## 2026-12-14 — Migration 008 dry-run diagnostics
+
+- Made the pinned CLI dry run request text output and recognize its exact upgrade advisory. Rejected plans now save only safe classifications and counts. Added PowerShell tests for exact scope, malformed output and redaction. No staging command ran during this repair.
+
+## 2026-12-14 — Standing owner authorization
+
+- Adopted the standing project-owner policy for P01, Gate J, later migrations and project phases. Updated the active checklists and wired the shared PowerShell authorization validator into the 007 and 008 tooling, including an offline 008 apply-scope check. Migration 008 remains unapplied.
+
+## 2026-12-14 — Migration 008 supplemental metadata check
+
+- Added a pinned catalog-only query for the 008 prerequisites and access metadata omitted by the successful 007 baseline. The runner reuses the existing owner attestation, fixed target and read-only CLI path. Hosted supplemental evidence and Dashboard review remain pending.
+
+## 2026-12-14 — Migration 008 read-only query diagnostics
+
+- Separated execution-window, native CLI, catalog response and baseline diagnostic stages. Verified the pinned CLI password handoff against a loopback protocol fixture and tested sanitized errors offline. The original hosted failure remains unconfirmed.
+
+## 2026-12-14 — Migration 008 read-only identity amendment
+
+- Recorded the owner-approved P01 exception for the exact 008 read-only metadata comparison. Added a blank evidence template, a fixed read-only baseline runner with offline validation, and PowerShell 5.1 regression tests. Live metadata comparison and staging application remain pending.
+
+## 2026-12-14 — Migration 008 offline staging checkpoint
+
+- Sealed an exact cumulative 001–008 candidate from the verified applied 001–007 baseline and reviewed 008 SQL. The older prefix contains a superseded 006 hash.
+- Verified the isolated 008 apply, repeat, prior ledger and synthetic row preservation, browser RLS and effective ACLs, service-role ACL comparison and 61 application tests. Preserved logs and cleanup evidence. Hosted 008 remains pending separate approval. [Checkpoint report](./PLAYFINDER_AI_MIGRATION_008_CHECKPOINT_PREPARATION.md)
+
+## 2026-12-14 — Migration 007 catalog response handling
+
+- Added explicit catalog JSON shape checks and normalization for JSON-encoded array fields. Stop evidence now includes the failing stage, exception type, source line, and response lengths. If the evidence directory cannot be written, the runner reports the same sanitized diagnostics to the console.
+- Exercised the catalog path with mocked CLI responses and evidence-writing failures. The exact trigger of the earlier staging preflight failure remains unverified. No staging connection or migration ran during the fix.
+
+## 2026-12-14 — Migration 007 owner/operator identity amendment
+
+- Recorded the owner-approved P01 alternative for Migration 007 on the named staging target. The runner validates a current Dashboard observation, a second reference or its documented unavailability, and the exact release authorization before asking for a password. It rechecks the same evidence before push.
+- Added an operator evidence template and offline regression coverage. The staging runner was not executed and the verified migration release and prefix were preserved.
+
+## 2026-12-13 — Cumulative 001–007 release rehearsal
+
+- Verified the existing release, prefix, and SHA-256 manifest against the applied 001–006 release and the reviewed 007 SQL.
+- Ran the missing native rehearsal on an unpublished, network-isolated PostgreSQL 17.12 instance with the pinned Supabase CLI 3.6.0. Verified the exact 001–007 ledger, slot schema and access controls, all three booking RPCs, the account/privacy SQL regression, and a repeat with zero pending migrations.
+- Preserved the [rehearsal logs](../dist/playfinder-ai-rehearsal-001-007-1f8311c453d1) and removed the new disposable container and volume. Staging remained unchanged.
+
+## 2026-12-13 — Mobile Discover filter sheet
+
+- Added a localized bottom sheet for the existing filters on both Discover routes below 640 px. Filter changes update results immediately and remain in place when the sheet closes or the viewport switches to the inline filters.
+- Added keyboard focus cycling, Escape dismissal, focus restoration, and a scrollable filter area with visible clear and results actions.
+- Verified a fixture-mode production build with local font fixtures, all 154 application tests, and the English and Bangla routes in headless Chrome at 375 and 768 px.
+
+## 2026-12-13 — Frontend route and fixture role verification
+
+- Restored local fixture role switching while keeping connected sessions authoritative. Enforced the existing Player-only match creation rule in fixtures and removed the link to a missing fixture organizer profile.
+- Updated connected Matches to use the public sport identifiers and existing locale labels, resolving the staging permissions error without changing database grants.
+- Verified the localized route inventory in Chrome and added regression coverage for fixture role isolation, match creation, organizer links and the connected sport projection.
+
+## 2026-12-13 — Connected Home and Discover browser verification
+
+- Reproduced the Windows cross-drive webpack resolution error. Identified mixed-case paths to the same Next.js modules in a production build that failed browser hydration.
+- Verified a canonical-path, same-drive webpack production build with `next start`. Chrome rendered the localized zero-listing states on all four Home and Discover routes against staging. The only browser request failure was the missing favicon.
+
+## 2026-12-13 — Staging public catalog and connected Home verification
+
+- Verified that the connected configuration targets the approved staging project and that the anonymous Home and Discover catalog queries return HTTP 200 with zero publicly visible listings.
+- Limited the Home facility demo labels and sample description to fixture mode. Added a regression test for both English and Bangla.
+
+## 2026-12-13 — Migration 006 catalog privacy correction
+
+- Changed Migration 006 to project a null owner UUID and return only HTTPS image paths.
+- Added column-level SELECT for both browser roles on the columns the view and existing RLS need. The local rehearsal confirmed that related-table policies require SELECT on the base owner UUID. Direct base reads can also return stored image paths for rows allowed by RLS.
+- Regenerated the 001–006 release and cumulative prefix with SHA-256 verification. The read-only preflight compares complete policies and exact column grants for both browser roles. Isolated PostgreSQL verification passed. Staging execution is pending.
+
+## 2026-12-13 — Phase 2G-G disposable recovery rehearsal
+
+- Verified clean applies, controlled pre-commit and ledger-boundary cancellations, and fresh reconstructions for 011 and 012 on independent unpublished native volumes.
+- Preserved the 011 object/ledger split and recorded the 012 rollback, catalog fingerprints, grants, ledger checks and repeat-run evidence. [Phase 2G-G report](./PLAYFINDER_AI_PHASE_2G_G_DISPOSABLE_RECOVERY_REHEARSAL_REPORT.md)
+
+## 2026-12-13 — Phase 2G-E.2 public Player confirmation
+
+- Added forward migration 012 to require email confirmation in the legacy public Player RPC. Its signature, return shape, ordering, limits, owner and execution grants were preserved.
+- Reproduced the discrepancy in disposable native Supabase, then verified anonymous and signed-in Player RPCs, protected access, 106 eligible fixtures and the repeat migration ledger. Hosted activation remains NO-GO.
+
+## 2026-12-13 — Phase 2G-C connected Player and Match completion
+
+- Added migration 011 and connected Player search and lookup with paginated results, public sports and positions, and canonical district-level location.
+- Enabled active Player match creation, join requests, organizer confirmation and leaving while preserving the exact-venue authorization tier.
+- Corrected Bangla fallback and Admin labels and set the document language from the resolved locale. Recorded local database and frontend verification and the remaining staging gates in the [Phase 2G-C report](./PLAYFINDER_AI_PHASE_2G_C_PLAYER_MATCHES_COMPLETION_REPORT.md).
+
+## 2026-12-13 — Phase 2G-B connected Player and Match reads
+
+- Added bilingual connected Player listing, name and skill filtering, bounded profile lookup, and Match listing and detail with the approved exact-venue authorization path.
+- Preserved fixture workflows and documented the missing public Player fields and match write interfaces. Local tests, both builds, and guest route smoke checks passed. [Phase 2G-B report](./PLAYFINDER_AI_PHASE_2G_B_PLAYER_MATCHES_IMPLEMENTATION_REPORT.md)
+
+## 2026-12-13 — Phase 2F full frontend diagnosis
+
+- Inventoried all 21 registered application route patterns. Verified both production-mode builds and 106 local HTTP observations across fixture mode and a loopback-only connected stub.
+- Reproduced the catalog-dependent failures and isolated the connected Player/Match route guards, Bangla text corruption, and English document-language defect. Recorded preservation approval and frontend repair priorities. [Phase 2F report](./PLAYFINDER_AI_PHASE_2F_FULL_FRONTEND_DIAGNOSIS_REPORT.md)
+
+## 2026-12-13 — Phase 2E offline release seal
+
+- Sealed the verified 001–010 SQL, pinned CLI, 172-file website snapshot, and Phase 2D build evidence. Rechecked every payload hash and the read-only flags.
+- Prepared the bounded read-only staging preservation procedure and operator approval gates. Hosted preservation and activation remain pending. [Phase 2E report](./PLAYFINDER_AI_PHASE_2E_RELEASE_SEAL_REPORT.md)
+
+## 2026-12-13 — Phase 2D preservation inventory and release readiness
+
+- Reproduced the approved 001–010 migration and 172-file website source fingerprints, verified both CLI binaries, and recorded the isolated website checks.
+- Reconciled the native 010 interruption and recovery evidence and documented the aggregate-only preservation inventory, build provenance, and approval gates. No hosted actions ran. [Phase 2D report](./PLAYFINDER_AI_PHASE_2D_PRESERVATION_RELEASE_READINESS_REPORT.md)
+
+## 2026-12-12 — Discover facility comparison
+
+- Added a responsive comparison for up to three public facility listings on Discover and location-scoped Discover. The bilingual interface uses the existing catalog, retains choices across filters and map/list views, and labels synthetic demo data.
+- Updated the Discover page specification and recorded the remaining frontend work and database verification gates in the project status. The sprint left migrations, Supabase configuration and hosted state untouched.
+- Verified TypeScript, 8 Discover tests, all 130 application tests, lint, a fixture-mode production build and HTTP 200 for both Discover routes in English and Bangla.
+
+## 2026-12-12 — Phase 2E native runtime readiness verification
+
+- Rechecked WSL, Docker availability, the pinned Supabase CLI artefact and migrations 001–010. File integrity passed. The native rehearsal remains blocked because no usable Linux container engine or designated runner was available.
+- No local stack was initialized or started, no migration ran, and no hosted project was contacted.
+
+## 2026-12-12 — Phase 2D native rehearsal environment preflight
+
+- Rechecked all ten migration hashes, the pinned CLI, Windows virtualization information, available disk, and local runtime prerequisites.
+- Recorded the missing container runtime and disposable rehearsal procedure. WSL is uninstalled. No software was installed, no local stack was started, and no hosted project was contacted.
+
+## 2026-12-12 — Phase 2C staging activation final gate
+
+- Confirmed migrations 001–010 against reviewed fingerprints, verified CLI 3.6.0 command help, and reran TypeScript, 128 application tests and seven local SQL suites.
+- Recorded NO-GO for hosted execution, a per-file checkpoint plan, and operator approvals for native rehearsal, managed permissions, API/Auth isolation, recovery and app cutover. Updated the six-phase pilot tracker. No hosted access or changes occurred.
+
+## 2026-12-12 — Phase 2B Owner facility persistence and staging preparation
+
+- Added bilingual connected Owner facility create/edit with Owner-scoped RPCs, pending moderation, existing staff review, and local-only media preview. Migration 010 provides the additive boundary.
+- Verified 128 application tests, database regressions, TypeScript, lint and the offline build. The pinned Supabase CLI 3.6.0 listed migrations 001–010 using loopback.
+- Recorded Phase 2B implementation, staging readiness and the next real-data workflow plan. Hosted migrations, cutover and an invited pilot await separate owner approval.
+
+## 2026-12-12 — Core project completion audit and local corrections
+
+- Distinguished connected account denial and backend outage. Added a staff facility approval queue using the existing audited authorization command with no migration edits.
+- Hardened Synergy requests and responses, separated rule estimates from model output in both locales, and verified actual local inference against the supplied artifact.
+- Recorded the persistent facility, booking and player/match roadmap in the [completion audit](./PLAYFINDER_AI_FULL_PROJECT_COMPLETION_AUDIT.md) and [execution plan](./PLAYFINDER_AI_TODAY_COMPLETION_PLAN.md). Hosted migration readiness remains NO-GO.
+
+## 2026-12-12 — Supabase Phase 1 staging identity check
+
+- Confirmed the named Supabase project and reference in the Dashboard. The visible branch was labeled `main PRODUCTION`, so the staging-only inspection stopped after the identity check.
+- Recorded the remaining hosted evidence, local migration compatibility findings, and owner approval gates in the [staging read-only verification report](./SUPABASE_PHASE_1_STAGING_READ_ONLY_VERIFICATION_REPORT.md).
+
+## 2026-12-12 — Supabase Phase 1 authorization foundation
+
+- Drafted 008 and 009 for explicit API grants, active-role and ownership checks, match privacy, restricted DTOs and transactional staff auditing. Verified migrations 001–007 retained their original checksums.
+- Added publishable-key compatibility and isolated connected routes from demo data. Prepared the schema type generation procedure and added SQL and application security regressions.
+- Passed local TypeScript, tests, lint and production build. The [Phase 1 security report](./SUPABASE_PHASE_1_SECURITY_IMPLEMENTATION_REPORT.md) records evidence, staging access and separate approval gates. Hosted Supabase remains unverified.
+
+## 2026-12-12 — Requested UI/UX corrections
+
+- Removed the homepage hero search form, polished only the requested cards and contact form, and improved the How PlayFinder Works descriptions and closing headline contrast.
+- Updated Discover with district-scoped bilingual area options and one natural-language price range input. Google Maps Directions stays on result cards and route calculation sits in the map panel.
+- Added Basketball to Player Discovery and Matches, hid the unfiltered player count, and introduced shared localized Back navigation.
+- Kept Contact Inquiries as one section of the existing Admin Dashboard, with a clearly labeled tab-local demo workflow when the existing service is unconfigured.
+
+## 2026-12-12 — Existing Application Remediation
+
+- Removed the public account role switcher and fourth runtime account role. Added account-backed sign-in, public signup, email confirmation handling and localized registration guidance.
+- Added forward migrations for account authorization, match and booking protections, the contact inbox, the public facility catalog and published booking slots. Preserved migrations 001–003.
+- Connected Homepage, Discover and facility details to the live catalog when configured. Added search-count gating, price ranges, location dependencies and Google Maps directions. Kept the existing map and route preview.
+- Connected published slots, reservations, booking history and scoped status actions. Added personal name, private phone, verified email change and password settings for authenticated Player and Turf Owner accounts.
+- Corrected match discovery ordering and sport-specific AI position handling. The [remaining-work checklist](./REMAINING_WORK_CHECKLIST.md) and [verification report](../FINAL_VERIFICATION_REPORT.md) track work and setup still pending.
+
+## 2026-12-12 — Critical Verification Findings Remediation
+
+- **What changed:**
+  - **Pending Facility Visibility & Broken Route Fix:** Filtered `DiscoverPageContent.tsx` and `mockFacilityService` (`discoverFacilities`, `getFacilityBySlug`) to expose only `active` and `under_construction` facilities publicly; enforced server `notFound()` + `NOINDEX_ROBOTS` in `src/app/[locale]/facilities/[slug]/page.tsx` and added client authorization checks (`super_admin`, `moderator`, owning `owner`) in `FacilityDetailsPageContent.tsx` so `mock-pending-turf-delta` never leaks on `/bn/discover` or `/en/discover`.
+  - **Corrective Non-Destructive RLS Migration (`supabase/migrations/003_security_rls_fixes.sql`):** Fixed self-referential recursion in `match_members_select` via hardened `SECURITY DEFINER` helpers (`SET search_path = public, pg_temp`); isolated Tier 3 venue fields into `public.match_private_details` with column-level `REVOKE SELECT` / scoped `GRANT SELECT (...)` on `public.matches` and `get_match_tier3_details(uuid)` RPC; replaced `bookings_update` with `WITH CHECK` policies (`bookings_player_cancel`, `bookings_owner_respond`, `bookings_super_admin_update`) plus `enforce_booking_update_invariants()` trigger; defined minimum scoped RLS policies for `owners`, `facility_images`, `facility_slot_configs`, `facility_blocked_slots`, `match_invitations`, `post_match_ai_feedback`, and `promotions_events`; added `profiles_self_insert` (`role_key IN ('player', 'owner')`) and `audit_logs_admin_insert`.
+  - **Store Authorization Hardening & Security Regression Tests:** Added role/ownership checks to mutation callbacks in `PlatformStoreContext.tsx` and added 12 tests in `src/lib/__tests__/security-regression.test.tsx`.
+  - **Verification & Report Update:** Re-verified `pnpm test` (10 files, 100/100 passed), `pnpm exec tsc --noEmit` (exit 0), `pnpm lint` (0 errors, 1 pre-existing warning), `pnpm build` (exit 0), and live `/bn` & `/en` `next start` probes; updated `FINAL_VERIFICATION_REPORT.md` and `docs/CURRENT_PROJECT_STATUS.md`.
+- **Why:** Remediate all confirmed critical findings from the Final Independent Verification Report without altering existing architecture or claiming unverified live-DB execution.
+- **Affected documents/modules:** `src/components/discover/DiscoverPageContent.tsx`, `src/lib/data/services/facility.service.ts`, `src/app/[locale]/facilities/[slug]/page.tsx`, `src/components/facility/FacilityDetailsPageContent.tsx`, `src/lib/data/PlatformStoreContext.tsx`, `supabase/migrations/003_security_rls_fixes.sql`, `src/lib/__tests__/security-regression.test.tsx`, `FINAL_VERIFICATION_REPORT.md`, `docs/CURRENT_PROJECT_STATUS.md`, `docs/CHANGELOG.md`.
+- **Status:** Completed in code (live PostgreSQL migration execution `001` → `002` → `003` pending Supabase provisioning).
+
+---
+
+## 2026-12-12 — Complete Product Development Implementation (Phases 1–15)
+
+- **What changed:**
+  - **Public Pages & Design System:** Completed full Homepage (`LocaleHomeContent.tsx`) with Hero (Find Turf & Find Player CTAs + Quick Search), Sports Categories, Recommended Facilities, Feature Highlights, How It Works, Why Choose PlayFinder, Community, Gallery Preview, About section, Contact inquiry form, and Final CTA; created `/[locale]/about` with honest verified-only testimonials placeholder; consolidated `LanguageSwitcher` to top navigation.
+  - **64-District Facility Discovery & Booking:** Created Bangladesh division/64-district reference dataset (`src/lib/data/bangladesh-locations.ts`), fixed initial discovery load and ESLint errors in `DiscoverPageContent.tsx`, added `/[locale]/discover/[division]/[district]/[area]`, added `Indoor Turf` / `Outdoor Turf` ground types and `"No turf listed here yet."` empty state, and built full interactive booking calendar (`30`/`60`/`90`/custom min, Request vs Instant mode, auth gate, booking history/cancellation) in `FacilityDetailsPageContent.tsx`.
+  - **Player Discovery, Profiles & Unified Match Management:** Upgraded `PlayerDiscoveryPageContent.tsx` and `/[locale]/players/[username]` with sport-specific positions, playing style, XP progress, Invite-to-Match modal, and filter-preserving navigation; built `/[locale]/matches`, `/[locale]/matches/create`, and `/[locale]/matches/[matchId]` supporting Workflows A/B/C, Draft → Link Booking Later, Tier 1/2/3 privacy, pending-invitation exclusion from confirmed roster, organizer controls, verified-only peer reviews, and notifications.
+  - **Auth & Dashboards:** Built `/[locale]/login`, `/[locale]/register` (Player & Owner only), `/[locale]/dashboard`, `/[locale]/owner/dashboard`, and `/[locale]/admin/dashboard` (Moderator vs Super Admin RBAC separation) backed by `PlatformStoreContext.tsx`.
+  - **Backend Coordination, Player Synergy AI & Google Maps Platform:** Added `@supabase/supabase-js` + `@supabase/ssr`, `src/lib/supabase/*`, and `supabase/migrations/001_initial_schema.sql` + `002_rls_policies.sql`; isolated `player-synergy-rf-prototype-1.0.0` FastAPI service in `services/player_synergy_ai/` with `/api/ai/synergy` boundary and `"Compatibility Score"` UI; added `GoogleMapAdapter.tsx` and `/api/maps/{places,routes,geocode}` routes with graceful fallback when keys are absent.
+  - **Localization & Verification:** Updated all 11 `messages/en/*.json` and `messages/bn/*.json` namespaces with 100% key parity and zero mojibake; verified `vitest` (9 files, 88/88 passed), `tsc --noEmit` (exit 0), `eslint` (0 errors), and `next build`.
+- **Why:** Fulfill the Complete Full-Stack Product Development Master Prompt while preserving existing contracts, privacy rules, and parallel Codex backend compatibility.
+- **Affected documents/modules:** `src/app/**`, `src/components/**`, `src/lib/**`, `messages/**`, `supabase/migrations/**`, `services/player_synergy_ai/**`, `docs/BACKEND_CONTRACTS.md`, `docs/INTEGRATION_REPORT.md`, `docs/CURRENT_PROJECT_STATUS.md`, `docs/CHANGELOG.md`.
+- **Status:** Frontend & Integration Architecture Completed (Awaiting live Supabase, Google Maps Platform, and FastAPI runtime configuration).
+
+---
+
 ## 2026-11-27 — Phase 1.3 Pre-M7 Technical Quality Gate & Correction Pass Completed
 
 - **What changed:**

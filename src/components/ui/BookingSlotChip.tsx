@@ -40,7 +40,9 @@ export function BookingSlotChip({
   statusLabel,
   onSelect,
 }: BookingSlotChipProps) {
-  const interactive = state === "available" || state === "selected";
+  const interactive =
+    (state === "available" || state === "selected") &&
+    Boolean(onSelect);
 
   return (
     <button

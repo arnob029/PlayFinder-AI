@@ -7,7 +7,6 @@ import { useLocale, useTranslations } from "next-intl";
 import type { AppLocale } from "@/lib/i18n/config";
 import { stripLocalePrefix } from "@/lib/i18n/switch-href";
 import { useMockAuth } from "@/lib/auth/MockAuthContext";
-import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 
 const FOCUSABLE_SELECTOR = [
   "a[href]",
@@ -27,7 +26,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
   const locale = useLocale() as AppLocale;
   const t = useTranslations("common");
   const pathname = usePathname();
-  const { session, setRole } = useMockAuth();
+  const { session, logout } = useMockAuth();
   const drawerRef = React.useRef<HTMLDivElement | null>(null);
   const previousFocusRef = React.useRef<HTMLElement | null>(null);
   const onCloseRef = React.useRef(onClose);
@@ -48,7 +47,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
   }
 
   const isAdmin =
-    session.role === "super_admin" || session.role === "moderator";
+    session.role === "super_admin";
 
   // Focus trap and keyboard handling
   React.useEffect(() => {
@@ -80,6 +79,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
         const focusables = Array.from(
           drawer.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
         );
+
         if (focusables.length === 0) {
           e.preventDefault();
           drawer.focus();
@@ -110,10 +110,15 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
     // Prevent body scroll when drawer is open and restore previous value on cleanup
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    function handleViewportChange() {
+      if (window.innerWidth >= 1024) onCloseRef.current();
+    }
     window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("resize", handleViewportChange);
 
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("resize", handleViewportChange);
       document.body.style.overflow = previousOverflow;
       previousFocusRef.current?.focus();
     };
@@ -169,10 +174,21 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
         </div>
 
         {/* Navigation Links */}
-        <nav className="flex-1 overflow-y-auto px-4 py-4" aria-label={t("aria.main_navigation")}>
+        <nav
+          className="flex-1 overflow-y-auto px-4 py-4"
+          aria-label={t("aria.main_navigation")}
+        >
           <ul className="flex flex-col gap-1">
             {!isAdmin && (
               <>
+                <DrawerNavLink
+                  href={localePath("/")}
+                  active={isActive("/")}
+                  onClick={onClose}
+                >
+                  {t("nav.home")}
+                </DrawerNavLink>
+
                 <DrawerNavLink
                   href={localePath("/discover")}
                   active={isActive("/discover")}
@@ -180,6 +196,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
                 >
                   {t("nav.discover")}
                 </DrawerNavLink>
+
                 <DrawerNavLink
                   href={localePath("/players")}
                   active={isActive("/players")}
@@ -187,12 +204,25 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
                 >
                   {t("nav.players")}
                 </DrawerNavLink>
+
                 <DrawerNavLink
                   href={localePath("/matches")}
                   active={isActive("/matches")}
                   onClick={onClose}
                 >
                   {t("nav.matches")}
+                </DrawerNavLink>
+
+                <DrawerNavLink href={localePath("/events")} active={isActive("/events")} onClick={onClose}>
+                  {t("nav.events")}
+                </DrawerNavLink>
+
+                <DrawerNavLink
+                  href={localePath("/about")}
+                  active={isActive("/about")}
+                  onClick={onClose}
+                >
+                  {t("nav.about")}
                 </DrawerNavLink>
               </>
             )}
@@ -214,6 +244,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
                     )}
                   </Link>
                 </li>
+
                 {session.role === "player" && (
                   <DrawerNavLink
                     href={localePath(`/players/${session.username}`)}
@@ -230,10 +261,6 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
 
         {/* Bottom section */}
         <div className="border-t border-border-subtle px-4 py-4">
-          <div className="mb-4">
-            <LanguageSwitcher />
-          </div>
-
           {!session.isAuthenticated ? (
             <div className="flex flex-col gap-2">
               <Link
@@ -243,6 +270,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
               >
                 {t("nav.login")}
               </Link>
+
               <Link
                 href={localePath("/register")}
                 onClick={onClose}
@@ -255,7 +283,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
             <button
               type="button"
               onClick={() => {
-                setRole("guest");
+                logout();
                 onClose();
               }}
               className="inline-flex min-h-[44px] w-full items-center justify-center rounded-sm px-4 text-sm font-medium text-text-primary transition-colors hover:bg-bg-surface-muted"
@@ -303,7 +331,6 @@ function getDashboardPath(role: string): string {
     case "owner":
       return "/owner/dashboard";
     case "super_admin":
-    case "moderator":
       return "/admin/dashboard";
     default:
       return "/dashboard";
@@ -315,7 +342,6 @@ function getDashboardLabelKey(role: string): string {
     case "owner":
       return "owner_dashboard";
     case "super_admin":
-    case "moderator":
       return "admin_dashboard";
     default:
       return "dashboard";

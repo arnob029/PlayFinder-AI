@@ -11,7 +11,10 @@ import {
   MOCK_FACILITIES,
   MOCK_FACILITY_DATA_ORIGIN,
 } from "@/lib/data/mocks/facilities.mock";
-import { MOCK_MATCH_DATA_ORIGIN } from "@/lib/data/mocks/matches.mock";
+import {
+  MOCK_MATCH_DATA_ORIGIN,
+  MOCK_MATCH_RECORDS,
+} from "@/lib/data/mocks/matches.mock";
 import { MOCK_PLAYER_DATA_ORIGIN } from "@/lib/data/mocks/players.mock";
 import {
   mockDashboardService,
@@ -84,6 +87,167 @@ describe("M4 Player Service & Public PII Protection", () => {
     expect(serialized).not.toContain('"phone"');
     expect(serialized).not.toContain('"address"');
     expect(serialized).not.toContain('"homeAddress"');
+  });
+
+  it("filters players by sport case-insensitively", async () => {
+    const result = await mockPlayerService.discoverPlayers({
+      sport: "FOOTBALL",
+    });
+
+    expect(result.players.length).toBeGreaterThan(0);
+    expect(
+      result.players.every((player) =>
+        player.preferredSports.some(
+          (sport) => sport.toLowerCase() === "football",
+        ),
+      ),
+    ).toBe(true);
+    expect(result.totalCount).toBe(result.players.length);
+  });
+
+  it("filters players by skill level", async () => {
+    const result = await mockPlayerService.discoverPlayers({
+      skillLevel: "intermediate",
+    });
+
+    expect(result.players.length).toBeGreaterThan(0);
+    expect(
+      result.players.every(
+        (player) => player.skillLevel === "intermediate",
+      ),
+    ).toBe(true);
+  });
+
+  it("filters players by position case-insensitively", async () => {
+    const result = await mockPlayerService.discoverPlayers({
+      position: "MIDFIELDER",
+    });
+
+    expect(result.players.length).toBeGreaterThan(0);
+    expect(
+      result.players.every(
+        (player) =>
+          player.playingPosition?.toLowerCase() === "midfielder",
+      ),
+    ).toBe(true);
+  });
+
+  it("filters players by preferred area case-insensitively", async () => {
+    const result = await mockPlayerService.discoverPlayers({
+      area: "DHANMONDI",
+    });
+
+    expect(result.players.length).toBeGreaterThan(0);
+    expect(
+      result.players.every(
+        (player) => player.preferredArea?.toLowerCase() === "dhanmondi",
+      ),
+    ).toBe(true);
+  });
+
+  it("filters players by preferred district case-insensitively", async () => {
+    const result = await mockPlayerService.discoverPlayers({
+      district: "DHAKA",
+    });
+
+    expect(result.players.length).toBeGreaterThan(0);
+    expect(
+      result.players.every(
+        (player) => player.preferredDistrict?.toLowerCase() === "dhaka",
+      ),
+    ).toBe(true);
+  });
+
+  it("combines area and district filters", async () => {
+    const result = await mockPlayerService.discoverPlayers({
+      area: "Dhanmondi",
+      district: "Dhaka",
+    });
+
+    expect(result.players.length).toBeGreaterThan(0);
+    expect(
+      result.players.every(
+        (player) =>
+          player.preferredArea?.toLowerCase() === "dhanmondi" &&
+          player.preferredDistrict?.toLowerCase() === "dhaka",
+      ),
+    ).toBe(true);
+  });
+
+  it("returns an empty result when no players match the filters", async () => {
+    const result = await mockPlayerService.discoverPlayers({
+      district: "Chattogram",
+    });
+
+    expect(result.players).toHaveLength(0);
+    expect(result.totalCount).toBe(0);
+  });
+
+  it("returns consistent totalCount for filtered results", async () => {
+    const result = await mockPlayerService.discoverPlayers({
+      sport: "football",
+      district: "Dhaka",
+    });
+
+    expect(result.totalCount).toBe(result.players.length);
+  });
+
+  it("finds player profiles case-insensitively", async () => {
+    const lowerCase = await mockPlayerService.getPlayerProfile(
+      "mock_player_one",
+    );
+    const upperCase = await mockPlayerService.getPlayerProfile(
+      "MOCK_PLAYER_ONE",
+    );
+
+    expect(lowerCase).not.toBeNull();
+    expect(upperCase).not.toBeNull();
+    expect(upperCase?.username).toBe(lowerCase?.username);
+  });
+
+  it("returns null for an unknown player username", async () => {
+    const profile = await mockPlayerService.getPlayerProfile(
+      "unknown_player",
+    );
+
+    expect(profile).toBeNull();
+  });
+
+  it("keeps player profile match history consistent with verified match records", async () => {
+    const profile = await mockPlayerService.getPlayerProfile(
+      "mock_player_one",
+    );
+
+    expect(profile).not.toBeNull();
+
+    if (!profile) {
+      throw new Error("Expected mock player profile to exist");
+    }
+
+    for (const history of profile.recentMatchHistory) {
+      const match = MOCK_MATCH_RECORDS.find(
+        (record) => record.matchId === history.matchId,
+      );
+
+      expect(match).toBeDefined();
+
+      if (!match) {
+        continue;
+      }
+
+      expect(match.status).toBe("Verified");
+      expect(match.sport).toBe(history.sport);
+      expect(match.generalLocation).toBe(history.generalLocation);
+
+      const confirmedParticipant = match.participants.some(
+        (participant) =>
+          participant.username.toLowerCase() ===
+            profile.username.toLowerCase() &&
+          participant.status === "Confirmed",
+      );
+
+      expect(confirmedParticipant).toBe(true);
+    }
   });
 });
 
@@ -211,7 +375,6 @@ describe("M4 Dashboard Services & Role Separation", () => {
   it("enforces role boundaries and supports owner multi-facility switching", async () => {
     const player = getMockSessionByRole("player");
     const owner = getMockSessionByRole("owner");
-    const moderator = getMockSessionByRole("moderator");
 
     expect(await mockDashboardService.getPlayerDashboard(player)).not.toBeNull();
     expect(await mockDashboardService.getPlayerDashboard(owner)).toBeNull();
@@ -224,6 +387,5 @@ describe("M4 Dashboard Services & Role Separation", () => {
     expect(ownerFac3?.facilities).toHaveLength(2);
 
     expect(await mockDashboardService.getAdminDashboard(player)).toBeNull();
-    expect(await mockDashboardService.getAdminDashboard(moderator)).not.toBeNull();
   });
 });

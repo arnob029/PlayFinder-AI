@@ -1,5 +1,20 @@
 {
+  "pin_review": {
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "heading": "Map pin review",
+    "source": "Public source URL",
+    "source_hint": "Enter a public HTTPS source without tracking or query parameters after confirming the coordinates.",
+    "verify": "Verify map pin",
+    "saved": "Map pin verified.",
+    "error": "The map pin could not be verified.",
+    "conflict": "The facility location changed. Review the current coordinates.",
+    "unavailable": "Map pin reviews are unavailable.",
+    "empty": "No proposed map pins await review."
+  },
   "sidebar": {
+    "bookings": "Bookings",
+    "contact_requests": "Contact Inquiries",
     "overview": "Overview",
     "verification": "Facility Verification Queue",
     "reports": "Misconduct Reports",
@@ -7,5 +22,37 @@
     "appeals": "Appeals",
     "audit_log": "Moderation Log",
     "analytics": "Platform Analytics"
-  }
+  },
+  "title_super_admin": "Super Admin Dashboard",
+  "auth_required": "Administrative access required.",
+  "sections": {
+    "bookings": "Booking oversight",
+    "verification": "Facility Approval Queue",
+    "reports": "Misconduct Reports & Moderation",
+    "users": "User & Owner Management (Super Admin Only)",
+    "bookings_matches": "Booking & Match Monitoring",
+    "promotions": "Promotion & Event Approval (Super Admin Only)",
+    "audit_log": "Immutable Audit Logs",
+    "analytics": "Platform Analytics (Super Admin Only)",
+    "contact_requests": "Contact Inquiries"
+  },
+  "actions": {
+    "approve_facility": "Verify & Activate",
+    "suspend_facility": "Suspend",
+    "resolve_report": "Resolve",
+    "dismiss_report": "Dismiss",
+    "suspend_user": "Suspend",
+    "activate_user": "Activate",
+    "approve_promo": "Approve",
+    "remove_promo": "Remove"
+  },
+  "facility_review": {
+    "empty": "No facilities are waiting for review.",
+    "unavailable": "The facility approval queue is unavailable.",
+    "saved": "Facility status updated.",
+    "error": "The facility status could not be updated."
+  },
+  "contact_empty": "No contact inquiries yet.",
+  "contact_mock_notice": "Demo inquiries from this tab. They are cleared when you reload.",
+  "contact_unavailable": "The contact inbox is unavailable."
 }

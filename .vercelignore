@@ -1,0 +1,7 @@
+/dist/
+/services/player_synergy_ai/
+/supabase/.temp/
+/supabase/.branches/
+/.next/
+/.env.local
+/.env.*.local

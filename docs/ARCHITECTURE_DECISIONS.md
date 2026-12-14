@@ -117,7 +117,7 @@ This document records all confirmed and proposed architectural decisions for Pla
 
 | Field | Value |
 |-------|-------|
-| **Decision** | Supabase Row Level Security must be implemented in Phase 2 for all tables. Server-side authorization provides an additional layer for sensitive actions. Roles: Player, Turf Owner, Super Admin, Moderator. |
+| **Decision** | Supabase Row Level Security and server-side authorization protect sensitive actions. Supported accounts are Player, Turf Owner and Super Admin. |
 | **Reason** | Defense-in-depth. RLS prevents unauthorized data access at the database level. Server-side checks add business logic authorization. |
 | **Status** | Confirmed |
 | **Phase** | Phase 2 |
@@ -152,7 +152,7 @@ This document records all confirmed and proposed architectural decisions for Pla
 |-------|-------|
 | **Decision** | Start with two admin-level roles: Super Admin (full platform control) and Moderator (content moderation, report handling, limited admin capabilities). |
 | **Reason** | Separates platform governance responsibilities. Not all administrative tasks require full system access. |
-| **Status** | Confirmed |
+| **Status** | Superseded by ADR-017 on 2026-12-12 |
 | **Phase** | Phase 2 (roles and permissions) |
 
 ---
@@ -190,3 +190,24 @@ This document records all confirmed and proposed architectural decisions for Pla
 | **Phase** | Phase 1.2 (Application Structure & Navigation) |
 
 See [UI_UX_DESIGN_GUIDELINES.md](./UI_UX_DESIGN_GUIDELINES.md) for the complete route table.
+
+---
+
+### ADR-017: Supported Accounts and Public Registration
+
+| Field | Value |
+|-------|-------|
+| Decision | Player, Turf Owner and Super Admin are the supported accounts. Guests have anonymous access to public pages. Only Player and Turf Owner can register publicly. Super Admin is provisioned through trusted operations. |
+| Authorization | Sign-in resolves the role from the authenticated user’s active database profile. Profile role and account status are protected against self-service edits. Super Admin retains operational oversight. Exact venue details require match organizer or confirmed participant access. |
+| Migration | Preserve the applied migration history and use a forward correction. Existing retired-role accounts are suspended, converted to the least-privileged account role and retained alongside their historical records. |
+| Status | Confirmed by the owner’s updated role and privacy requirements on 2026-12-12 |
+
+---
+
+### ADR-018: Standing owner authorization for project operations
+
+| Field | Value |
+|-------|-------|
+| Decision | The project owner may approve and execute scope-bound migrations and project phases. Use the [owner authorization policy](./PLAYFINDER_AI_OWNER_AUTHORIZATION_POLICY.md) for internal concurrence. |
+| Evidence | Preserve the approved scope, target, hashes, time window and technical evidence. Record the owner as the approving actor. |
+| Status | Confirmed by the project owner on 2026-12-14. Supersedes the internal recurring concurrence rule and the need for checkpoint-specific exceptions. |

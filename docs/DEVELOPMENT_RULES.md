@@ -13,6 +13,8 @@ These rules are mandatory throughout the entire project lifecycle. They apply to
 
 ## 2. Authorization & Scope
 
+The [standing owner authorization policy](./PLAYFINDER_AI_OWNER_AUTHORIZATION_POLICY.md) applies to implementation, integration, testing, database migrations, staging, recovery and deployment. The owner may approve and execute the documented scope. Use the common authorization check before a gated workflow and preserve its technical acceptance criteria and evidence.
+
 - Never begin a new phase without explicit user authorization.
 - Do not implement unrequested features.
 - Never assume that the user wants immediate implementation.

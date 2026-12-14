@@ -34,30 +34,103 @@ export function ImageUploadField({
 }: ImageUploadFieldProps) {
   const inputId = React.useId();
 
+  const ownedObjectUrls = React.useRef(new Set<string>());
+
+  React.useEffect(() => {
+    const urls = ownedObjectUrls.current;
+    return () => {
+      urls.forEach((url) => {
+        URL.revokeObjectURL(url);
+      });
+
+      urls.clear();
+    };
+  }, []);
+
+  function createImageId() {
+    if (
+      typeof crypto !== "undefined" &&
+      typeof crypto.randomUUID === "function"
+    ) {
+      return crypto.randomUUID();
+    }
+
+    return `mock-img-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  }
+
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const fileList = e.target.files;
+
     if (!fileList || fileList.length === 0) return;
 
-    const added: MockSelectedImage[] = Array.from(fileList).map((file, idx) => ({
-      id: `mock-img-${Date.now()}-${idx}`,
-      fileName: file.name,
-      previewUrl:
-        typeof URL !== "undefined" && typeof URL.createObjectURL === "function"
-          ? URL.createObjectURL(file)
-          : null,
-    }));
+    const selectedFiles = Array.from(fileList).filter((file) =>
+      file.type.startsWith("image/"),
+    );
 
-    onChange(multiple ? [...images, ...added] : added.slice(0, 1));
+    const added: MockSelectedImage[] = selectedFiles.map((file) => {
+      let previewUrl: string | null = null;
+
+      if (
+        typeof URL !== "undefined" &&
+        typeof URL.createObjectURL === "function"
+      ) {
+        previewUrl = URL.createObjectURL(file);
+        ownedObjectUrls.current.add(previewUrl);
+      }
+
+      return {
+        id: createImageId(),
+        fileName: file.name,
+        previewUrl,
+      };
+    });
+
+    const nextImages = multiple
+      ? [...images, ...added]
+      : added.slice(0, 1);
+
+    const retainedUrls = new Set(
+      nextImages
+        .map((image) => image.previewUrl)
+        .filter((url): url is string => Boolean(url)),
+    );
+
+    ownedObjectUrls.current.forEach((url) => {
+      if (!retainedUrls.has(url)) {
+        URL.revokeObjectURL(url);
+        ownedObjectUrls.current.delete(url);
+      }
+    });
+
+    onChange(nextImages);
     e.target.value = "";
   }
 
   function handleRemove(id: string) {
-    onChange(images.filter((img) => img.id !== id));
+    const nextImages = images.filter((img) => img.id !== id);
+
+    const retainedUrls = new Set(
+      nextImages
+        .map((image) => image.previewUrl)
+        .filter((url): url is string => Boolean(url)),
+    );
+
+    ownedObjectUrls.current.forEach((url) => {
+      if (!retainedUrls.has(url)) {
+        URL.revokeObjectURL(url);
+        ownedObjectUrls.current.delete(url);
+      }
+    });
+
+    onChange(nextImages);
   }
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={inputId} className="text-sm font-medium text-text-primary">
+      <label
+        htmlFor={inputId}
+        className="text-sm font-medium text-text-primary"
+      >
         {label}
       </label>
 
@@ -70,33 +143,46 @@ export function ImageUploadField({
           onChange={handleFileChange}
           className="sr-only"
         />
+
         <label
           htmlFor={inputId}
           className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-sm border border-brand-primary bg-bg-surface px-4 text-sm font-medium text-brand-primary hover:bg-brand-primary-subtle"
         >
           {selectLabel}
         </label>
+
         {helperText ? (
           <span className="text-xs text-text-secondary">{helperText}</span>
         ) : null}
       </div>
 
       {images.length > 0 ? (
-        <ul className="flex flex-wrap gap-2">
+        <ul className="flex flex-wrap gap-3">
           {images.map((img) => (
             <li
               key={img.id}
-              className="flex items-center gap-2 rounded-sm border border-border-subtle bg-bg-surface px-3 py-1.5 text-xs text-text-primary"
+              className="flex flex-col gap-2 rounded-sm border border-border-subtle bg-bg-surface p-2 text-xs text-text-primary"
             >
-              <span>{img.fileName}</span>
-              <button
-                type="button"
-                onClick={() => handleRemove(img.id)}
-                aria-label={`${removeLabel}: ${img.fileName}`}
-                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-xs text-status-error-text hover:bg-status-error-bg"
-              >
-                ✕
-              </button>
+              {img.previewUrl ? (
+                <img
+                  src={img.previewUrl}
+                  alt={img.fileName}
+                  className="h-24 w-32 rounded-sm object-cover"
+                />
+              ) : null}
+
+              <div className="flex items-center gap-2">
+                <span className="max-w-32 break-all">{img.fileName}</span>
+
+                <button
+                  type="button"
+                  onClick={() => handleRemove(img.id)}
+                  aria-label={`${removeLabel}: ${img.fileName}`}
+                  className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-xs text-status-error-text hover:bg-status-error-bg"
+                >
+                  ✕
+                </button>
+              </div>
             </li>
           ))}
         </ul>

@@ -61,7 +61,7 @@ None — this is the starting point.
 - Design and implement the database schema.
 - Establish backend architecture.
 - Implement authentication (Supabase Auth).
-- Implement role-based access control (Player, Owner, Super Admin, Moderator).
+- Implement role-based access control for Player, Turf Owner and Super Admin.
 - Develop required APIs.
 - Configure Supabase Row Level Security.
 - Connect the frontend with backend services.

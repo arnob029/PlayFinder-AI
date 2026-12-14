@@ -35,7 +35,7 @@
 | `/register` | Registration (Player / Turf Owner) | Public (redirects if authenticated) | Confirmed (ADR-016) |
 | `/dashboard` | Player dashboard | Protected (Player) | Confirmed (ADR-016) |
 | `/owner/dashboard` | Owner dashboard | Protected (Turf Owner) | Confirmed (ADR-016) |
-| `/admin/dashboard` | Admin dashboard | Protected (Super Admin / Moderator) | Confirmed (ADR-016) |
+| `/admin/dashboard` | Admin dashboard | Protected (Super Admin) | Confirmed (ADR-016, ADR-017) |
 
 ---
 

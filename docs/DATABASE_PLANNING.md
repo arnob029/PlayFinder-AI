@@ -11,7 +11,7 @@
 | Field Category | Description |
 |---------------|-------------|
 | Identity | User ID (UUID — references Supabase Auth `auth.users(id)`), email, username |
-| Role | Player, Turf Owner, Super Admin, Moderator |
+| Role | Player, Turf Owner, Super Admin |
 | Profile | Display name, profile image, bio |
 | Account Status | Active, Suspended, Banned |
 | Timestamps | Created at, updated at, last login (`timestamptz`) |
@@ -132,7 +132,7 @@
 | Identity | Report ID, reporter (player ID), reported user (player ID) |
 | Details | Report category, description, evidence references |
 | Status | Submitted, Under Review, Resolved, Dismissed, Appealed |
-| Moderation | Assigned moderator, decision, action taken, decision notes |
+| Moderation | Assigned Super Admin, decision, action taken, decision notes |
 | Appeal | Appeal status, appeal text, appeal decision |
 | Timestamps | Created at, reviewed at, resolved at |
 
@@ -177,7 +177,7 @@
 | Field Category | Description |
 |---------------|-------------|
 | Identity | Audit Log ID (UUID) |
-| Actor | Actor user ID, actor role (Super Admin, Moderator, System) |
+| Actor | Actor user ID, actor role (Super Admin or System) |
 | Action | Action type (e.g., `facility_verified`, `user_suspended`, `report_resolved`, `appeal_decided`, `match_dispute_resolved`) |
 | Target | Target entity type and target entity ID |
 | Context | Reason/notes, previous state and new state metadata (JSONB) |
@@ -249,7 +249,7 @@ Actor (1) ──── (N) Audit Logs
 ### 3.5 Row Level Security
 
 - All tables must have RLS policies in Phase 2.
-- Policies enforce role-based access: Player, Owner, Super Admin, Moderator.
+- Policies enforce role-based access for Player, Turf Owner and Super Admin.
 - Server-side authorization provides additional protection for sensitive operations.
 
 ### 3.6 Slug Uniqueness

@@ -22,21 +22,47 @@ export const mockPlayerService: PlayerService = {
       ) {
         return false;
       }
+
       if (filters.skillLevel && player.skillLevel !== filters.skillLevel) {
         return false;
       }
-      if (
-        filters.position &&
-        player.playingPosition?.toLowerCase() !== filters.position.toLowerCase()
-      ) {
-        return false;
+
+      if (filters.position) {
+        const normalizedPosition = filters.position.toLowerCase();
+        const normalizedSport = filters.sport?.toLowerCase();
+
+        const positions = normalizedSport
+          ? player.sportPositions?.[normalizedSport] ?? []
+          : Object.values(player.sportPositions ?? {}).flat();
+
+        const hasMatchingPosition = positions.some(
+          (position) => position.toLowerCase() === normalizedPosition,
+        );
+
+        const legacyPositionMatches =
+          !player.sportPositions &&
+          player.playingPosition?.toLowerCase() === normalizedPosition;
+
+        if (!hasMatchingPosition && !legacyPositionMatches) {
+          return false;
+        }
       }
+
       if (
         filters.area &&
         player.preferredArea?.toLowerCase() !== filters.area.toLowerCase()
       ) {
         return false;
       }
+
+      if (
+        filters.district &&
+        player.preferredDistrict?.toLowerCase() !==
+          filters.district.toLowerCase()
+      ) {
+        return false;
+      }
+
       return true;
     });
 

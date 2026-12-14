@@ -1,4 +1,7 @@
-import type { SkillLevel } from "./enums";
+import type { PlayingStyle, SkillLevel } from "./enums";
+
+/** Sport-specific positions: sport name -> one or more positions */
+export type SportPositions = Record<string, string[]>;
 
 /** Public-only player card DTO (zero private PII) */
 export interface PlayerSummary {
@@ -7,7 +10,18 @@ export interface PlayerSummary {
   avatarUrl: string | null;
   preferredSports: string[];
   skillLevel: Exclude<SkillLevel, "any">;
+
+  /** @deprecated Temporary compatibility field during migration */
   playingPosition: string | null;
+
+  /** Positions grouped by sport */
+  sportPositions?: SportPositions;
+
+  playingStyle?: PlayingStyle;
+  experienceYears?: number;
+  availabilityWindows?: string[];
+  reliabilityScore?: number;
+
   preferredArea: string | null;
   preferredDistrict: string | null;
   ratingAvg: number | null;
@@ -19,6 +33,7 @@ export interface PlayerDiscoveryFilters {
   skillLevel?: Exclude<SkillLevel, "any">;
   position?: string;
   area?: string;
+  district?: string;
 }
 
 export interface PlayerDiscoveryData {
@@ -41,8 +56,21 @@ export interface PlayerProfileData {
   avatarUrl: string | null;
   preferredSports: string[];
   skillLevel: Exclude<SkillLevel, "any">;
+
+  /** @deprecated Temporary compatibility field during migration */
   playingPosition: string | null;
+
+  /** Positions grouped by sport */
+  sportPositions?: SportPositions;
+
+  playingStyle?: PlayingStyle;
   experience: string | null;
+  experienceYears?: number;
+  availabilityWindows?: string[];
+  reliabilityScore?: number;
+  xpPoints?: number;
+  xpTier?: string;
+
   preferredArea: string | null;
   preferredDistrict: string | null;
   matchesPlayed: number;
@@ -58,7 +86,7 @@ export interface PlayerProfileData {
   recentMatchHistory: {
     matchId: string;
     sport: string;
-    date: string; // ISO 8601 UTC
+    date: string;
     /** Area/district only — never exact venue */
     generalLocation: string;
   }[];
@@ -69,6 +97,6 @@ export interface PlayerProfileData {
     reviewerAvatarUrl: string | null;
     ratings: ReviewDimensions;
     comment: string | null;
-    createdAt: string; // ISO 8601 UTC
+    createdAt: string;
   }[];
 }

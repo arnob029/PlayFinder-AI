@@ -14,6 +14,14 @@ const DynamicLeafletAdapter = dynamic(
   },
 );
 
+const DynamicGoogleAdapter = dynamic(
+  () => import("./GoogleMapAdapter").then((mod) => mod.GoogleMapAdapter),
+  {
+    ssr: false,
+    loading: () => <Skeleton className="h-[320px] w-full md:h-[420px]" />,
+  },
+);
+
 class MapRenderErrorBoundary extends React.Component<
   { onError: () => void; children: React.ReactNode },
   { hasError: boolean }
@@ -36,8 +44,10 @@ class MapRenderErrorBoundary extends React.Component<
 
 /**
  * Provider-independent FacilityMap component (ADR-005).
- * Renders the interactive map adapter only when a tileUrl is explicitly configured
- * and healthy; otherwise renders the accessible MapFallbackList.
+ * Priority:
+ * 1. Google Maps JavaScript API if NEXT_PUBLIC_GOOGLE_MAPS_API_KEY is configured and healthy.
+ * 2. Leaflet + OSM-compatible tiles if NEXT_PUBLIC_MAP_TILE_URL is configured and healthy.
+ * 3. Accessible MapFallbackList otherwise.
  */
 export function FacilityMap({
   markers,
@@ -45,6 +55,8 @@ export function FacilityMap({
   zoom,
   selectedMarkerId,
   onMarkerSelect,
+  route,
+  userLocation,
   tileUrl = process.env.NEXT_PUBLIC_MAP_TILE_URL,
   attribution = OSM_REQUIRED_ATTRIBUTION,
   isLoading = false,
@@ -52,9 +64,17 @@ export function FacilityMap({
   labels,
 }: FacilityMapProps) {
   const [adapterError, setAdapterError] = React.useState(false);
+  const [googleError, setGoogleError] = React.useState(false);
+
   const handleAdapterError = React.useCallback(() => {
     setAdapterError(true);
   }, []);
+
+  const handleGoogleError = React.useCallback(() => {
+    setGoogleError(true);
+  }, []);
+
+  const googleMapsApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
   if (isLoading) {
     return (
@@ -72,10 +92,36 @@ export function FacilityMap({
         onMarkerSelect={onMarkerSelect}
         notice={labels.error}
         isError
-        onRetry={() => setAdapterError(false)}
+        onRetry={() => {
+          setAdapterError(false);
+          setGoogleError(false);
+        }}
         attribution={attribution}
         labels={labels}
       />
+    );
+  }
+
+  if (googleMapsApiKey && !googleError) {
+    return (
+      <div className="flex flex-col gap-2">
+        <MapRenderErrorBoundary onError={handleGoogleError}>
+          <DynamicGoogleAdapter
+            apiKey={googleMapsApiKey}
+            markers={markers}
+            center={center}
+            zoom={zoom}
+            selectedMarkerId={selectedMarkerId}
+            onMarkerSelect={onMarkerSelect}
+            route={route}
+            regionLabel={labels.regionLabel}
+            onError={handleGoogleError}
+          />
+        </MapRenderErrorBoundary>
+        <p className="text-right text-xs text-text-secondary">
+          Map data © Google
+        </p>
+      </div>
     );
   }
 
@@ -101,6 +147,8 @@ export function FacilityMap({
           zoom={zoom}
           selectedMarkerId={selectedMarkerId}
           onMarkerSelect={onMarkerSelect}
+          route={route}
+          userLocation={userLocation}
           tileUrl={tileUrl}
           attribution={attribution}
           regionLabel={labels.regionLabel}

@@ -21,6 +21,19 @@ export interface MapMarker {
   facilityType: FacilityType;
 }
 
+/**
+ * Provider-independent route data for directions.
+ *
+ * coordinates: Ordered route coordinates from origin to destination.
+ * distanceMeters: Total route distance in meters.
+ * durationSeconds: Estimated route duration in seconds.
+ */
+export interface MapRoute {
+  coordinates: MapCoordinates[];
+  distanceMeters: number;
+  durationSeconds: number;
+}
+
 export interface MapLabels {
   regionLabel: string;
   loading: string;
@@ -37,11 +50,19 @@ export interface FacilityMapProps {
   zoom?: number;
   selectedMarkerId?: string | null;
   onMarkerSelect?: (marker: MapMarker) => void;
+
+  /** Optional route to render on the map. */
+  route?: MapRoute | null;
+
+  /** Current user location, used by live navigation. */
+  userLocation?: MapCoordinates | null;
+
   /**
    * Tile URL template; defaults to process.env.NEXT_PUBLIC_MAP_TILE_URL.
    * Never hardcodes an unapproved production tile server.
    */
   tileUrl?: string;
+
   /** Required OSM attribution when OSM-derived tiles are used */
   attribution?: string;
   isLoading?: boolean;
@@ -60,6 +81,7 @@ export function isValidCoordinates(
   coords: MapCoordinates | null | undefined,
 ): coords is MapCoordinates {
   if (!coords) return false;
+
   return (
     Number.isFinite(coords.lat) &&
     Number.isFinite(coords.lng) &&

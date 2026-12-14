@@ -1,8 +1,10 @@
 import type {
   BookingMode,
   BookingSlotStatus,
+  BookingStatus,
   FacilityType,
   FacilityVerificationStatus,
+  GroundType,
 } from "./enums";
 
 export interface FacilitySummary {
@@ -15,7 +17,9 @@ export interface FacilitySummary {
   district: string;
   division: string;
   sports: string[];
+  amenities: string[];
   verifiedType: FacilityType;
+  groundType?: GroundType;
   verificationStatus: FacilityVerificationStatus;
   ratingAvg: number | null;
   /** Integer in smallest currency unit (paisa) */
@@ -31,8 +35,18 @@ export interface PromotionSummary {
   facilitySlug: string;
   title: string;
   description: string;
-  endsAt: string; // ISO 8601 UTC
+  endsAt: string;
   isSponsored: boolean;
+  promoType?: "offer" | "event" | "announcement";
+  status?: "Active" | "Pending" | "Expired" | "Draft" | "Removed";
+}
+
+export interface FacilityReview {
+  reviewId: string;
+  reviewerDisplayName: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
 }
 
 export interface HomepageData {
@@ -41,13 +55,20 @@ export interface HomepageData {
 }
 
 export interface DiscoverFilters {
+  search?: string;
   division?: string;
   district?: string;
   area?: string;
   sport?: string;
   facilityType?: FacilityType;
+  groundType?: GroundType;
   /** Integer in smallest currency unit (paisa) */
+  priceMin?: number;
   priceMax?: number;
+  /** Minimum average rating. Facilities without ratings are excluded. */
+  ratingMin?: number;
+  /** All selected amenities must be present. */
+  amenities?: string[];
   lat?: number;
   lng?: number;
   radiusKm?: number;
@@ -65,6 +86,7 @@ export interface FacilityDetailData {
   name: string;
   ownerId: string | null;
   verifiedType: FacilityType;
+  groundType?: GroundType;
   verificationStatus: FacilityVerificationStatus;
   sports: string[];
   amenities: string[];
@@ -82,9 +104,10 @@ export interface FacilityDetailData {
   };
   priceInfo: {
     slotDurationMin: number;
-    pricePerSlot: number; // integer paisa
+    pricePerSlot: number;
     currency: "BDT";
   }[];
+  mapPinUnavailable?: boolean;
   openingHours: {
     day: string;
     open: string;
@@ -100,16 +123,58 @@ export interface FacilityDetailData {
   ratingAvg: number | null;
   reviewCount: number;
   promotions: PromotionSummary[];
+  reviews?: FacilityReview[];
   bookingMode: BookingMode;
+  cancellationPolicySummary?: string;
   expectedOpeningDate?: string | null;
 }
 
 export interface BookingSlot {
   slotId: string;
-  date: string; // YYYY-MM-DD in facility timezone
-  startTime: string; // HH:MM
-  endTime: string; // HH:MM
+  date: string;
+  startTime: string;
+  endTime: string;
+  durationMin?: number;
   status: BookingSlotStatus;
-  pricePerSlot: number; // integer paisa
+  pricePerSlot: number;
   currency: "BDT";
 }
+
+export interface CreateBookingPayload {
+  facilityId: string;
+  facilitySlug: string;
+  facilityName: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  durationMin: number;
+  slotId?: string;
+  bookedPrice: number;
+  bookingMode: BookingMode;
+  notes?: string;
+}
+
+export interface BookingRecord {
+  bookingId: string;
+  facilityId: string;
+  facilitySlug: string;
+  facilityName: string;
+  facilityArea: string;
+  facilityDistrict: string;
+  playerUserId: string;
+  playerDisplayName: string;
+  startsAt: string;
+  endsAt: string;
+  durationMin: number;
+  bookingMode: BookingMode;
+  status: BookingStatus;
+  /** Historical price snapshot in paisa */
+  bookedPrice: number;
+  currency: "BDT";
+  /** Payment boundary — deferred (SSLCommerz paused) */
+  paymentStatus: "not_required_mvp";
+  createdAt: string;
+  notes?: string;
+}
+
+export const FACILITY_DISCOVERY_SPORTS = ["cricket", "football", "basketball", "badminton"] as const;

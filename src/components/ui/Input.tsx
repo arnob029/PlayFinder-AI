@@ -14,14 +14,23 @@ export function Input({
   error,
   required,
   className = "",
+  "aria-describedby": externalDescribedBy,
   ...props
 }: InputProps) {
   const generatedId = React.useId();
   const inputId = id ?? generatedId;
+
   const helperId = helperText ? `${inputId}-helper` : undefined;
   const errorId = error ? `${inputId}-error` : undefined;
-  const describedBy =
-    [errorId, helperId].filter(Boolean).join(" ") || undefined;
+
+  const describedBy = [
+    ...new Set(
+      [externalDescribedBy, errorId, helperId]
+        .filter((value): value is string => Boolean(value))
+        .flatMap((value) => value.trim().split(/\s+/))
+        .filter(Boolean),
+    ),
+  ].join(" ") || undefined;
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -64,7 +73,7 @@ export function Input({
           >
             <path
               fillRule="evenodd"
-              d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-4a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 6zm0 7.75a1 1 0 100-2 1 1 0 000 2z"
+              d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-4a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5a.75.75 0 011.5 0zm0 7.75a1 1 0 100-2 1 1 0 000 2z"
               clipRule="evenodd"
             />
           </svg>

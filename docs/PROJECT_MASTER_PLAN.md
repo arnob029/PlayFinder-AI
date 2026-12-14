@@ -53,7 +53,7 @@ Facility owners who register, manage, and promote their sports facilities. They 
 
 Platform managers who verify facilities, moderate content, handle misconduct reports and appeals, manage user accounts, and maintain platform safety.
 
-Admin hierarchy includes **Super Admin** and **Moderator** roles.
+Super Admin is the platform governance account role.
 
 ---
 
@@ -84,7 +84,7 @@ Admin hierarchy includes **Super Admin** and **Moderator** roles.
 | **F. Match & Team Management** | Create/join matches, specify sport/location/time/skill-level/team-size, manage participation |
 | **G. Player Profiles & Reputation** | Sports identity, preferred sports, position, skill level, match history, aggregate ratings |
 | **H. Player Rating & Review** | Post-match peer reviews (teamwork, punctuality, sportsmanship, communication, reliability) |
-| **I. Misconduct & Moderation** | Separate misconduct reporting, moderator review, decision, notification, appeal |
+| **I. Misconduct & Moderation** | Separate misconduct reporting, Super Admin review, decision, notification, appeal |
 | **J. Promotions, Offers & Events** | Owner-published offers, discounts, tournaments, announcements |
 | **K. Upcoming Facilities** | Owner-submitted listings for under-construction venues |
 | **L. Notifications** | In-app notifications with future extensibility for email and push |

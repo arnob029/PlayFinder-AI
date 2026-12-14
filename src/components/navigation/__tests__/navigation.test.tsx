@@ -6,12 +6,14 @@ import * as React from "react";
 
 let mockLocale: "en" | "bn" = "en";
 let mockPathname = "/en/discover";
+const mockBack = vi.fn();
+const mockReplace = vi.fn();
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
-    replace: vi.fn(),
+    replace: mockReplace,
     push: vi.fn(),
-    back: vi.fn(),
+    back: mockBack,
     forward: vi.fn(),
     refresh: vi.fn(),
     prefetch: vi.fn(),
@@ -29,6 +31,7 @@ const mockTranslations: Record<
       "nav.discover": "Discover",
       "nav.players": "Players",
       "nav.matches": "Matches",
+      "nav.about": "About",
       "nav.login": "Log In",
       "nav.signup": "Sign Up",
       "nav.logout": "Log Out",
@@ -54,7 +57,6 @@ const mockTranslations: Record<
       "roles.player": "Player",
       "roles.owner": "Turf Owner",
       "roles.super_admin": "Super Admin",
-      "roles.moderator": "Moderator",
       "footer.tagline":
         "Discover sports facilities, book turf slots, and find players in Bangladesh.",
       "footer.navigation_heading": "Explore",
@@ -100,6 +102,7 @@ const mockTranslations: Record<
       "nav.discover": "খুঁজুন",
       "nav.players": "খেলোয়াড়",
       "nav.matches": "ম্যাচ",
+      "nav.about": "আমাদের সম্পর্কে",
       "nav.login": "লগ ইন",
       "nav.signup": "সাইন আপ",
       "nav.logout": "লগ আউট",
@@ -125,7 +128,6 @@ const mockTranslations: Record<
       "roles.player": "খেলোয়াড়",
       "roles.owner": "টার্ফ মালিক",
       "roles.super_admin": "সুপার অ্যাডমিন",
-      "roles.moderator": "মডারেটর",
       "footer.tagline":
         "বাংলাদেশে খেলার মাঠ খুঁজুন, টার্ফ স্লট বুক করুন এবং খেলার সাথী পান।",
       "footer.navigation_heading": "অন্বেষণ করুন",
@@ -198,9 +200,9 @@ import {
   DashboardTabStrip,
 } from "@/components/navigation/DashboardSidebar";
 import { DashboardLayout } from "@/components/navigation/DashboardLayout";
-import { MockRoleSwitcher } from "@/components/navigation/MockRoleSwitcher";
 import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
 import { Footer } from "@/components/navigation/Footer";
+import { PageBackButton } from "@/components/navigation/PageBackButton";
 
 // ---- Test Helpers ----
 
@@ -280,7 +282,7 @@ describe("GlobalHeader", () => {
     expect(hrefs).toContain("/en/owner/dashboard");
   });
 
-  it("renders admin dashboard link for super_admin and moderator", () => {
+  it("renders the admin dashboard link for Super Admin", () => {
     renderWithAuth(<GlobalHeader />, { role: "super_admin" });
     expect(
       screen
@@ -288,12 +290,6 @@ describe("GlobalHeader", () => {
         .map((el) => el.getAttribute("href")),
     ).toContain("/en/admin/dashboard");
 
-    renderWithAuth(<GlobalHeader />, { role: "moderator" });
-    expect(
-      screen
-        .getAllByRole("link")
-        .map((el) => el.getAttribute("href")),
-    ).toContain("/en/admin/dashboard");
   });
 
   it("resets session to guest when Log Out is clicked", () => {
@@ -467,29 +463,57 @@ describe("MobileDrawer", () => {
 // MOCK ROLE SWITCHER TESTS
 // =====================================================
 
-describe("MockRoleSwitcher", () => {
-  it("renders a role select dropdown with all 5 roles", () => {
-    renderWithAuth(<MockRoleSwitcher />);
-    const select = screen.getByRole("combobox", {
-      name: "Switch Role (Demo)",
-    }) as HTMLSelectElement;
-    expect(select.value).toBe("guest");
-    expect(screen.getAllByRole("option").length).toBe(5);
+describe("Public navigation", () => {
+  it("releases the drawer scroll lock when the viewport switches to desktop", () => {
+    const previousWidth = window.innerWidth;
+    const previousOverflow = document.body.style.overflow;
+    function DrawerProbe() {
+      const [open, setOpen] = React.useState(true);
+      return <MockAuthProvider><MobileDrawer open={open} onClose={() => setOpen(false)} /></MockAuthProvider>;
+    }
+    try {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: 375 });
+      document.body.style.overflow = "auto";
+      render(<DrawerProbe />);
+      expect(document.body.style.overflow).toBe("hidden");
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: 1440 });
+      fireEvent(window, new Event("resize"));
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(document.body.style.overflow).toBe("auto");
+    } finally {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: previousWidth });
+      document.body.style.overflow = previousOverflow;
+    }
   });
 
-  it("changes role when a new option is selected", () => {
-    renderWithAuth(<MockRoleSwitcher />);
-    const select = screen.getByRole("combobox", {
-      name: "Switch Role (Demo)",
-    }) as HTMLSelectElement;
-    fireEvent.change(select, { target: { value: "player" } });
-    expect(select.value).toBe("player");
+  it("returns through local browser history when possible", () => {
+    vi.stubGlobal("navigation", { canGoBack: true });
+    try {
+      mockBack.mockClear();
+      renderWithAuth(<PageBackButton />, { pathname: "/en/discover" });
+      fireEvent.click(screen.getByRole("button"));
+      expect(mockBack).toHaveBeenCalledOnce();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
-  it("renders Bangla role labels when locale is bn", () => {
-    renderWithAuth(<MockRoleSwitcher />, { locale: "bn" });
-    expect(screen.getByRole("option", { name: "খেলোয়াড়" })).toBeTruthy();
-    expect(screen.getByRole("option", { name: "টার্ফ মালিক" })).toBeTruthy();
+  it("uses the current locale and parent list on a direct detail visit", () => {
+    vi.stubGlobal("navigation", { canGoBack: false });
+    try {
+      mockReplace.mockClear();
+      renderWithAuth(<PageBackButton />, { locale: "bn", pathname: "/bn/matches/mock-match-open" });
+      fireEvent.click(screen.getByRole("button"));
+      expect(mockReplace).toHaveBeenCalledWith("/bn/matches");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("renders the language selector and no account role selector", () => {
+    renderWithAuth(<GlobalHeader />);
+    expect(screen.getAllByRole("group", { name: "Switch language" })).toHaveLength(1);
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
   });
 });
 
@@ -554,8 +578,8 @@ describe("DashboardSidebar", () => {
     expect(texts).toContain("Settings");
   });
 
-  it("differentiates Super Admin and Moderator sidebar items", () => {
-    const { unmount } = renderWithAuth(<DashboardSidebar />, {
+  it("shows the full Super Admin sidebar", () => {
+    renderWithAuth(<DashboardSidebar />, {
       role: "super_admin",
       pathname: "/en/admin/dashboard",
     });
@@ -567,25 +591,6 @@ describe("DashboardSidebar", () => {
     );
     expect(adminTexts).toContain("User Management");
     expect(adminTexts).toContain("Platform Analytics");
-    unmount();
-
-    renderWithAuth(<DashboardSidebar />, {
-      role: "moderator",
-      pathname: "/en/admin/dashboard",
-    });
-    const modSidebar = screen.getByRole("complementary", {
-      name: "Dashboard navigation",
-    });
-    const modTexts = Array.from(modSidebar.querySelectorAll("a")).map(
-      (el) => el.textContent,
-    );
-    expect(modTexts).toContain("Overview");
-    expect(modTexts).toContain("Facility Verification Queue");
-    expect(modTexts).toContain("Misconduct Reports");
-    expect(modTexts).toContain("Appeals");
-    expect(modTexts).toContain("Moderation Log");
-    expect(modTexts).not.toContain("User Management");
-    expect(modTexts).not.toContain("Platform Analytics");
   });
 
   it("renders Bangla sidebar labels when locale is bn", () => {
@@ -628,12 +633,12 @@ describe("DashboardTabStrip & DashboardLayout", () => {
     ).toBe(6);
     unmountOwner();
 
-    renderWithAuth(<DashboardTabStrip />, { role: "moderator" });
+    renderWithAuth(<DashboardTabStrip />, { role: "super_admin" });
     expect(
       screen
         .getByRole("navigation", { name: "Dashboard navigation" })
         .querySelectorAll("a").length,
-    ).toBe(5);
+    ).toBe(7);
   });
 
   it("renders DashboardLayout with sidebar and main content", () => {

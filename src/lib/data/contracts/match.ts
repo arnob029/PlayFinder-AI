@@ -1,16 +1,23 @@
-import type { MatchStatus, ParticipantStatus, SkillLevel } from "./enums";
+import type {
+  BookingStatus,
+  MatchStatus,
+  ParticipantStatus,
+  SkillLevel,
+} from "./enums";
 
-/** Public discovery card: only Open and upcoming Full appear on /matches */
+/** Public discovery card: only Open/Recruiting and upcoming Full/Ready appear on /matches */
 export interface MatchSummary {
   matchId: string;
+  title?: string;
   sport: string;
-  status: Extract<MatchStatus, "Open" | "Full">;
+  status: Extract<MatchStatus, "Open" | "Full" | "Recruiting" | "Ready">;
   startsAt: string; // ISO 8601 UTC
   generalLocation: string; // area + district only
   skillLevel: SkillLevel;
   requiredPlayers: number;
   confirmedPlayers: number;
   slotsRemaining: number;
+  hasLinkedBooking?: boolean;
   organizer: {
     displayName: string;
     username: string;
@@ -29,7 +36,14 @@ export interface MatchDiscoveryData {
   totalCount: number;
 }
 
+export interface PositionRequirement {
+  sport: string;
+  position: string;
+  count: number;
+}
+
 export interface CreateMatchPayload {
+  title?: string;
   sport: string;
   area: string;
   district: string;
@@ -41,6 +55,9 @@ export interface CreateMatchPayload {
   endTime: string; // HH:MM
   requiredPlayers: number;
   skillLevel: SkillLevel;
+  status?: Extract<MatchStatus, "Draft" | "Open" | "Recruiting">;
+  positionRequirements?: PositionRequirement[];
+  invitedUsernames?: string[];
   description: string | null;
   /** PRIVATE — Tier 3 only */
   meetingInstructions: string | null;
@@ -52,6 +69,7 @@ export interface CreateMatchPayload {
 export interface MatchDetailPublic {
   accessTier: 1;
   matchId: string;
+  title?: string;
   sport: string;
   status: MatchStatus;
   startsAt: string; // ISO 8601 UTC
@@ -61,6 +79,7 @@ export interface MatchDetailPublic {
   skillLevel: SkillLevel;
   requiredPlayers: number;
   confirmedPlayers: number;
+  positionRequirements?: PositionRequirement[];
   description: string | null;
   organizer: {
     displayName: string;
@@ -70,14 +89,18 @@ export interface MatchDetailPublic {
 }
 
 /** Tier 2 — Authenticated non-confirmed participant */
-export interface MatchDetailAuthenticated extends Omit<MatchDetailPublic, "accessTier"> {
+export interface MatchDetailAuthenticated
+  extends Omit<MatchDetailPublic, "accessTier"> {
   accessTier: 2;
-  viewerParticipantStatus: "none" | Extract<ParticipantStatus, "Invited" | "Joined">;
+  viewerParticipantStatus:
+    | "none"
+    | Extract<ParticipantStatus, "Invited" | "Joined">;
   canJoin: boolean;
 }
 
 /** Tier 3 — Confirmed participant OR authorized match organizer */
-export interface MatchDetailParticipant extends Omit<MatchDetailPublic, "accessTier"> {
+export interface MatchDetailParticipant
+  extends Omit<MatchDetailPublic, "accessTier"> {
   accessTier: 3;
   viewerParticipantStatus: "Confirmed" | null;
   viewerIsOrganizer: boolean;
@@ -87,6 +110,15 @@ export interface MatchDetailParticipant extends Omit<MatchDetailPublic, "accessT
   meetingInstructions: string | null;
   /** PRIVATE — Tier 3 only */
   bookingReference: string | null;
+  /** Linked booking metadata (Booking is source of truth for venue/time) */
+  linkedBooking?: {
+    bookingId: string;
+    facilityName: string;
+    facilitySlug: string;
+    status: BookingStatus;
+    startsAt: string;
+    endsAt: string;
+  } | null;
   /** Regular participant list contains ONLY Confirmed participants */
   participants: {
     participantId: string;

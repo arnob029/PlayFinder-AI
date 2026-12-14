@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import type { AppLocale } from "@/lib/i18n/config";
-import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 
 export function Footer() {
   const locale = useLocale() as AppLocale;
@@ -63,11 +62,18 @@ export function Footer() {
                 {t("nav.matches")}
               </Link>
             </li>
+            <li>
+              <Link
+                href={localePath("/about")}
+                className="inline-flex min-h-[36px] items-center text-sm text-text-secondary no-underline transition-colors hover:text-brand-primary"
+              >
+                {t("nav.about")}
+              </Link>
+            </li>
           </ul>
         </nav>
 
-        <div className="flex flex-col items-start gap-3">
-          <LanguageSwitcher />
+        <div className="flex flex-col items-start gap-2">
           <p className="text-xs text-text-secondary">
             {t("footer.copyright")}
           </p>

@@ -1,14 +1,26 @@
 /**
- * PlayFinder AI — Domain Enums & Status Types (Phase 1.3, Milestone 4)
- * Aligned with DATABASE_PLANNING.md, PRODUCT_REQUIREMENTS.md, and PAGE_SPECIFICATIONS.md.
+ * PlayFinder AI — Domain Enums & Status Types
+ * Aligned with DATABASE_PLANNING.md, PRODUCT_REQUIREMENTS.md, and Master Prompt workflows.
  */
 
-export type UserRole = "player" | "owner" | "super_admin" | "moderator";
+export const USER_ROLES = ["player", "owner", "super_admin"] as const;
+export const PUBLIC_REGISTRATION_ROLES = ["player", "owner"] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+export type PublicRegistrationRole = (typeof PUBLIC_REGISTRATION_ROLES)[number];
+
+export function isUserRole(role: unknown): role is UserRole {
+  return USER_ROLES.some((allowed) => allowed === role);
+}
+
+export function isPublicRegistrationRole(role: unknown): role is PublicRegistrationRole {
+  return PUBLIC_REGISTRATION_ROLES.some((allowed) => allowed === role);
+}
 export type AuthSessionRole = "guest" | UserRole;
 
 export type AccountStatus = "active" | "suspended" | "banned";
 
 export type FacilityType = "commercial_turf" | "public_playground" | "other";
+export type GroundType = "indoor_turf" | "outdoor_turf";
 
 export type FacilityVerificationStatus =
   | "active"
@@ -28,8 +40,17 @@ export type BookingStatus =
   | "Expired"
   | "Completed";
 
-/** Match lifecycle status (DATABASE_PLANNING.md §1.7) */
+/**
+ * Unified match lifecycle statuses:
+ * Supports original discovery/verification states (Open, Full, In Progress, Verified, Disputed)
+ * AND unified workflow states (Draft, Recruiting, Ready, Confirmed, Ongoing, Completed, Cancelled).
+ */
 export type MatchStatus =
+  | "Draft"
+  | "Recruiting"
+  | "Ready"
+  | "Confirmed"
+  | "Ongoing"
   | "Open"
   | "Full"
   | "In Progress"
@@ -46,7 +67,7 @@ export type ParticipantStatus =
   | "Left"
   | "Removed";
 
-/** Join-request states (Phase 2/4 scope; preserved without assuming transitions) */
+/** Join-request / invitation states */
 export type JoinRequestStatus = "Pending" | "Rejected" | "Cancelled";
 
 export type SkillLevel =
@@ -55,6 +76,13 @@ export type SkillLevel =
   | "advanced"
   | "professional"
   | "any";
+
+export type PlayingStyle =
+  | "attacking"
+  | "balanced"
+  | "defensive"
+  | "strategic"
+  | "supportive";
 
 export type ReviewStatus = "Published" | "Reported" | "Under Review" | "Removed";
 
@@ -65,6 +93,6 @@ export type MisconductReportStatus =
   | "Dismissed"
   | "Appealed";
 
-export type PromotionStatus = "Active" | "Expired" | "Draft" | "Removed";
+export type PromotionStatus = "Active" | "Pending" | "Expired" | "Draft" | "Removed";
 
 export type NotificationStatus = "Unread" | "Read" | "Dismissed";

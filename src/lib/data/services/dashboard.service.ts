@@ -39,7 +39,7 @@ export const mockDashboardService: DashboardService = {
   ): Promise<AdminDashboardData | null> {
     if (
       !session.isAuthenticated ||
-      (session.role !== "super_admin" && session.role !== "moderator")
+      session.role !== "super_admin"
     ) {
       return null;
     }

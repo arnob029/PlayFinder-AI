@@ -1,0 +1,7 @@
+# Release hashes attest to file bytes, including line endings.
+supabase/migrations/*.sql -text
+supabase/migrations.sha256 -text
+tools/staging-intake/appendix-a-20.mjs -text
+tools/staging-intake/appendix-a-facilities.json -text
+tools/staging-intake/community-checkpoint-select.sql -text
+services/player_synergy_ai/artifacts/*.joblib binary

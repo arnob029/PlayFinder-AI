@@ -50,6 +50,7 @@ After completing any authorized development task:
 9. **Keep the application modular and maintainable.** Avoid unnecessary dependencies and complexity.
 10. **Protect user privacy.** Never expose private user information in public interfaces.
 11. **Maintain documentation throughout the project lifecycle.** The `docs/` directory is the single source of truth — not conversation history.
+12. **Use the standing owner authorization policy.** The named project owner's scoped approval and evidence satisfy internal reviewer concurrence for applicable migrations and phases. Follow [the policy and its reusable validator](docs/PLAYFINDER_AI_OWNER_AUTHORIZATION_POLICY.md), including targets, hashes, windows, and technical gates.
 
 ---
 

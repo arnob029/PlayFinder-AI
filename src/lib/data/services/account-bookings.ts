@@ -1,0 +1,33 @@
+import type { BookingRecord } from "@/lib/data/contracts";
+import { getAccountSession } from "@/lib/auth/account-session";
+import type { AuthSession } from "@/lib/auth/mock-session";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+export type AccountBooking = Pick<BookingRecord,
+  "bookingId" | "facilityName" | "facilitySlug" | "startsAt" | "bookedPrice" | "status">;
+
+export async function getAccountBookings(session: AuthSession): Promise<AccountBooking[] | null> {
+  const account = await getAccountSession();
+  if (!account.isAuthenticated || !account.userId || account.userId !== session.userId ||
+      account.role !== session.role || session.isMockSession) return null;
+  const client = await createSupabaseServerClient();
+  if (!client) return null;
+  const query = client.from("bookings").select("id, starts_at, booked_price_paisa, status, facilities(name, slug)")
+    .order("starts_at", { ascending: false }).limit(100);
+  const { data, error } = await query.overrideTypes<Array<{
+    id: string;
+    starts_at: string;
+    booked_price_paisa: number;
+    status: BookingRecord["status"];
+    facilities: { name: string; slug: string } | null;
+  }>, { merge: false }>();
+  if (error) return null;
+  return data.map((row) => ({
+    bookingId: row.id,
+    facilityName: row.facilities?.name ?? "",
+    facilitySlug: row.facilities?.slug ?? "",
+    startsAt: row.starts_at,
+    bookedPrice: row.booked_price_paisa,
+    status: row.status,
+  }));
+}

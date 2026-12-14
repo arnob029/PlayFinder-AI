@@ -10,12 +10,16 @@ import type { AuthSessionRole } from "@/lib/data/contracts";
  */
 export const IS_REAL_AUTH = false as const;
 
-export interface MockSession {
+export interface AuthSession {
   isAuthenticated: boolean;
   role: AuthSessionRole;
   userId: string | null;
   username: string | null;
   displayName: string | null;
+  readonly isMockSession: boolean;
+}
+
+export interface MockSession extends AuthSession {
   readonly isMockSession: true;
 }
 
@@ -50,14 +54,6 @@ export const MOCK_SESSIONS: Record<AuthSessionRole, MockSession> = {
     userId: "mock-user-admin-1",
     username: "mock_super_admin",
     displayName: "Mock Super Admin",
-    isMockSession: true,
-  },
-  moderator: {
-    isAuthenticated: true,
-    role: "moderator",
-    userId: "mock-user-mod-1",
-    username: "mock_moderator",
-    displayName: "Mock Moderator",
     isMockSession: true,
   },
 };

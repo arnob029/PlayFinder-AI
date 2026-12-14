@@ -2,7 +2,7 @@
 
 > **Purpose:** Central continuity document for future AI coding sessions and account handovers.
 > **Last Updated:** 2026-11-27
-> **Project Stage:** Pre-Implementation Planning Complete — Ready for Phase 1 Authorization
+> **Project Stage:** Existing application under remediation. See [current project status](./CURRENT_PROJECT_STATUS.md) for the active checklist. The original planning milestones below are historical.
 
 ---
 
@@ -40,7 +40,7 @@ PlayFinder AI aims to become the centralized sports ecosystem for Bangladesh —
 |---|---|
 | **Player** | Primary user. Discovers facilities, books slots, saves favourites, creates/joins matches, finds teammates, views public player profiles, submits post-match verified reviews, reports misconduct, and uses a personal dashboard. |
 | **Turf Owner** | Supply-side partner. Registers and manages multiple independent facilities, configures sports/pricing/operating hours/slots/booking modes/cancellation policies, accepts/rejects bookings, blocks slots, publishes promotions/events, and views per-facility analytics. |
-| **Administrator** | Platform governance, split into **Super Admin** and **Moderator** roles (ADR-013). Verifies facilities, moderates reviews/content, reviews misconduct reports and appeals, resolves match disputes, manages accounts/permissions, and monitors system analytics. Exact permission matrix is proposed in `PRODUCT_REQUIREMENTS.md` and pending owner approval. |
+| **Super Admin** | Platform governance under ADR-017. Verifies facilities, moderates content, reviews reports and appeals, manages accounts and monitors operations. |
 
 ---
 
@@ -56,7 +56,7 @@ PlayFinder AI aims to become the centralized sports ecosystem for Bangladesh —
 | **F** | Match & Team Management | Create/join matches, optional nullable link to a facility booking, team organization, explicit `Completed` → `Verified` workflow |
 | **G** | Player Profiles & Reputation | Public profiles (`/players/[username]`) with sports identity, match history, aggregate ratings; zero private PII exposed |
 | **H** | Player Rating & Review | Peer reviews across 5 dimensions (Teamwork, Punctuality, Sportsmanship, Communication, Reliability); `Verified` matches only; 1 review per reviewer per player per match; negative reviews ≠ misconduct |
-| **I** | Player Misconduct & Moderation | Separate from reviews. Report → evidence → moderator review → decision → notification → appeal. Human moderation required; no automated severe bans; no public blacklists |
+| **I** | Player Misconduct & Moderation | Separate from reviews. Report → evidence → Super Admin review → decision → notification → appeal. Human moderation is required. |
 | **J** | Promotions, Offers & Events | Owner-published discounts, campaigns, tournaments, announcements; location-relevant; sponsored content clearly labeled |
 | **K** | Upcoming & Under-Construction Facilities | Owner-submitted listings with construction status and expected opening date |
 | **L** | Notifications | In-app notifications for MVP; extensible for email and push |
@@ -80,7 +80,7 @@ All 16 ADRs are documented in `docs/ARCHITECTURE_DECISIONS.md`:
 - **ADR-010:** Supabase Row Level Security (RLS) + server-side authorization in Phase 2.
 - **ADR-011:** Owner-configurable slot durations (30, 60, 90 min + custom; schema finalized in Phase 2).
 - **ADR-012:** Owner-configurable cancellation policy within platform-defined minimum rules (details finalized in Phase 2).
-- **ADR-013:** Admin hierarchy — Super Admin + Moderator.
+- **ADR-017:** Player, Turf Owner and Super Admin are the supported account roles. Public registration is limited to Player and Turf Owner.
 - **ADR-014:** Flexible image upload UI in Phase 1; size/quantity limits finalized in Phase 2.
 - **ADR-015:** In-app notifications in MVP, extensible for email and push.
 - **ADR-016:** SEO-friendly URL structure (`/`, `/discover`, `/discover/[division]/[district]/[area]`, `/facilities/[slug]`, `/players/[username]`, `/matches/[matchId]`, `/login`, `/register`, `/dashboard`, `/owner/dashboard`, `/admin/dashboard`).
@@ -184,7 +184,7 @@ Documented in `docs/DATABASE_PLANNING.md` (no schema/migrations created yet):
 
 Tracked in `docs/CURRENT_PROJECT_STATUS.md`:
 - **Phase 1:** Exact status colour hex values, typography scale specifics, responsive breakpoints.
-- **Phase 2 / 3:** Request Booking slot-hold strategy, Pending booking expiration window, minimum cancellation rules, Super Admin vs. Moderator permission matrix, Supabase Storage limits, relational vs. `jsonb`/label schema choices, data retention/deletion/ML consent flow.
+- **Phase 2 / 3:** Request Booking slot-hold strategy, Pending booking expiration window, minimum cancellation rules, Supabase Storage limits, relational vs. `jsonb`/label schema choices, data retention/deletion/ML consent flow.
 - **Phase 4:** Match verification rules (participant confirmation quorum, confirmation time window, dispute escalation triggers, administrative resolution rules — ADR-007).
 - **Phase 8:** Production map tile provider evaluation and selection (ADR-005).
 

@@ -9,7 +9,7 @@ import { MOCK_OWNER_DASHBOARD_BY_FACILITY } from "@/lib/data/mocks/dashboards.mo
  * Renders DashboardSidebar (desktop) + DashboardTabStrip (mobile) + main content area.
  * Note: GlobalHeader & Footer are provided by [locale]/layout.tsx.
  */
-export function DashboardLayout({ children }: { children: React.ReactNode }) {
+export function DashboardLayout({ children, connected = false }: { children: React.ReactNode; connected?: boolean }) {
   const [selectedFacilityId, setSelectedFacilityId] = React.useState(
     MOCK_OWNER_DASHBOARD_BY_FACILITY["mock-fac-1"].activeFacilityId,
   );
@@ -20,6 +20,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       <DashboardSidebar
         selectedFacilityId={selectedFacilityId}
         onFacilityChange={setSelectedFacilityId}
+        connected={connected}
       />
 
       {/* Main content area */}
@@ -28,6 +29,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         <DashboardTabStrip
           selectedFacilityId={selectedFacilityId}
           onFacilityChange={setSelectedFacilityId}
+          connected={connected}
         />
 
         <main className="p-4 lg:p-6">{children}</main>

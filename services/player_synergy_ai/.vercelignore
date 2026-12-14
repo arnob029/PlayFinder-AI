@@ -1,0 +1,5 @@
+__pycache__/
+.venv/
+.env*
+verify_inference.py
+artifacts/training_metadata.json

@@ -9,7 +9,6 @@ import { stripLocalePrefix } from "@/lib/i18n/switch-href";
 import { useMockAuth } from "@/lib/auth/MockAuthContext";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { MobileDrawer } from "./MobileDrawer";
-import { MockRoleSwitcher } from "./MockRoleSwitcher";
 
 interface NavLink {
   labelKey: string;
@@ -17,16 +16,19 @@ interface NavLink {
 }
 
 const PUBLIC_NAV_LINKS: NavLink[] = [
+  { labelKey: "home", href: "/" },
   { labelKey: "discover", href: "/discover" },
   { labelKey: "players", href: "/players" },
   { labelKey: "matches", href: "/matches" },
+  { labelKey: "events", href: "/events" },
+  { labelKey: "about", href: "/about" },
 ];
 
 export function GlobalHeader() {
   const locale = useLocale() as AppLocale;
   const t = useTranslations("common");
   const pathname = usePathname();
-  const { session, setRole } = useMockAuth();
+  const { session, logout } = useMockAuth();
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   const handleCloseDrawer = React.useCallback(() => setDrawerOpen(false), []);
 
@@ -42,7 +44,7 @@ export function GlobalHeader() {
   }
 
   const isAdmin =
-    session.role === "super_admin" || session.role === "moderator";
+    session.role === "super_admin";
 
   return (
     <>
@@ -111,11 +113,7 @@ export function GlobalHeader() {
 
           {/* Right: Actions */}
           <div className="flex items-center gap-2">
-            <div className="hidden lg:block">
-              <LanguageSwitcher />
-            </div>
-
-            <MockRoleSwitcher />
+            <LanguageSwitcher />
 
             {!session.isAuthenticated ? (
               <div className="hidden items-center gap-2 lg:flex">
@@ -166,7 +164,7 @@ export function GlobalHeader() {
                 </Link>
                 <button
                   type="button"
-                  onClick={() => setRole("guest")}
+                  onClick={() => logout()}
                   className="inline-flex min-h-[40px] items-center rounded-sm px-3 text-sm font-medium text-text-primary transition-colors hover:bg-bg-surface-muted"
                 >
                   {t("nav.logout")}
@@ -189,7 +187,6 @@ function getDashboardPath(
     case "owner":
       return "/owner/dashboard";
     case "super_admin":
-    case "moderator":
       return "/admin/dashboard";
     default:
       return "/dashboard";
@@ -201,7 +198,6 @@ function getDashboardLabelKey(role: string): string {
     case "owner":
       return "owner_dashboard";
     case "super_admin":
-    case "moderator":
       return "admin_dashboard";
     default:
       return "dashboard";

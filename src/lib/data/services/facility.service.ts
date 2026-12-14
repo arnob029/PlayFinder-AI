@@ -24,7 +24,30 @@ export const mockFacilityService: FacilityService = {
   async discoverFacilities(
     filters: DiscoverFilters = {},
   ): Promise<DiscoverPageData> {
+    const searchTerm = filters.search?.trim().toLowerCase();
+
     const filtered = MOCK_FACILITIES.filter((facility) => {
+      if (
+        facility.verificationStatus !== "active" &&
+        facility.verificationStatus !== "under_construction"
+      ) {
+        return false;
+      }
+
+      if (
+        searchTerm &&
+        ![
+          facility.name,
+          facility.area,
+          facility.district,
+          facility.division,
+          ...facility.sports,
+          ...facility.amenities,
+        ].some((value) => value.toLowerCase().includes(searchTerm))
+      ) {
+        return false;
+      }
+
       if (
         filters.division &&
         facility.division.toLowerCase() !== filters.division.toLowerCase()
@@ -58,12 +81,38 @@ export const mockFacilityService: FacilityService = {
         return false;
       }
       if (
-        filters.priceMax !== undefined &&
-        facility.priceFrom !== null &&
-        facility.priceFrom > filters.priceMax
+        filters.groundType &&
+        facility.groundType !== filters.groundType
       ) {
         return false;
       }
+      if (
+        (filters.priceMin !== undefined || filters.priceMax !== undefined) &&
+        (facility.priceFrom === null ||
+          (filters.priceMin !== undefined && facility.priceFrom < filters.priceMin) ||
+          (filters.priceMax !== undefined && facility.priceFrom > filters.priceMax))
+      ) {
+        return false;
+      }
+      if (
+        filters.ratingMin !== undefined &&
+        (facility.ratingAvg === null ||
+          facility.ratingAvg < filters.ratingMin)
+      ) {
+        return false;
+      }
+      if (
+        filters.amenities?.length &&
+        !filters.amenities.every((amenity) =>
+          facility.amenities.some(
+            (facilityAmenity) =>
+              facilityAmenity.toLowerCase() === amenity.toLowerCase(),
+          ),
+        )
+      ) {
+        return false;
+      }
+
       return true;
     });
 
@@ -75,7 +124,16 @@ export const mockFacilityService: FacilityService = {
   },
 
   async getFacilityBySlug(slug: string): Promise<FacilityDetailData | null> {
-    return MOCK_FACILITY_DETAILS.find((f) => f.slug === slug) ?? null;
+    const facility =
+      MOCK_FACILITY_DETAILS.find((f) => f.slug === slug) ?? null;
+    if (
+      !facility ||
+      (facility.verificationStatus !== "active" &&
+        facility.verificationStatus !== "under_construction")
+    ) {
+      return null;
+    }
+    return facility;
   },
 
   async getFacilitySlots(slug: string, date: string): Promise<BookingSlot[]> {

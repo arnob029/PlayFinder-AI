@@ -19,6 +19,34 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(", ");
 
+function getVisibleFocusableElements(
+  container: HTMLElement,
+): HTMLElement[] {
+  return Array.from(
+    container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+  ).filter((element) => {
+    if (
+      element.closest('[hidden], [aria-hidden="true"], [inert]')
+    ) {
+      return false;
+    }
+
+    if (
+      element.getAttribute("aria-disabled") === "true" ||
+      element.hasAttribute("disabled")
+    ) {
+      return false;
+    }
+
+    const style = window.getComputedStyle(element);
+
+    return (
+      style.display !== "none" &&
+      style.visibility !== "hidden"
+    );
+  });
+}
+
 export function Modal({
   open,
   title,
@@ -27,6 +55,7 @@ export function Modal({
   children,
 }: ModalProps) {
   const titleId = React.useId();
+
   const dialogRef = React.useRef<HTMLDivElement | null>(null);
   const previousFocusRef = React.useRef<HTMLElement | null>(null);
   const onCloseRef = React.useRef(onClose);
@@ -43,9 +72,15 @@ export function Modal({
         ? document.activeElement
         : null;
 
+    const previousOverflow = document.body.style.overflow;
+
+    document.body.style.overflow = "hidden";
+
     const dialog = dialogRef.current;
+
     if (dialog) {
-      const focusables = dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
+      const focusables = getVisibleFocusableElements(dialog);
+
       if (focusables.length > 0) {
         focusables[0]?.focus();
       } else {
@@ -60,9 +95,8 @@ export function Modal({
       }
 
       if (e.key === "Tab" && dialog) {
-        const focusables = Array.from(
-          dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-        );
+        const focusables = getVisibleFocusableElements(dialog);
+
         if (focusables.length === 0) {
           e.preventDefault();
           dialog.focus();
@@ -91,8 +125,12 @@ export function Modal({
     }
 
     window.addEventListener("keydown", handleKeyDown);
+
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
+
+      document.body.style.overflow = previousOverflow;
+
       previousFocusRef.current?.focus();
     };
   }, [open]);
@@ -107,6 +145,7 @@ export function Modal({
         onClick={onClose}
         className="fixed inset-0 bg-text-primary/40"
       />
+
       <div
         ref={dialogRef}
         role="dialog"
@@ -119,6 +158,7 @@ export function Modal({
           <h2 id={titleId} className="text-h3">
             {title}
           </h2>
+
           <button
             type="button"
             onClick={onClose}
@@ -128,6 +168,7 @@ export function Modal({
             ✕
           </button>
         </div>
+
         <div className="mt-4">{children}</div>
       </div>
     </div>

@@ -1,0 +1,55 @@
+# PlayFinder AI · Phase 2C operator approval checklist
+
+**2026-12-12, Asia/Dhaka · `playfinder-ai-staging` · `buoijjanorijrzdrpkcc` · NO-GO**
+
+The local review verified the 001–010 hashes, installed CLI 3.6.0 help, TypeScript, 128 application tests, and the seven PGlite suite runs. The [final gate review](PLAYFINDER_AI_PHASE_2C_FINAL_GATE_REVIEW.md) records exact filenames, hashes, commands and evidence. No hosted CLI operation, SQL, project access, settings change or deployment took place. This checklist is for a later authorized operator.
+
+## Approval matrix
+
+| Requirement | Evidence | Status | Required owner/operator action |
+|---|---|---|---|
+| Migration checksums | Ten unique contiguous versions match the reviewed manifest. | VERIFIED | Confirm the archived release and sign the exact deployment prefix. |
+| CLI readiness | 3.6.0 binary/version/help and Phase 2B loopback recognition of 001–010. | VERIFIED | Use the same pinned binary and digest on the approved runner. |
+| Native rehearsal | PGlite SQL passes. No native platform runtime on this workstation. | BLOCKED | Designate a disposable native stack and operator. Verify exact files, native ledger durability, controlled interruption, effective ACLs and recovery. |
+| Staging identity | Exact local URL and earlier independent Dashboard evidence. No current hosted inspection. | PARTIALLY VERIFIED | In Dashboard and connection metadata, confirm project name, ref and approved connection before any privileged action. |
+| Extension prerequisites | Local paths tested. Historical staging had pgcrypto in `extensions` and lacked PostGIS and btree_gist. | PARTIALLY VERIFIED | Inspect installed and available versions, migration-session search path, extension owner/schema and GiST resolution. Approve any staging setup separately. |
+| Migration permissions | SQL exercised under local synthetic roles. Managed migration-role capability unconfirmed. | NOT VERIFIED | Verify Auth trigger/metadata access, schema and extension permissions, ability to apply expected owner/ACL changes, and required ledger privileges. |
+| RLS and grants | Local strict/inherited tests cover scoped roles and connection contracts. Effective hosted memberships/default ACLs unknown. | PARTIALLY VERIFIED | Record platform defaults, effective ACLs, role memberships and routine ownership, then check every applied prefix. |
+| API/Auth isolation | Procedure below, with no staging readback this review. | NOT VERIFIED | Approve exact settings, named operator, verification probes and reopening windows. |
+| Recovery readiness | Last historical Free Plan readback had no scheduled backups or PITR. Recovery path remains undecided and untested. | BLOCKED | Select Path A or B in writing and supply successful restore/recreation evidence. |
+| Application cutover | Local callers match the 008–010 contract. Connected hosted flow untested. | PARTIALLY VERIFIED | Approve exact artifact and protected staging window. Verify both locales and actor workflow before wider access. |
+| Owner migration 010 approval | Checksum and local behavior verified. | NOT VERIFIED | Explicitly approve inclusion of 010 and confirm current edit/moderation expectations. |
+| Staff actor readiness | Local synthetic staff tests only. | NOT VERIFIED | Approve staging-only staff actor, synthetic records, access expiration and cleanup. Provisioning requires separate authorization. |
+
+## Before migration 001
+
+Use the [standing owner authorization policy](./PLAYFINDER_AI_OWNER_AUTHORIZATION_POLICY.md) for maintenance, checkpoint execution, recovery and reopening. The owner can attest to the required evidence and execute the approved scope. Run the shared local authorization check before the first hosted operation.
+
+1. **Dashboard, identity and baseline.** Confirm name and reference, maintenance window and authorized change owner. Capture sanitized baseline for current Data API enablement, exposed schemas, auto-exposure, Auth signup/providers, integration routes, Storage and backup status. The Phase 1.5 snapshot found no app ledger or relations and did not establish current user counts or named exposed schema allowlist. Treat today's values as unverified until the approved readback. [Historical staging snapshot](SUPABASE_PHASE_1_5_STAGING_READ_ONLY_DISCOVERY_REPORT.md)
+2. **Dashboard, direct API and Auth.** Under approved change permissions, disable staging Data API access or use an equivalent control that demonstrably blocks direct REST, RPC and other database gateways such as GraphQL if separately reachable. Verify exposed schema allowlist and auto-exposure. Disable new signup and suspend invitations, SSO/social and other provisioning routes that could bypass the general signup setting. Record before/after settings without secrets. Verify without creating a real hosted user. If testing a signup denial would create a user upon failure, reserve that probe for an explicitly authorized synthetic-data test window. [Securing the Supabase Data API](https://supabase.com/docs/guides/database/secure-data) · [Supabase configuration management](https://supabase.com/docs/guides/local-development/config-as-code)
+3. **Application and worker controls.** Put all staging frontend URLs, previews, callbacks and server flows in maintenance. Freeze background workers, scheduled jobs, webhooks, queues, Realtime/broadcast and any direct database consumers capable of traversing the app schema. Capture pause/drain evidence, worker inventory and existing session assumptions. Treat already-issued JWTs and the publishable key as active credentials for the duration. Use approved harmless endpoint probes for anonymous and any existing authorized staged actor, with a positive control and explicit gateway denial evidence. An empty or missing catalogue cannot prove isolation. Browser maintenance cannot stop a caller using the known key against the staging API hostname.
+4. **Privileged inspection.** Record the real migration role, effective search path, extension schemas and owners, UUID GiST resolution, app and managed-schema ACLs, browser-role memberships (including inherited roles), creator defaults, platform auto-RLS and ability to set owner/ACL changes and install the Auth trigger. Compare the actual API readback with the app-private exclusion. Allow only the approved operator path to reach the database during maintenance. If the scope of a gateway or worker cannot be proved closed, stop before 001. [Metadata checks](PLAYFINDER_AI_PHASE_2C_MIGRATION_CHECKPOINT_PLAN.md)
+5. **Record the owner-authorized run.** Record the exact target, ordered prefix, applicable checkpoint acceptance, prerequisite changes, recovery choice/drill, native rehearsal evidence, actor/data approvals and precise cutover scope. Keep isolation through the final verified checkpoint. If 010 is outside the approved prefix, keep the 010-dependent editor out of the served artifact.
+
+## Reopening and application cutover
+
+1. While isolated, verify the complete ledger, effective permissions, private schema exclusion, expected routine search paths and owner, RLS and the approved Next.js artifact/environment. The 008 boundary rejects the legacy reservation routine. Stage a compatible artifact; enable the Owner editor only after 010 is verified.
+2. Separately authorize the API setting and a limited verification window. Since enabling a gateway can make it directly reachable by anyone with the publishable key, verify all final privileges before that change. Keep application access, signup and other consumers paused during the initial anonymous probes. Verify active/under-construction catalogue visibility, pending/suspended exclusion, minimized fields, old reservation EXECUTE denial and private schema denial. Stop and re-isolate on any unexpected result. An active listing is required by the slot RPC.
+3. Approve bounded synthetic actor tests and any controlled signup setting or account provisioning. Verify Player/Owner registration, Owner create/edit across two Owners, approval and attributed audit, catalogue publication, slot publishing, reservation, and booking history after reload in Bangla and English. Verify invalid actors and protected paths are denied. Evidence must be sanitized and test identifiers separately tracked.
+4. Obtain owner acceptance of actor results and compatible app deployment before reopening ordinary staging frontend traffic, workers, and the agreed signup path. Reopen only the controls listed in the approval and capture a final readback. Keep recovery and re-isolation operators available. A real participant pilot is a later decision.
+
+## Recovery decision
+
+### Path A · Disposable staging
+
+- Owner explicitly attests the staging environment can be discarded. An authorized inspection verifies zero important account/database/Storage records, active integrations and configuration dependencies. Aggregate evidence is sufficient. The prior reports show no app schema or buckets, which leaves managed Auth and configuration dependencies to confirm.
+- Apply the approved recreation recipe to a separate disposable same-baseline environment first. Demonstrate Auth and API isolation, extensions, required settings, ledger state, published configuration and actor smoke checks. Save evidence and timing. Use a wholly new identity if actual recreation would replace the project, and require fresh target sign-off before any operation.
+- **Recommendation.** Path A is the simpler candidate given the historical empty app and Storage inventory and absence of PITR. It is conditional on explicit owner classification and confirmation of managed data, and it is currently unapproved.
+
+### Path B · Non-disposable staging
+
+- Obtain and validate a restorable backup/export of database schema and data, ACLs, extensions and migration history. Explicitly verify coverage of managed Auth users and identities, user access recovery, and managed-schema ACLs. Capture provider settings, redirect URLs and templates, email configuration, API allowlists, scheduled work, webhooks, and protected credential references through separate secure procedures. Session continuity and provider access require their own acceptance checks.
+- Capture Storage bucket metadata and policies plus object bytes and integrity manifests separately. Test access and restore in a separate authorized target, comparing counts, representative checksums, roles, RLS, object access and Auth login/recovery using test identities. Encrypt backup material, restrict operator access, and agree on RPO/RTO and acceptable data gaps.
+- A generic SQL export by itself cannot attest to Auth recovery, Storage object bytes or all project configuration. If the restore drill fails, stop and keep staging isolated. [Supabase backup restore scope](https://supabase.com/docs/guides/platform/migrating-within-supabase/dashboard-restore)
+
+**Owner's next step:** designate the disposable native rehearsal environment and operator. Leave the hosted project unchanged until rehearsal, recovery and isolation evidence is reviewed and separately approved.

@@ -1,11 +1,91 @@
 {
+  "map_pins_unavailable": "Verified map pins are unavailable.",
   "page_title": "Discover Sports Facilities",
+  "subtitle": "Search and filter verified turfs and playgrounds across Bangladesh.",
   "filter": {
+    "price_example": "600 - 1000",
+    "price_hint": "Enter a range in BDT, such as 600 - 1000 or 600 to 1000.",
+    "price_invalid": "Enter both prices, lowest first. Example: 600 - 1000.",
+    "all_areas": "All areas",
+    "select_district": "Select a district first",
+    "no_verified_areas": "No verified areas listed",
+    "title": "Filters",
+    "close": "Close filters",
+    "show_results": "Show results",
+    "search_label": "Search facilities",
+    "search_placeholder": "Search by name, area, district, or sport",
     "location": "Location",
+    "division": "Division",
+    "all_divisions": "All divisions",
+    "district": "District",
+    "all_districts": "All districts",
+    "area": "Area",
+    "area_placeholder": "e.g. Dhanmondi, Mirpur...",
     "sport": "Sport",
-    "facility_type": "Facility Type"
+    "all_sports": "All sports",
+    "ground_type": "Ground Type",
+    "all_ground_types": "All ground types",
+    "facility_type": "Facility Type",
+    "all_facility_types": "All facility types",
+    "max_price": "Max Price (BDT)",
+    "any_price": "Any price",
+    "rating": "Minimum Rating",
+    "any_rating": "Any",
+    "amenities": "Amenities",
+    "clear_all": "Clear all",
+    "price_range": "Price range (BDT)",
+    "price_min": "Minimum price",
+    "price_max": "Maximum price"
+  },
+  "types": {
+    "commercial_turf": "Commercial Turf",
+    "public_playground": "Public Playground",
+    "other": "Other",
+    "indoor_turf": "Indoor Turf",
+    "outdoor_turf": "Outdoor Turf"
+  },
+  "results": {
+    "heading": "Facilities",
+    "count": "{count, plural, one {# facility found} other {# facilities found}}",
+    "view_list": "List",
+    "view_map": "Map View",
+    "no_image": "No photo yet",
+    "not_rated": "Not rated",
+    "price_unavailable": "Free / Price N/A",
+    "show_on_map": "Location",
+    "directions": "Directions",
+    "finding_route": "Finding route...",
+    "view_details": "View Details",
+    "map_heading": "Facilities on Map",
+    "calculate_route": "Calculate route"
+  },
+  "comparison": {
+    "title": "Compare facilities",
+    "select": "Compare",
+    "hint": "Select up to three facilities from the list.",
+    "limit": "Three facilities selected. Remove one to add another.",
+    "clear": "Clear comparison",
+    "remove": "Remove",
+    "location": "Location",
+    "type": "Facility type",
+    "sports": "Sports",
+    "amenities": "Amenities",
+    "starting_price": "Starting price",
+    "rating": "Rating",
+    "status": "Listing status",
+    "active": "Active",
+    "under_construction": "Under construction",
+    "unavailable": "Not listed",
+    "demo": "Demo comparison using synthetic facility data."
   },
   "empty": {
-    "message": "No facilities found matching your filters."
+    "title": "No turf listed here yet.",
+    "message": "Try adjusting your division, district, sport, or price filters."
+  },
+  "sports": {
+    "cricket": "Cricket",
+    "football": "Football",
+    "basketball": "Basketball",
+    "badminton": "Badminton"
   }
 }

@@ -80,10 +80,12 @@ export function Toast({
   dismissLabel,
   onDismiss,
 }: ToastProps) {
+  const isError = tone === "error";
+
   return (
     <div
-      role="status"
-      aria-live="polite"
+      role={isError ? "alert" : "status"}
+      aria-live={isError ? "assertive" : "polite"}
       className={`flex items-center justify-between gap-3 rounded-md border px-4 py-3 text-sm shadow-sm ${TOAST_CLASSES[tone]}`}
     >
       <span className="font-medium">{message}</span>

@@ -1,0 +1,49 @@
+{
+  "model_version": "player-synergy-rf-prototype-1.0.0",
+  "algorithm": "scikit-learn RandomForestClassifier",
+  "training_rows": 9600,
+  "testing_rows": 2400,
+  "random_seed": 20261211,
+  "feature_columns": [
+    "sport",
+    "position_pair",
+    "skill_gap",
+    "experience_gap_years",
+    "availability_overlap_ratio",
+    "distance_km",
+    "previous_shared_matches",
+    "prior_teamwork_rating",
+    "average_reliability_score",
+    "playing_style_pair"
+  ],
+  "target": "compatible_label",
+  "metrics": {
+    "dataset_rows": 12000,
+    "positive_rate": 0.3979,
+    "train_rows": 9600,
+    "test_rows": 2400,
+    "accuracy": 0.7562,
+    "precision": 0.6824,
+    "recall": 0.7246,
+    "f1": 0.7029,
+    "roc_auc": 0.834,
+    "confusion_matrix": [
+      [
+        1123,
+        322
+      ],
+      [
+        263,
+        692
+      ]
+    ],
+    "evaluation_warning": "These metrics measure reproduction of synthetic prototype labels only; they do not establish real-world player compatibility performance."
+  },
+  "limitations": [
+    "Prototype labels are generated from explicit domain assumptions.",
+    "Metrics measure agreement with generated labels only, not real-world player compatibility.",
+    "Do not market this score as a validated real-world probability.",
+    "Replace/retrain with consented, verified match-feedback labels before claiming real-world predictive validity.",
+    "Prior teamwork rating must use earlier completed matches only."
+  ]
+}
