@@ -20,7 +20,11 @@ export async function listPublishedSlots(
     p_date: date,
     p_duration_min: durationMin,
   });
-  if (error || !Array.isArray(data)) return null;
+  if (error || !Array.isArray(data) || !data.every((row) => row && uuidPattern.test(row.slot_id) &&
+      typeof row.start_time === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(row.start_time) &&
+      typeof row.end_time === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(row.end_time) &&
+      Number.isSafeInteger(row.price_paisa) && row.price_paisa >= 0 &&
+      ["available", "booked", "blocked", "expired"].includes(row.slot_status))) return null;
   return data.map((row) => ({
     slotId: row.slot_id, date, startTime: row.start_time, endTime: row.end_time,
     pricePerSlot: row.price_paisa, currency: "BDT", durationMin, status: row.slot_status,
@@ -34,7 +38,8 @@ export async function reservePublishedSlot(slotId: string, notes: string): Promi
   const { data, error } = await client.rpc("reserve_published_slot_summary", {
     p_slot_id: slotId, p_notes: notes.trim() || null,
   });
-  if (error || !data) return null;
+  if (error || !data || typeof data.id !== "string" || !uuidPattern.test(data.id) ||
+      !["Pending", "Confirmed"].includes(data.status)) return null;
   return { bookingId: data.id, status: data.status };
 }
 

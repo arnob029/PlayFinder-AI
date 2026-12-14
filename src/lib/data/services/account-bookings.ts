@@ -21,7 +21,11 @@ export async function getAccountBookings(session: AuthSession): Promise<AccountB
     status: BookingRecord["status"];
     facilities: { name: string; slug: string } | null;
   }>, { merge: false }>();
-  if (error) return null;
+  if (error || !Array.isArray(data) || !data.every((row) => row &&
+      typeof row.id === "string" && Number.isFinite(Date.parse(row.starts_at)) &&
+      Number.isSafeInteger(row.booked_price_paisa) && row.booked_price_paisa >= 0 &&
+      ["Pending", "Confirmed", "Rejected", "Cancelled", "Expired", "Completed"].includes(row.status) &&
+      (row.facilities === null || (typeof row.facilities?.name === "string" && typeof row.facilities.slug === "string")))) return null;
   return data.map((row) => ({
     bookingId: row.id,
     facilityName: row.facilities?.name ?? "",

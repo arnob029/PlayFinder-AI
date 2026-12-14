@@ -87,6 +87,16 @@ describe("Connected Player directory", () => {
     expect(screen.queryByText("discovery.empty")).not.toBeInTheDocument();
   });
 
+  it.each([null, { preferred_sports: null }, { sport_positions: [] },
+    { sport_positions: { football: null } }, { preferred_district: {} }])(
+    "rejects malformed public projections without a fixture fallback: %j", async (invalid) => {
+      rpc.mockReturnValue(query([invalid === null ? null : { ...players[0], ...invalid }]));
+      render(await ConnectedPlayerDirectory({ locale: "en", searchParams: Promise.resolve({}) }));
+      expect(screen.getByRole("alert")).toHaveTextContent("discovery.error");
+      expect(screen.queryByText("First Player")).not.toBeInTheDocument();
+    },
+  );
+
   it("shows an empty directory and distinguishes lookup misses from failures", async () => {
     rpc.mockReturnValueOnce(query([]));
     render(await ConnectedPlayerDirectory({ locale: "en", searchParams: Promise.resolve({}) }));
@@ -169,6 +179,19 @@ describe("Connected Matches authorization", () => {
     await expect(getConnectedMatch("mock-match-open")).resolves.toBeNull();
     expect(rpc).toHaveBeenCalledTimes(2);
   });
+
+  it.each([null, {}, [null], [{ username: "pending" }]])(
+    "does not enable organizer actions for malformed join requests: %j", async (requests) => {
+      session.mockResolvedValue(player);
+      rpc.mockReturnValueOnce(query({ ...coarse, viewer_participant_status: null }))
+        .mockReturnValueOnce(query({ match_id: matchId, exact_venue_details: "Approved venue", meeting_instructions: null }))
+        .mockReturnValueOnce(query(requests));
+      expect(await getConnectedMatch(matchId)).toMatchObject({
+        accessTier: 3, joinRequests: null, requestListUnavailable: true, canConfirm: false,
+      });
+      expect(rpc).not.toHaveBeenCalledWith("get_my_community_match_edit", expect.anything());
+    },
+  );
 
   it("shows connected guests the sign-in prompt and makes no write call", async () => {
     render(await ConnectedMatchCreation({ locale: "en" }));

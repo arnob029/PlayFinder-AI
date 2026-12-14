@@ -25,8 +25,13 @@ export interface ConnectedPlayerFilters {
 }
 
 function mapPlayer(row: PublicPlayerRow): ConnectedPlayer {
+  if (!row || typeof row !== "object") throw new Error("Invalid public player record");
   const { username, display_name, skill_level, preferred_district, preferred_sports, sport_positions } = row;
-  if (typeof username !== "string" || typeof display_name !== "string" || !PLAYER_SKILLS.includes(skill_level)) {
+  if (typeof username !== "string" || typeof display_name !== "string" || !PLAYER_SKILLS.includes(skill_level) ||
+      (preferred_district !== null && typeof preferred_district !== "string") ||
+      !Array.isArray(preferred_sports) || !preferred_sports.every((sport) => typeof sport === "string") ||
+      !sport_positions || typeof sport_positions !== "object" || Array.isArray(sport_positions) ||
+      !Object.values(sport_positions).every((positions) => Array.isArray(positions) && positions.every((position) => typeof position === "string"))) {
     throw new Error("Invalid public player record");
   }
   return {

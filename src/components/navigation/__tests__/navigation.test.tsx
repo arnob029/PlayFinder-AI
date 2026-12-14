@@ -522,6 +522,12 @@ describe("Public navigation", () => {
 // =====================================================
 
 describe("DashboardSidebar", () => {
+  it.each([DashboardSidebar, DashboardTabStrip])("links connected Players to persisted notifications", (Navigation) => {
+    renderWithAuth(<Navigation connected />, { role: "player", pathname: "/en/dashboard" });
+    expect(screen.getByRole("link", { name: "Notifications" })).toHaveAttribute("href", "/en/dashboard#notifications");
+    expect(screen.queryByRole("link", { name: "Favourite Facilities" })).not.toBeInTheDocument();
+  });
+
   it("renders player sidebar items with profile link to /en/players/mock_player_one", () => {
     renderWithAuth(<DashboardSidebar />, {
       role: "player",

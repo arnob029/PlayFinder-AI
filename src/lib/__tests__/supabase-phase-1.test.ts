@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getSupabasePublicConfig, isFixtureMode } from "@/lib/supabase/config";
 import { getPublicFacilityBySlug } from "@/lib/data/services/public-facilities";
 import { applyAdminOperation } from "@/lib/auth/admin-operations";
-import { reservePublishedSlot } from "@/lib/data/services/booking-actions";
+import { listPublishedSlots, reservePublishedSlot } from "@/lib/data/services/booking-actions";
 import { reviewFacility } from "@/lib/auth/facility-review-actions";
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -76,6 +76,30 @@ describe("Supabase environment selection", () => {
 });
 
 describe("connected security boundaries", () => {
+  it.each([{}, [], { id: targetId }, { id: "invalid", status: "Pending" }, { id: targetId, status: "Cancelled" }])(
+    "does not report a successful reservation for an invalid RPC summary: %j", async (data) => {
+      createClient.mockResolvedValue({ rpc: vi.fn().mockResolvedValue({ data, error: null }) });
+      accountSession.mockResolvedValue({ role: "player" });
+      expect(await reservePublishedSlot(targetId, "")).toBeNull();
+    },
+  );
+
+  it("distinguishes valid availability, empty availability and malformed slot responses", async () => {
+    const row = { slot_id: targetId, start_time: "10:00", end_time: "11:00", price_paisa: 10000, slot_status: "available" };
+    const rpc = vi.fn().mockResolvedValueOnce({ data: [row], error: null })
+      .mockResolvedValueOnce({ data: [], error: null });
+    createClient.mockResolvedValue({ rpc });
+    expect(await listPublishedSlots(targetId, "2099-01-01", 60)).toEqual([{
+      slotId: targetId, date: "2099-01-01", startTime: "10:00", endTime: "11:00",
+      pricePerSlot: 10000, currency: "BDT", durationMin: 60, status: "available",
+    }]);
+    expect(await listPublishedSlots(targetId, "2099-01-01", 60)).toEqual([]);
+    for (const data of [[null], [{ ...row, price_paisa: -1 }], [{ ...row, start_time: "25:00" }], [{ ...row, slot_status: "unknown" }]]) {
+      rpc.mockResolvedValueOnce({ data, error: null });
+      expect(await listPublishedSlots(targetId, "2099-01-01", 60)).toBeNull();
+    }
+  });
+
   it("surfaces a catalog error without using a fixture", async () => {
     const maybeSingle = vi.fn().mockResolvedValue({ error: { code: "42501" } });
     const select = vi.fn().mockReturnValue({ eq: () => ({ maybeSingle }) });

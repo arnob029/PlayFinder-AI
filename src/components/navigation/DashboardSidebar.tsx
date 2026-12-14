@@ -275,7 +275,7 @@ function getSidebarConfig(
       };
     default:
       return {
-        items: getPlayerSidebarItems(username).filter((item) => !connected || ["", "#bookings", "#settings"].includes(item.anchor)),
+        items: getPlayerSidebarItems(username).filter((item) => !connected || ["", "#bookings", "#notifications", "#settings"].includes(item.anchor)),
         namespace: "dashboard",
         basePath: "/dashboard",
         showFacilitySwitcher: false,

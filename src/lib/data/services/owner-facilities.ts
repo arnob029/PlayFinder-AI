@@ -9,6 +9,7 @@ export async function getOwnerFacilityData(client: SupabaseClient): Promise<Owne
     client.from("amenities").select("slug, name_en, name_bn").order("name_en")
       .overrideTypes<FacilityTaxonomyOption[], { merge: false }>(),
   ]);
-  if (facilities.error || !Array.isArray(facilities.data) || sports.error || amenities.error) return null;
+  if (facilities.error || !Array.isArray(facilities.data) || sports.error || amenities.error ||
+      !Array.isArray(sports.data) || !Array.isArray(amenities.data)) return null;
   return { facilities: facilities.data, sports: sports.data, amenities: amenities.data };
 }

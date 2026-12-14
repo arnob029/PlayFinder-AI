@@ -133,7 +133,9 @@ export async function getConnectedMatch(matchId: string): Promise<ConnectedMatch
   const { data: requests, error: requestsError } = await client.rpc("list_community_join_requests", { p_match_id: matchId })
     .overrideTypes<JoinRequest[], { merge: false }>();
   const upcoming = Date.parse(match.startsAt) > Date.now();
-  const editable = !requestsError && Array.isArray(requests) && upcoming && publicStatuses.some((status) => status === match.status);
+  const validRequests = !requestsError && Array.isArray(requests) && requests.every((request) => request &&
+    typeof request.username === "string" && typeof request.display_name === "string");
+  const editable = validRequests && upcoming && publicStatuses.some((status) => status === match.status);
   const edit = editable ? await client.rpc("get_my_community_match_edit", { p_match_id: matchId })
     .maybeSingle().overrideTypes<MatchEditDetails, { merge: false }>() : undefined;
   return {
@@ -142,9 +144,9 @@ export async function getConnectedMatch(matchId: string): Promise<ConnectedMatch
     participantStatus,
     exactVenueDetails: venue.exact_venue_details,
     meetingInstructions: venue.meeting_instructions,
-    joinRequests: !requestsError && Array.isArray(requests) ? requests.map(({ username, display_name }) => ({ username, display_name })) : null,
-    requestListUnavailable: !!requestsError && requestsError.code !== "42501",
-    canConfirm: !requestsError && upcoming && ["Open", "Recruiting"].includes(match.status),
+    joinRequests: validRequests ? requests.map(({ username, display_name }) => ({ username, display_name })) : null,
+    requestListUnavailable: !validRequests && requestsError?.code !== "42501",
+    canConfirm: validRequests && upcoming && ["Open", "Recruiting"].includes(match.status),
     canLeave: participantStatus === "Confirmed" && requestsError?.code === "42501" && upcoming
       && publicStatuses.some((status) => status === match.status),
     ...(edit ? { edit: edit.error ? null : edit.data, editUnavailable: !!edit.error } : {}),
