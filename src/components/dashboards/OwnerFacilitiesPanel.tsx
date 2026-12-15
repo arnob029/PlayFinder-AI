@@ -167,9 +167,9 @@ function FacilityForm({ facility, data, startNew }: {
   );
 }
 
-export function OwnerFacilitiesPanel({ data }: { data: OwnerFacilityData | null }) {
+export function OwnerFacilitiesPanel({ data, initialFacilityId, onlyNew = false }: { data: OwnerFacilityData | null; initialFacilityId?: string; onlyNew?: boolean }) {
   const t = useTranslations("owner.facilities");
-  const [selection, setSelection] = useState("");
+  const [selection, setSelection] = useState(onlyNew ? "" : initialFacilityId ?? "");
   const [newForm, setNewForm] = useState(0);
   const facility = data?.facilities.find((row) => row.id === selection);
 
@@ -183,7 +183,7 @@ export function OwnerFacilitiesPanel({ data }: { data: OwnerFacilityData | null 
       <h2 className="text-h2 text-text-primary">{t("heading")}</h2>
       {data === null ? <p role="status">{t("unavailable")}</p> : (
         <>
-          {data.facilities.length > 0 && (
+          {!onlyNew && data.facilities.length > 0 && (
             <label className="block max-w-lg space-y-1 text-sm">{t("select_facility")}
               <select className={inputClass} value={facility?.id ?? ""} onChange={(event) => setSelection(event.target.value)}>
                 <option value="">{t("create_title")}</option>

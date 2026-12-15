@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { formatDateTime } from "@/lib/i18n/formatters";
 import type { AppLocale } from "@/lib/i18n/config";
 import type { ContactInquiry } from "@/lib/data/services/mock-contact-inquiries";
+import { ManagementActionForm } from "./ManagementActionForm";
 
 export function ContactRequestsPanel({ inquiries, locale, fixture }: {
   inquiries: ContactInquiry[] | null;
@@ -19,11 +20,14 @@ export function ContactRequestsPanel({ inquiries, locale, fixture }: {
         {inquiries?.map((request) => (
           <li key={request.id} className="py-3">
             <p className="font-semibold">{request.sender_name}</p>
+            {request.subject && <h3 className="mt-2 font-semibold">{request.subject}</h3>}
             <p className="break-all text-sm text-text-secondary">{request.sender_email}</p>
+            {request.sender_phone && <a className="inline-flex min-h-11 items-center text-sm text-brand-primary" href={`tel:${request.sender_phone.replace(/[^+\d]/g,"")}`}>{request.sender_phone}</a>}
             <p className="whitespace-pre-wrap break-words py-2 text-sm">{request.message}</p>
             <time dateTime={request.created_at} className="text-xs text-text-secondary">
               {formatDateTime(request.created_at, locale)}
             </time>
+            {!fixture && request.status && <ManagementActionForm id={request.id} kind="contact" state={request.status}/>}
           </li>
         ))}
       </ul>

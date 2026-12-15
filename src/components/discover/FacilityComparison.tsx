@@ -11,7 +11,7 @@ export const MAX_COMPARED_FACILITIES = 3;
 interface FacilityComparisonProps {
   facilities: FacilitySummary[];
   locale: AppLocale;
-  messages: Pick<typeof enDiscover, "comparison" | "results" | "sports" | "types">;
+  messages: Pick<typeof enDiscover, "comparison" | "results" | "sports" | "types" | "pending">;
   isDemo: boolean;
   onRemove: (facilityId: string) => void;
   onClear: () => void;
@@ -69,7 +69,7 @@ export function FacilityComparison({
             const fields = [
               [labels.location, [facility.area, facility.district, facility.division].filter(Boolean).join(", ")],
               [labels.type, [messages.types[facility.verifiedType], facility.groundType && messages.types[facility.groundType]].filter(Boolean).join(" · ")],
-              [labels.status, facility.verificationStatus === "under_construction" ? labels.under_construction : labels.active],
+              [labels.status, facility.verificationStatus === "pending_verification" ? messages.pending.badge : facility.verificationStatus === "under_construction" ? labels.under_construction : labels.active],
               [labels.sports, sports.join(" · ")],
               [labels.amenities, facility.amenities.join(" · ")],
               [labels.starting_price, facility.priceFrom === null ? labels.unavailable : formatBdtFromPaisa(facility.priceFrom, locale)],

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireApiAccount } from "@/lib/auth/api-account";
 import { getPublicFacilityCatalog } from "@/lib/data/services/public-facilities";
 
 interface GooglePlacesResponse {
@@ -18,6 +19,8 @@ interface GooglePlacesResponse {
  *   data never overwrites verified slots, prices, or owner info.
  */
 export async function GET(request: Request) {
+  const denied = await requireApiAccount();
+  if (denied) return denied;
   const { searchParams } = new URL(request.url);
   const query = searchParams.get("q")?.trim();
 

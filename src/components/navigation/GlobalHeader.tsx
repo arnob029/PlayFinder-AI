@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { PlayerInitials } from "@/components/ui/SportsHero";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -117,6 +118,7 @@ export function GlobalHeader() {
 
             {!session.isAuthenticated ? (
               <div className="hidden items-center gap-2 lg:flex">
+                <PlayerInitials name={session.displayName ?? ""} avatarUrl={session.avatarUrl} />
                 <Link
                   href={localePath("/login")}
                   className="inline-flex min-h-[40px] items-center rounded-sm border border-brand-primary px-4 text-sm font-medium text-brand-primary no-underline transition-colors hover:bg-brand-primary-subtle"
@@ -135,7 +137,7 @@ export function GlobalHeader() {
                 <Link
                   href={localePath(
                     session.role === "player"
-                      ? "/dashboard#notifications"
+                      ? "/dashboard/notifications"
                       : getDashboardPath(session.role),
                   )}
                   aria-label={t("aria.notification_bell")}

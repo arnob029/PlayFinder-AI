@@ -64,14 +64,19 @@
     "empty": "There are no facilities available for publishing slots."
   },
   "sidebar": {
-    "facilities": "Manage facilities",
+    "facilities": "Facility Management",
     "facility_switcher": "Select Facility",
-    "overview": "Overview",
-    "bookings": "Bookings",
-    "availability": "Availability",
+    "overview": "Owner Overview",
+    "bookings": "Booking Requests",
+    "availability": "Availability & Slots",
     "promotions": "Promotions",
     "analytics": "Analytics",
-    "settings": "Settings"
+    "settings": "Account Settings",
+    "add-facility": "Add Facility",
+    "history": "Booking History",
+    "events": "Events",
+    "notifications": "Notifications",
+    "profile": "Business Profile"
   },
   "title": "Turf Owner Dashboard",
   "auth_required": "Log in as a Turf Owner to manage facilities and bookings.",
@@ -91,5 +96,28 @@
     "add_facility": "Register New Facility",
     "publish_promo": "Submit Promotion",
     "save_settings": "Save Facility Settings"
+  },
+  "workspace": {
+    "overview": "Owner Overview",
+    "facilities": "Facility Management",
+    "add-facility": "Add Facility",
+    "availability": "Availability & Slots",
+    "bookings": "Booking Requests",
+    "history": "Booking History",
+    "events": "Events",
+    "notifications": "Notifications",
+    "profile": "Business Profile",
+    "settings": "Account Settings",
+    "subtitle": "Manage your own facilities and community activity.",
+    "unavailable": "This service is currently unavailable.",
+    "empty": "No facilities yet. Add your first facility.",
+    "edit": "Edit facility",
+    "details": "View details",
+    "business_name": "Business name",
+    "business_phone": "Business phone",
+    "business_email": "Business email",
+    "save": "Save business profile",
+    "saved": "Business profile saved.",
+    "error": "The profile could not be saved."
   }
 }

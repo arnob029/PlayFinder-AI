@@ -1,3 +1,5 @@
+import { getPlayerFacilityListings } from "@/lib/data/services/pending-facility-previews";
+import { PendingFacilityPreview } from "@/components/facility/PendingFacilityPreview";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -71,6 +73,8 @@ export default async function FacilityDetailsPage({
     (facility.verificationStatus !== "active" &&
       facility.verificationStatus !== "under_construction")
   ) {
+    const pending = await getPlayerFacilityListings(slug);
+    if (pending?.length === 1) return <PendingFacilityPreview facility={pending[0]} locale={locale} />;
     notFound();
   }
 

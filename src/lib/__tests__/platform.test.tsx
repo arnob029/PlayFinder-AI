@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+vi.mock("@/lib/auth/api-account", () => ({ requireApiAccount: async () => null }));
 import { renderHook, act } from "@testing-library/react";
 import * as React from "react";
 
@@ -94,18 +95,9 @@ describe("Player Synergy AI Feature Boundary & API Route", () => {
         body: JSON.stringify({ features }),
       }),
     );
-    expect(res.status).toBe(200);
-    const json = (await res.json()) as {
-      compatibilityScore: number;
-      modelVersion: string;
-      source: string;
-      disclaimer: string;
-    };
-    expect(json.modelVersion).toBe("player-synergy-rules-1.0.0");
-    expect(json.source).toBe("rule_fallback");
-    expect(json.compatibilityScore).toBeGreaterThanOrEqual(0);
-    expect(json.compatibilityScore).toBeLessThanOrEqual(100);
-    expect(json.disclaimer.toLowerCase()).not.toContain("92% probability");
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: "Model inference unavailable", code: "configuration" });
+
   });
 
   it("rejects PII fields passed to /api/ai/synergy", async () => {

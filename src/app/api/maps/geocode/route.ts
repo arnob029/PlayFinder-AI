@@ -1,97 +1,32 @@
-import { NextResponse } from "next/server";
-
-/**
- * Google Geocoding API server-side endpoint.
- * Supports address -> coordinates (`address=...`) and coordinates -> address (`lat=...&lng=...`).
- * Does not persist/cache restricted Google Maps data.
- */
-export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const address = searchParams.get("address")?.trim();
-  const latRaw = searchParams.get("lat");
-  const lngRaw = searchParams.get("lng");
-
-  const hasAddress = Boolean(address && address.length >= 2 && address.length <= 200);
-  const lat = latRaw !== null ? Number(latRaw) : Number.NaN;
-  const lng = lngRaw !== null ? Number(lngRaw) : Number.NaN;
-  const hasLatLng =
-    Number.isFinite(lat) &&
-    Number.isFinite(lng) &&
-    lat >= -90 &&
-    lat <= 90 &&
-    lng >= -180 &&
-    lng <= 180;
-
-  if (!hasAddress && !hasLatLng) {
-    return NextResponse.json(
-      {
-        error:
-          "Provide a valid 'address' (2–200 chars) or valid 'lat' and 'lng' coordinates.",
-      },
-      { status: 400 },
-    );
-  }
-
-  const serverKey = process.env.GOOGLE_MAPS_SERVER_API_KEY;
-  if (!serverKey) {
-    return NextResponse.json({
-      configured: false,
-      message: "Google Geocoding API requires GOOGLE_MAPS_SERVER_API_KEY.",
-      result: null,
-    });
-  }
-
-  const url = new URL("https://maps.googleapis.com/maps/api/geocode/json");
-  if (hasAddress && address) {
-    url.searchParams.set("address", `${address}, Bangladesh`);
-  } else {
-    url.searchParams.set("latlng", `${lat},${lng}`);
-  }
-  url.searchParams.set("key", serverKey);
-
-  try {
-    const response = await fetch(url.toString(), {
-      signal: AbortSignal.timeout(5000),
-    });
-    if (!response.ok) {
-      return NextResponse.json(
-        { configured: true, result: null, error: "Geocoding request failed." },
-        { status: 502 },
-      );
-    }
-
-    const data = (await response.json()) as {
-      status: string;
-      results?: Array<{
-        formatted_address: string;
-        geometry: { location: { lat: number; lng: number } };
-      }>;
-    };
-
-    const first = data.results?.[0];
-    if (data.status !== "OK" || !first) {
-      return NextResponse.json({
-        configured: true,
-        result: null,
-        status: data.status,
-      });
-    }
-
-    return NextResponse.json({
-      configured: true,
-      result: {
-        formattedAddress: first.formatted_address,
-        coordinates: first.geometry.location,
-      },
-    });
-  } catch {
-    return NextResponse.json(
-      {
-        configured: true,
-        result: null,
-        error: "Geocoding service temporarily unavailable.",
-      },
-      { status: 503 },
-    );
-  }
+import {NextResponse} from "next/server";
+import {requireApiAccount} from "@/lib/auth/api-account";
+import {isValidCoordinates} from "@/components/map/types";
+const cache=new Map<string,{expires:number;candidates:unknown[]}>();
+let lastRequest=0;
+// Optional human-review suggestions only. Results can never authorize a facility pin.
+export async function GET(request:Request){
+ const denied=await requireApiAccount();if(denied)return denied;
+ const params=new URL(request.url).searchParams,address=params.get("address")?.trim();
+ const point={lat:params.has("lat")?Number(params.get("lat")):NaN,lng:params.has("lng")?Number(params.get("lng")):NaN};
+ if(!(address&&address.length>=2&&address.length<=300)&&!isValidCoordinates(point))return NextResponse.json({error:"Provide an address (2–300 characters) or valid coordinates."},{status:400});
+ const base={configured:true,provider:"Photon",verified:false,result:null};
+ // No background geocoding, autocomplete or bulk requests; an explicit review request is required.
+ if(params.get("review")!=="1")return NextResponse.json({...base,message:"Only stored verified coordinates may locate a facility. Geocoding suggestions require manual review."});
+ const url=new URL(address?"https://photon.komoot.io/api/":"https://photon.komoot.io/reverse");
+ if(address){url.searchParams.set("q",address);url.searchParams.set("limit","3");}else{url.searchParams.set("lat",String(point.lat));url.searchParams.set("lon",String(point.lng));}
+ const key=url.href,now=Date.now(),hit=cache.get(key);
+ if(hit&&hit.expires>now)return NextResponse.json({...base,candidates:hit.candidates});
+ if(now-lastRequest<1000)return NextResponse.json({error:"Geocoding request limit; retry later."},{status:429,headers:{"Retry-After":"1"}});
+ lastRequest=now;
+ try{
+  const response=await fetch(url,{headers:{"User-Agent":"PlayFinder-AI/1.0 (staging facility location review)",Accept:"application/json"},signal:AbortSignal.timeout(5000),redirect:"error"});
+  if(!response.ok)throw new Error();
+  const data=await response.json();if(!Array.isArray(data.features))throw new Error();
+  const candidates=data.features.slice(0,3).flatMap((f:{geometry?:{coordinates?:number[]};properties?:{name?:string;city?:string;country?:string;osm_id?:number;osm_type?:string}})=>{
+   const coordinates={lat:f.geometry?.coordinates?.[1]??NaN,lng:f.geometry?.coordinates?.[0]??NaN};
+   return isValidCoordinates(coordinates)?[{coordinates,name:f.properties?.name,city:f.properties?.city,country:f.properties?.country,osmId:f.properties?.osm_id,osmType:f.properties?.osm_type}]:[];
+  });
+  if(cache.size>=256)cache.delete(cache.keys().next().value!);cache.set(key,{expires:now+86400000,candidates});
+  return NextResponse.json({...base,candidates});
+ }catch{return NextResponse.json({...base,error:"Geocoding temporarily unavailable."},{status:503});}
 }

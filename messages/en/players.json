@@ -22,7 +22,9 @@
     "calculate": "Calculate compatibility",
     "score": "Compatibility score: {score}/100",
     "invalid": "Check the inputs and try again.",
-    "unavailable": "The compatibility model is unavailable."
+    "unavailable": "The compatibility model is unavailable.",
+    "network": "The model request could not reach the service. Check your connection and try again.",
+    "configuration": "The compatibility service is not configured yet. Please try again later."
   },
   "discovery": {
     "page_title": "Find Players",
@@ -109,5 +111,13 @@
     "pagination": "Player results pages",
     "first_page": "First page",
     "next_page": "Next page"
+  },
+  "design": {
+    "player_identity": "PLAYER PROFILE",
+    "edit_profile": "Edit sports profile",
+    "rating_unavailable": "Rating unavailable",
+    "xp_unavailable": "XP unavailable",
+    "metrics_note": "Ratings and activity XP are not exposed by the current connected profile service. No estimated scores are shown.",
+    "no_eligible": "No eligible players available yet. You can still estimate compatibility below."
   }
 }

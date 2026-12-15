@@ -26,6 +26,7 @@ export default function configureNext(phase: string): NextConfig {
     }
   }
   return withNextIntl({
+    experimental: { serverActions: { bodySizeLimit: "3mb" } },
     async headers() {
       return target === "staging" || target === "production" ? [{
         source: "/:path*", headers: [{ key: "X-PlayFinder-Target", value: target }],

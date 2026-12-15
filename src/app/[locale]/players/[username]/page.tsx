@@ -15,6 +15,7 @@ import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
 import { PlayerProfileActions } from "@/components/player/PlayerProfileActions";
 import { ConnectedPlayerProfile } from "@/components/player/ConnectedPlayers";
 import { CommunityPagePending } from "@/components/ui/CommunityPagePending";
+import { RatingRadar } from "@/components/player/RatingRadar";
 
 interface PlayerProfilePageProps {
   params: Promise<{
@@ -174,7 +175,7 @@ export default async function PlayerProfilePage({
         </div>
 
         {/* Profile Header */}
-        <section className="mt-6 rounded-md border border-border-subtle bg-bg-surface p-5 sm:p-8">
+        <section className="sports-hero player-profile-banner mt-6 p-5 sm:p-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
             <PlayerAvatar
               avatarUrl={player.avatarUrl}
@@ -336,6 +337,7 @@ export default async function PlayerProfilePage({
               <h2 className="text-h3 text-text-primary">
                 {t("profile.rating_breakdown")}
               </h2>
+              <RatingRadar items={ratingItems} label={t("profile.rating_breakdown")} />
               <div className="mt-4 space-y-3">
                 {ratingItems.map((item) => (
                   <div key={item.key}>

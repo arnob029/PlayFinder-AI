@@ -44,6 +44,7 @@ vi.mock("next/navigation", () => ({
     prefetch: vi.fn(),
   }),
   usePathname: () => "/en/admin/dashboard",
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 vi.mock("@/components/map/FacilityMap", () => ({

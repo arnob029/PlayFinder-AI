@@ -3,7 +3,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
-import { getPublicFacilityCatalog } from "@/lib/data/services/public-facilities";
+import { getDiscoveryFacilityCatalog } from "@/lib/data/services/discovery-catalog";
 import { DiscoverPageContent } from "@/components/discover/DiscoverPageContent";
 import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
 import { DEFAULT_LOCALE, type AppLocale } from "@/lib/i18n/config";
@@ -78,7 +78,7 @@ export default async function LocationScopedDiscoverPage({
   const distValue = distEntry?.en ?? formatLocationLabel(district);
   const areaValue = formatLocationLabel(area);
 
-  const { facilities, markers, useFixtureStore, mapPinsUnavailable } = await getPublicFacilityCatalog();
+  const { facilities, markers, useFixtureStore, mapPinsUnavailable, pendingFacilities, pendingPreviewsUnavailable } = await getDiscoveryFacilityCatalog();
 
   return (
     <main className="mx-auto min-h-[calc(100vh-56px)] max-w-7xl px-4 py-8 lg:min-h-[calc(100vh-64px)] lg:px-6">
@@ -102,6 +102,8 @@ export default async function LocationScopedDiscoverPage({
 
       <DiscoverPageContent
         facilities={facilities}
+        pendingFacilities={pendingFacilities}
+        pendingPreviewsUnavailable={pendingPreviewsUnavailable}
         useFixtureStore={useFixtureStore}
         mapPinsUnavailable={mapPinsUnavailable}
         markers={markers}

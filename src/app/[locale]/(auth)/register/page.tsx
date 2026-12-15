@@ -7,6 +7,7 @@ import { DEFAULT_LOCALE, type AppLocale } from "@/lib/i18n/config";
 import { routing } from "@/lib/i18n/routing";
 import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
 import { RegisterPageContent } from "@/components/auth/RegisterPageContent";
+import { Suspense } from "react";
 
 export async function generateMetadata({
   params,
@@ -35,5 +36,5 @@ export default async function RegisterPage({
     notFound();
   }
   setRequestLocale(rawLocale);
-  return <RegisterPageContent />;
+  return <Suspense fallback={null}><RegisterPageContent /></Suspense>;
 }

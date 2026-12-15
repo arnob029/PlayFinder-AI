@@ -10,6 +10,12 @@ const pending = { ...active, id: "synthetic-pending", slug: "pending", verificat
 
 beforeEach(() => vi.resetAllMocks());
 
+it("denies pending facility detail lookups before requesting any map pins", async () => {
+  client.from.mockReturnValue({ select: () => ({ eq: () => ({ maybeSingle: () => Promise.resolve({ data: pending }) }) }) });
+  expect(await getPublicFacilityBySlug("pending")).toBeNull();
+  expect(client.rpc).not.toHaveBeenCalled();
+});
+
 it("keeps unreviewed coordinates and pending rows out of connected Discover markers", async () => {
   const select = vi.fn(() => ({ order: () => ({ range: () => Promise.resolve({ data: [active, pending] }) }) }));
   client.from.mockReturnValue({ select });

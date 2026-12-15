@@ -26,6 +26,9 @@ export interface FacilitySummary {
   priceFrom: number | null;
   currency: "BDT";
   imageUrl: string | null;
+  displayAddress?: string;
+  businessPhone?: string | null;
+  verifiedCoordinates?: { lat: number; lng: number };
 }
 
 export interface PromotionSummary {

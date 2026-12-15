@@ -23,6 +23,7 @@ import {
 } from "@/lib/ai/features";
 import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
 import { InvitePlayerModal } from "./InvitePlayerModal";
+import { SportsHero } from "@/components/ui/SportsHero";
 
 const SKILL_LEVELS = [
   "beginner",
@@ -263,14 +264,7 @@ export function PlayerDiscoveryPageContent() {
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <Breadcrumbs items={[{ label: t("discovery.page_title") }]} />
 
-        <header className="mt-4">
-          <h1 className="text-h1 text-text-primary">
-            {t("discovery.page_title")}
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-text-secondary">
-            {t("discovery.subtitle")}
-          </p>
-        </header>
+        <div className="mt-4"><SportsHero eyebrow="PlayFinder AI" title={t("discovery.page_title")} description={t("discovery.subtitle")} /></div>
 
         <div className="mt-5 rounded-sm border border-brand-accent bg-brand-accent-subtle px-4 py-3 text-xs font-medium text-brand-primary sm:text-sm">
           {t("discovery.demo_banner")}
@@ -456,9 +450,22 @@ export function PlayerDiscoveryPageContent() {
                   return (
                     <article
                       key={player.username}
-                      className="flex h-full flex-col justify-between rounded-md border border-border-subtle bg-bg-surface p-5 shadow-xs"
+                      className="athlete-card flex h-full flex-col justify-between border border-border-subtle bg-bg-surface p-5"
                     >
                       <div>
+                        <div className="mb-3 flex items-center justify-between text-xs">
+                          <span className="font-semibold text-text-primary tabular-nums">
+                            {player.ratingAvg !== null
+                              ? `★ ${player.ratingAvg.toFixed(1)}`
+                              : t("discovery.no_rating")}
+                          </span>
+                          <span className="text-text-secondary">
+                            {t("discovery.reviews_count", {
+                              count: player.reviewCount,
+                            })}
+                          </span>
+                        </div>
+
                         <div className="flex items-start gap-3">
                           <PlayerAvatar player={player} />
                           <div className="min-w-0 flex-1">
@@ -556,19 +563,6 @@ export function PlayerDiscoveryPageContent() {
                       </div>
 
                       <div className="mt-5 border-t border-border-subtle pt-4">
-                        <div className="mb-3 flex items-center justify-between text-xs">
-                          <span className="font-semibold text-text-primary tabular-nums">
-                            {player.ratingAvg !== null
-                              ? `★ ${player.ratingAvg.toFixed(1)}`
-                              : t("discovery.no_rating")}
-                          </span>
-                          <span className="text-text-secondary">
-                            {t("discovery.reviews_count", {
-                              count: player.reviewCount,
-                            })}
-                          </span>
-                        </div>
-
                         <div className="grid grid-cols-2 gap-2">
                           <Link
                             href={`/${locale}/players/${encodeURIComponent(player.username)}?returnTo=${encodeURIComponent(returnUrl)}`}

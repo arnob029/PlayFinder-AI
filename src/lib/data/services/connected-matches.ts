@@ -95,6 +95,25 @@ export async function listConnectedMatches({ sport, skillLevel, area }: MatchDis
   };
 }
 
+/** Current and upcoming accessible matches; no private venue fields are selected. */
+export async function listPlayerDashboardMatches() {
+  const session = await getAccountSession();
+  if (!session.isAuthenticated || !session.userId || session.isMockSession || session.role !== "player") return null;
+  try {
+    const client = await createSupabaseServerClient();
+    if (!client) return null;
+    const [sportResult, matchResult] = await Promise.all([
+      client.from("sports").select(sportColumns).order("slug").overrideTypes<SportRow[], { merge: false }>(),
+      client.from("matches").select(matchColumns).in("status", publicStatuses)
+        .gt("ends_at", new Date().toISOString()).order("starts_at").order("id").limit(6)
+        .overrideTypes<MatchRow[], { merge: false }>(),
+    ]);
+    if (sportResult.error || matchResult.error || !Array.isArray(sportResult.data) || !Array.isArray(matchResult.data)) return null;
+    const sports = new Map(sportResult.data.map((sport) => [sport.id, sport]));
+    return matchResult.data.map((row) => mapMatch(row, sports.get(row.sport_id)));
+  } catch { return null; }
+}
+
 export async function getConnectedMatch(matchId: string): Promise<ConnectedMatchDetail | null> {
   if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(matchId)) return null;
   const client = await createSupabaseServerClient();

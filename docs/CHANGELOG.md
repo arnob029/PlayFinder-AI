@@ -14,6 +14,12 @@ All meaningful project changes are recorded here in reverse chronological order.
 
 ---
 
+## 2026-12-15 — Sports reference design and Player workspace navigation
+
+- Combined the supplied references into forest/lime heroes, court illustrations, athlete cards, split authentication forms, a dark dashboard sidebar and a source-backed fixture rating radar. Preserved existing AI, real-data projections, privacy boundaries and synthetic labels; connected ratings/XP remain explicitly unavailable.
+- Added dedicated Player dashboard subpages, active navigation and separate settings. Reused existing scoped booking, notification, preference and invitation flows. Added bilingual password guidance, sign-in success feedback, verified-email Login feedback and safe return destinations.
+- Verified 249 current-source tests, TypeScript, changed-source lint and the final production build. Local HTTP checks passed for both locales and protected dashboard redirects; browser visual acceptance remains blocked. Added callback/security and workspace regressions; excluded historical `dist` release copies from the current application's Vitest suite. No hosted operations, Auth account creation or changes to migrations 001–015 were performed. Live authentication, Owner onboarding, full personal match history and browser visual acceptance remain pending.
+
 ## 2026-12-14 — Owner confirmed complete staging facility intake
 
 - Recorded the owner's manual import and independent read-only verification of all 20 pending facilities, with zero missing, zero publication, zero map pins and zero bookable slots. Preserved the original SQL and earlier failure and rehearsal evidence.

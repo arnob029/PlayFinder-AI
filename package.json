@@ -7,9 +7,11 @@
     "node": "24.x"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "node tools/development/dev.mjs",
+    "dev:next": "next dev",
+    "start:local": "node tools/development/dev.mjs --production",
     "build": "next build",
-    "start": "next start",
+    "start": "node tools/development/dev.mjs --production",
     "lint": "eslint",
     "test": "vitest run"
   },

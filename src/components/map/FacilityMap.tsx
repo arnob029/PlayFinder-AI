@@ -14,13 +14,6 @@ const DynamicLeafletAdapter = dynamic(
   },
 );
 
-const DynamicGoogleAdapter = dynamic(
-  () => import("./GoogleMapAdapter").then((mod) => mod.GoogleMapAdapter),
-  {
-    ssr: false,
-    loading: () => <Skeleton className="h-[320px] w-full md:h-[420px]" />,
-  },
-);
 
 class MapRenderErrorBoundary extends React.Component<
   { onError: () => void; children: React.ReactNode },
@@ -44,10 +37,8 @@ class MapRenderErrorBoundary extends React.Component<
 
 /**
  * Provider-independent FacilityMap component (ADR-005).
- * Priority:
- * 1. Google Maps JavaScript API if NEXT_PUBLIC_GOOGLE_MAPS_API_KEY is configured and healthy.
- * 2. Leaflet + OSM-compatible tiles if NEXT_PUBLIC_MAP_TILE_URL is configured and healthy.
- * 3. Accessible MapFallbackList otherwise.
+ * Client-only React boundary for Leaflet with configured OSM-compatible tiles,
+ * and an accessible fallback when tiles are unavailable.
  */
 export function FacilityMap({
   markers,
@@ -64,17 +55,11 @@ export function FacilityMap({
   labels,
 }: FacilityMapProps) {
   const [adapterError, setAdapterError] = React.useState(false);
-  const [googleError, setGoogleError] = React.useState(false);
 
   const handleAdapterError = React.useCallback(() => {
     setAdapterError(true);
   }, []);
 
-  const handleGoogleError = React.useCallback(() => {
-    setGoogleError(true);
-  }, []);
-
-  const googleMapsApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
   if (isLoading) {
     return (
@@ -94,7 +79,6 @@ export function FacilityMap({
         isError
         onRetry={() => {
           setAdapterError(false);
-          setGoogleError(false);
         }}
         attribution={attribution}
         labels={labels}
@@ -102,28 +86,6 @@ export function FacilityMap({
     );
   }
 
-  if (googleMapsApiKey && !googleError) {
-    return (
-      <div className="flex flex-col gap-2">
-        <MapRenderErrorBoundary onError={handleGoogleError}>
-          <DynamicGoogleAdapter
-            apiKey={googleMapsApiKey}
-            markers={markers}
-            center={center}
-            zoom={zoom}
-            selectedMarkerId={selectedMarkerId}
-            onMarkerSelect={onMarkerSelect}
-            route={route}
-            regionLabel={labels.regionLabel}
-            onError={handleGoogleError}
-          />
-        </MapRenderErrorBoundary>
-        <p className="text-right text-xs text-text-secondary">
-          Map data © Google
-        </p>
-      </div>
-    );
-  }
 
   if (!tileUrl) {
     return (

@@ -110,6 +110,9 @@ function toSummary(facility: FacilityDetailData): FacilitySummary {
     priceFrom: facility.priceInfo.length ? Math.min(...facility.priceInfo.map((price) => price.pricePerSlot)) : null,
     currency: "BDT",
     imageUrl: facility.images[0] ?? null,
+    displayAddress: facility.location.displayAddress,
+    businessPhone: facility.contact.phone ?? null,
+    verifiedCoordinates: isValidCoordinates(facility.location) ? {lat:facility.location.lat,lng:facility.location.lng} : undefined,
   };
 }
 

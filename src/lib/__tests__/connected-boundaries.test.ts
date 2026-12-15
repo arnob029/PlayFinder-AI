@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { signIn, signOut } from "@/lib/auth/actions";
 import { POST } from "@/app/api/ai/synergy/route";
+vi.mock("@/lib/auth/api-account", () => ({ requireApiAccount: async () => null }));
 
 const { createClient } = vi.hoisted(() => ({ createClient: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: createClient }));
@@ -74,7 +75,7 @@ describe("Player Synergy score provenance", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("keeps upstream scores and rule estimates distinguishable", async () => {
+  it("returns only genuine upstream model scores and rejects malformed predictions", async () => {
     const fetch = vi.fn()
       .mockResolvedValueOnce(Response.json({ compatibility_score: 76, model_version: "rf-test-v1" }))
       .mockResolvedValueOnce(Response.json({ compatibility_score: 101, model_version: "rf-test-v1" }));
@@ -83,7 +84,7 @@ describe("Player Synergy score provenance", () => {
       compatibilityScore: 76, source: "fastapi", modelVersion: "rf-test-v1",
     });
     expect(await (await POST(request({ features }))).json()).toMatchObject({
-      source: "rule_fallback", modelVersion: "player-synergy-rules-1.0.0",
+      error: "Model inference unavailable", code: "invalid_response",
     });
     expect(fetch).toHaveBeenCalledWith("https://model.example.test/predict", expect.objectContaining({
       body: JSON.stringify(features), redirect: "error",
@@ -94,7 +95,7 @@ describe("Player Synergy score provenance", () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://staging.example.test");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ compatibility_score: 101 }, { status: 200 })));
     const response = await POST(request({ features }));
-    expect(response.status).toBe(503);
-    expect(await response.json()).toEqual({ error: "Model inference unavailable" });
+    expect(response.status).toBe(502);
+    expect(await response.json()).toEqual({ error: "Model inference unavailable", code: "invalid_response" });
   });
 });

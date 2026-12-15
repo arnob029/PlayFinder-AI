@@ -15,7 +15,7 @@ export function DashboardLayout({ children, connected = false }: { children: Rea
   );
 
   return (
-    <div className="flex min-h-[calc(100vh-56px)] lg:min-h-[calc(100vh-64px)]">
+    <div className="sports-dashboard flex min-h-[calc(100vh-56px)] lg:min-h-[calc(100vh-64px)]">
       {/* Desktop sidebar */}
       <DashboardSidebar
         selectedFacilityId={selectedFacilityId}
@@ -32,7 +32,7 @@ export function DashboardLayout({ children, connected = false }: { children: Rea
           connected={connected}
         />
 
-        <main className="p-4 lg:p-6">{children}</main>
+        <main className="p-4 lg:p-8">{children}</main>
       </div>
     </div>
   );

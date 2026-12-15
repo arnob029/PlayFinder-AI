@@ -15,6 +15,7 @@ import { BookingSlotChip } from "@/components/ui/BookingSlotChip";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { FacilityMap } from "@/components/map/FacilityMap";
 import { isValidCoordinates } from "@/components/map/types";
+import { facilityDirectionsHref } from "@/lib/data/facility-directions";
 
 interface FacilityDetailsPageContentProps {
   facility: FacilityDetailData;
@@ -38,6 +39,7 @@ export function FacilityDetailsPageContent({
 
   const facility =
     store?.facilities.find((f) => f.slug === propFacility.slug) ?? propFacility;
+  const directionsUrl = facilityDirectionsHref({displayAddress:facility.location.displayAddress,verifiedCoordinates:isValidCoordinates(facility.location)?facility.location:undefined});
 
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
   const [selectedDate, setSelectedDate] = React.useState(useFixtureStore ? "2026-12-15" : today);
@@ -413,6 +415,7 @@ export function FacilityDetailsPageContent({
               <p className="mt-2 text-sm text-text-secondary">
                 {facility.location.displayAddress}
               </p>
+              {directionsUrl && <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-brand-primary hover:underline">{tDiscover("results.directions")}</a>}
               <div className="mt-4">
                 {facility.mapPinUnavailable ? <p role="alert">{tDiscover("map_pins_unavailable")}</p>
                   : isValidCoordinates(facility.location) ? <FacilityMap

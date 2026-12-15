@@ -274,4 +274,44 @@ BEGIN
     RAISE NOTICE 'PASS: preferences, match edits, recipient isolation, notification persistence, verified map pins, events and audits';
 END;
 $$;
+-- Synthetic pending queue: the application's exact projection stays role-scoped.
+RESET ROLE;
+INSERT INTO public.facilities (slug,name,facility_type,verification_status,division,district,area,display_address)
+SELECT 'qa-review-pending-' || n,'Synthetic queue facility ' || n,'commercial_turf','pending_verification',
+       'Dhaka','Dhaka','Synthetic','Synthetic queue address'
+FROM generate_series(1,20) AS fixture(n);
+SET LOCAL ROLE anon;
+SELECT set_config('request.jwt.claim.sub','',true);
+SELECT set_config('request.jwt.claims','{}',true);
+DO $$ BEGIN
+    ASSERT NOT EXISTS (SELECT id,slug,name,area,district,display_address,description,verification_status
+        FROM public.facilities WHERE verification_status='pending_verification' AND slug LIKE 'qa-review-pending-%');
+    ASSERT NOT EXISTS (SELECT FROM public.facility_catalog WHERE slug LIKE 'qa-review-pending-%');
+    ASSERT EXISTS (SELECT FROM public.facility_catalog WHERE slug='qa-015-venue');
+END; $$;
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','dc150000-0000-4000-8000-000000000001',true);
+DO $$ BEGIN
+    ASSERT NOT EXISTS (SELECT FROM public.facilities WHERE slug LIKE 'qa-review-pending-%');
+END; $$;
+SELECT set_config('request.jwt.claim.sub','dc150000-0000-4000-8000-000000000004',true);
+DO $$ BEGIN
+    ASSERT NOT EXISTS (SELECT FROM public.facilities WHERE slug LIKE 'qa-review-pending-%');
+END; $$;
+SELECT set_config('request.jwt.claim.sub','dc150000-0000-4000-8000-000000000006',true);
+DO $$ BEGIN
+    ASSERT (SELECT count(*) FROM (SELECT id,slug,name,area,district,display_address,description,verification_status
+        FROM public.facilities WHERE verification_status='pending_verification' AND slug LIKE 'qa-review-pending-%'
+        ORDER BY id OFFSET 0 LIMIT 100) queue) = 20;
+    ASSERT (SELECT count(DISTINCT slug) FROM public.facilities WHERE slug LIKE 'qa-review-pending-%') = 20;
+END; $$;
+RESET ROLE;
+DO $$ BEGIN
+    ASSERT NOT EXISTS (SELECT FROM public.facilities WHERE slug LIKE 'qa-review-pending-%'
+        AND (owner_id IS NOT NULL OR location IS NOT NULL OR map_pin_verified_at IS NOT NULL));
+    ASSERT NOT EXISTS (SELECT FROM public.facility_booking_slots s JOIN public.facilities f ON f.id=s.facility_id
+        WHERE f.slug LIKE 'qa-review-pending-%');
+    RAISE NOTICE 'PASS: 20-row queue projection for Super Admin; Guest/Player/Owner denial; pending hidden; approved catalog path preserved';
+END; $$;
 ROLLBACK;

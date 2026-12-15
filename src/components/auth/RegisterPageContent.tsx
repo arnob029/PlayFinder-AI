@@ -2,12 +2,16 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 
 import type { AppLocale } from "@/lib/i18n/config";
 import { registerAccount } from "@/lib/auth/actions";
 import { useMockAuth } from "@/lib/auth/MockAuthContext";
+import { AuthFrame } from "./AuthFrame";
+import { PasswordStrength } from "./PasswordStrength";
+import { announceAuthSuccess } from "./AuthNotice";
+import { safeReturnPath } from "@/lib/auth/return-path";
 
 /**
  * Registration supports ONLY Player and Turf Owner roles.
@@ -16,6 +20,7 @@ export function RegisterPageContent() {
   const locale = useLocale() as AppLocale;
   const t = useTranslations("auth");
   const router = useRouter();
+  const nextPath = safeReturnPath(useSearchParams().get("next"));
   const { session } = useMockAuth();
 
   const [accountRole, setAccountRole] = React.useState<"player" | "owner">(
@@ -26,7 +31,7 @@ export function RegisterPageContent() {
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [pending, setPending] = React.useState(false);
-  const [resultStatus, setResultStatus] = React.useState<"invalid" | "denied" | "unavailable" | "checkEmail" | "signupDisabled" | null>(null);
+  const [resultStatus, setResultStatus] = React.useState<Exclude<Awaited<ReturnType<typeof registerAccount>>["status"], "signedIn"> | null>(null);
 
   React.useEffect(() => {
     if (session.isAuthenticated) {
@@ -44,11 +49,12 @@ export function RegisterPageContent() {
     setResultStatus(null);
     try {
       const result = await registerAccount({
-        role: accountRole, displayName, accountName: usernameOrBusiness, email, password,
+        role: accountRole, displayName, accountName: usernameOrBusiness, email, password, locale, next: nextPath,
       });
       if (result.status === "signedIn") {
         const dashboard = result.role === "owner" ? "/owner/dashboard" : "/dashboard";
-        router.replace(`/${locale}${dashboard}`);
+        announceAuthSuccess();
+        router.replace(`/${locale}${nextPath ?? dashboard}`);
         router.refresh();
         return;
       }
@@ -61,8 +67,8 @@ export function RegisterPageContent() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-64px)] bg-bg-canvas px-4 py-12">
-      <div className="mx-auto max-w-md rounded-md border border-border-subtle bg-bg-surface p-6 sm:p-8">
+    <AuthFrame>
+      <div className="mx-auto w-full max-w-md">
         <h1 className="text-h1 text-text-primary">
           {t("register.page_title")}
         </h1>
@@ -173,13 +179,12 @@ export function RegisterPageContent() {
               onChange={(e) => setPassword(e.target.value)}
               className="min-h-[44px] w-full rounded-sm border border-border-strong px-3 text-sm"
             />
+            <PasswordStrength password={password} />
           </div>
 
-          <p id="registration-password-guidance" className="text-xs text-text-secondary">
-            {t("register.password_guidance")}
-          </p>
-          {resultStatus === "checkEmail" && <p role="status">{t("register.check_email")}</p>}
-          {resultStatus && resultStatus !== "checkEmail" && (
+          {accountRole === "owner" && <p className="rounded-lg bg-brand-primary-subtle p-4 text-sm text-brand-primary">{t("register.owner_approval")}</p>}
+          {(resultStatus === "checkEmail" || resultStatus === "checkEmailOwner") && <p role="status" className="rounded-lg border border-status-success-border bg-status-success-bg p-4 text-status-success-text">{t(resultStatus === "checkEmailOwner" ? "register.owner_check_email" : "register.check_email")}</p>}
+          {resultStatus && !["checkEmail", "checkEmailOwner", "pendingApproval"].includes(resultStatus) && (
             <p role="alert">{t(`errors.${resultStatus}`)}</p>
           )}
           <button
@@ -194,13 +199,13 @@ export function RegisterPageContent() {
         <p className="mt-6 text-center text-sm text-text-secondary">
           {t("register.has_account")}{" "}
           <Link
-            href={`/${locale}/login`}
+            href={`/${locale}/login${nextPath ? `?next=${encodeURIComponent(nextPath)}` : ""}`}
             className="font-semibold text-brand-primary hover:underline"
           >
             {t("register.login_link")}
           </Link>
         </p>
       </div>
-    </main>
+    </AuthFrame>
   );
 }

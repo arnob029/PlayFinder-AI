@@ -272,7 +272,7 @@ describe("GlobalHeader", () => {
     expect(hrefs).toContain("/en/dashboard");
     expect(
       screen.getByRole("link", { name: "Notifications" }).getAttribute("href"),
-    ).toBe("/en/dashboard#notifications");
+    ).toBe("/en/dashboard/notifications");
   });
 
   it("renders owner dashboard link for owner", () => {
@@ -524,11 +524,11 @@ describe("Public navigation", () => {
 describe("DashboardSidebar", () => {
   it.each([DashboardSidebar, DashboardTabStrip])("links connected Players to persisted notifications", (Navigation) => {
     renderWithAuth(<Navigation connected />, { role: "player", pathname: "/en/dashboard" });
-    expect(screen.getByRole("link", { name: "Notifications" })).toHaveAttribute("href", "/en/dashboard#notifications");
+    expect(screen.getByRole("link", { name: "Notifications" })).toHaveAttribute("href", "/en/dashboard/notifications");
     expect(screen.queryByRole("link", { name: "Favourite Facilities" })).not.toBeInTheDocument();
   });
 
-  it("renders player sidebar items with profile link to /en/players/mock_player_one", () => {
+  it("renders player sidebar items with a dedicated profile editor", () => {
     renderWithAuth(<DashboardSidebar />, {
       role: "player",
       pathname: "/en/dashboard",
@@ -549,7 +549,7 @@ describe("DashboardSidebar", () => {
 
     const profileLink = links.find((el) => el.textContent === "My Profile");
     expect(profileLink?.getAttribute("href")).toBe(
-      "/en/players/mock_player_one",
+      "/en/dashboard/profile",
     );
   });
 

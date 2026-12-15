@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
+import { requireApiAccount } from "@/lib/auth/api-account";
 import type {
   PlayerSynergyFeatureVector,
   PlayerSynergyScoreResponse,
 } from "@/lib/data/contracts";
-import { computeRuleBasedCompatibilityScore, isValidSynergyFeatures } from "@/lib/ai/features";
-import { isFixtureMode } from "@/lib/supabase/config";
+import {predictSynergy,InferenceError} from "@/lib/ai/inference";
+import { isValidSynergyFeatures } from "@/lib/ai/features";
 
-const RULE_VERSION = "player-synergy-rules-1.0.0";
 export const maxDuration = 35;
 
 function buildResult(
@@ -33,6 +33,8 @@ function buildResult(
 }
 
 export async function POST(request: Request) {
+  const denied = await requireApiAccount();
+  if (denied) return denied;
   let body: unknown;
   try {
     body = await request.json();
@@ -52,43 +54,11 @@ export async function POST(request: Request) {
     );
   }
 
-  const fastApiUrl = process.env.PLAYER_SYNERGY_API_URL;
-  const fastApiKey = process.env.PLAYER_SYNERGY_API_KEY;
-
-  if (fastApiUrl) {
-    try {
-      const base = new URL(fastApiUrl);
-      const local = ["localhost", "127.0.0.1", "[::1]"].includes(base.hostname);
-      if ((local && base.protocol === "http:") || (base.protocol === "https:" && fastApiKey)) {
-        if (base.username || base.password || base.search || base.hash) throw new Error("Invalid model URL");
-        const response = await fetch(`${base.href.replace(/\/$/, "")}/predict`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...(fastApiKey ? { "X-API-Key": fastApiKey } : {}),
-          },
-          body: JSON.stringify(features),
-          redirect: "error",
-          signal: AbortSignal.timeout(25000),
-        });
-        if (response.ok) {
-          const data = (await response.json()) as { compatibility_score?: unknown; model_version?: unknown } | null;
-          const score = data?.compatibility_score;
-          const version = data?.model_version;
-          if (typeof score === "number" && Number.isInteger(score) && score >= 0 && score <= 100 &&
-              typeof version === "string" && /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/.test(version)) {
-            return NextResponse.json(buildResult(features, score, version, "fastapi"));
-          }
-        }
-      }
-    } catch {
-      // The connected application reports an unavailable inference service.
-    }
+  try {
+    const {score,modelVersion}=await predictSynergy(features);
+    return NextResponse.json(buildResult(features,score,modelVersion,"fastapi"));
+  } catch(error) {
+    const code=error instanceof InferenceError?error.code:"model_unavailable";
+    return NextResponse.json({error:"Model inference unavailable",code},{status:code==="invalid_response"?502:503});
   }
-
-  if (!isFixtureMode()) return NextResponse.json({ error: "Model inference unavailable" }, { status: 503 });
-
-  return NextResponse.json(
-    buildResult(features, computeRuleBasedCompatibilityScore(features), RULE_VERSION, "rule_fallback"),
-  );
 }

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { finishPasswordRecovery, registerAccount, requestPasswordRecovery, signIn } from "@/lib/auth/actions";
+import { registerAccount, signIn } from "@/lib/auth/actions";
 import { isPublicRegistrationRole, isUserRole } from "@/lib/data/contracts/enums";
 
 const service = vi.hoisted(() => {
@@ -8,28 +8,21 @@ const service = vi.hoisted(() => {
   const select = vi.fn(() => ({ eq }));
   const from = vi.fn(() => ({ select }));
   const auth = { getUser: vi.fn(), signInWithPassword: vi.fn(), signOut: vi.fn(), signUp: vi.fn() };
-  return { auth, from, eq, maybeSingle, connect: vi.fn(() => ({ auth, from })) };
+  const rpc = vi.fn();
+  return { auth, from, eq, maybeSingle, rpc, connect: vi.fn(() => ({ auth, from, rpc })) };
 });
 
 vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: service.connect }));
 
-const recovery = vi.hoisted(() => {
-  const auth = { resetPasswordForEmail: vi.fn(), verifyOtp: vi.fn(), updateUser: vi.fn(), signOut: vi.fn() };
-  return { auth, connect: vi.fn(() => ({ auth })) };
-});
-vi.mock("@supabase/supabase-js", () => ({ createClient: recovery.connect }));
-vi.mock("@/lib/supabase/config", () => ({
-  getSupabasePublicConfig: () => ({ url: "https://example.test", publicKey: "fixture-public-key" }),
-}));
+vi.mock("@/lib/auth/callback-url", () => ({ authCallbackUrl: async () => new URL("https://staging.example.test/en/auth/confirm") }));
 
 beforeEach(() => {
   vi.clearAllMocks();
   service.auth.signInWithPassword.mockResolvedValue({ error: null });
   service.auth.getUser.mockResolvedValue({ data: { user: { id: "verified-id" } }, error: null });
-  service.auth.signUp.mockResolvedValue({ data: { session: null }, error: null });
-  recovery.auth.resetPasswordForEmail.mockResolvedValue({ error: null });
-  recovery.auth.verifyOtp.mockResolvedValue({ data: { session: {}, user: { id: "verified-id" } }, error: null });
-  recovery.auth.updateUser.mockResolvedValue({ error: null });
+  service.auth.signUp.mockResolvedValue({ data: { user: { id: "verified-id" }, session: null }, error: null });
+  service.rpc.mockResolvedValue({ data: null, error: null });
+
 });
 
 describe("Account roles", () => {
@@ -66,7 +59,7 @@ describe("Account roles", () => {
     await expect(registerAccount({ ...input, role: "player" })).resolves.toEqual({ status: "checkEmail" });
     expect(service.auth.signUp).toHaveBeenCalledWith({
       email: "qa@example.test", password: "fixture-secret",
-      options: { data: { registration_role: "player", display_name: "QA", account_name: "qa_player" } },
+      options: { emailRedirectTo: "https://staging.example.test/en/auth/confirm", data: { registration_role: "player", display_name: "QA", account_name: "qa_player" } },
     });
   });
 
@@ -78,41 +71,26 @@ describe("Account roles", () => {
   });
 });
 
-describe("Password recovery", () => {
-  function form() {
-    const input = new FormData();
-    input.set("email", " QA@example.test ");
-    input.set("code", "123456");
-    input.set("newPassword", "synthetic-password");
-    input.set("confirmPassword", "synthetic-password");
-    return input;
-  }
-
-  it("uses an isolated Auth client and gives unknown emails the same response", async () => {
-    await expect(requestPasswordRecovery("idle", form())).resolves.toBe("sent");
-    recovery.auth.resetPasswordForEmail.mockResolvedValue({ error: { code: "user_not_found" } });
-    await expect(requestPasswordRecovery("idle", form())).resolves.toBe("sent");
-    expect(recovery.auth.resetPasswordForEmail).toHaveBeenCalledWith("qa@example.test");
-    expect(recovery.connect).toHaveBeenCalledWith("https://example.test", "fixture-public-key", {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    });
-    expect(service.connect).not.toHaveBeenCalled();
+describe("Owner application boundary", () => {
+  const input = { role: "owner", email: "owner@example.test", displayName: "Synthetic Owner", accountName: "Synthetic business", password: "synthetic-secret" };
+  it("does not submit Owner signup against the legacy immediate-role trigger", async () => {
+    service.rpc.mockResolvedValue({ data: null, error: { code: "PGRST202" } });
+    await expect(registerAccount(input)).resolves.toEqual({ status: "ownerSetupRequired" });
+    expect(service.auth.signUp).not.toHaveBeenCalled();
   });
-
-  it("requires a valid recovery code before changing a password", async () => {
-    recovery.auth.verifyOtp.mockResolvedValueOnce({ error: { name: "AuthApiError", status: 403 } });
-    await expect(finishPasswordRecovery("idle", form())).resolves.toBe("invalidCode");
-    expect(recovery.auth.updateUser).not.toHaveBeenCalled();
-    await expect(finishPasswordRecovery("idle", form())).resolves.toBe("saved");
-    expect(recovery.auth.verifyOtp).toHaveBeenCalledWith({ email: "qa@example.test", token: "123456", type: "recovery" });
-    expect(recovery.auth.updateUser).toHaveBeenCalledWith({ password: "synthetic-password" });
-    expect(recovery.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+  it("submits self-service Owner registration only when the trusted contract is installed", async () => {
+    service.rpc.mockResolvedValue({ data: "self_service_owner_v1", error: null });
+    await expect(registerAccount(input)).resolves.toEqual({ status: "checkEmailOwner" });
+    expect(service.auth.signUp).toHaveBeenCalledWith(expect.objectContaining({ options: expect.objectContaining({ data: { registration_role: "owner", account_name: "Synthetic business", display_name: "Synthetic Owner" } }) }));
   });
-
-  it("rejects mismatched passwords without consuming a code", async () => {
-    const input = form();
-    input.set("confirmPassword", "synthetic-mismatch");
-    await expect(finishPasswordRecovery("idle", input)).resolves.toBe("invalid");
-    expect(recovery.auth.verifyOtp).not.toHaveBeenCalled();
+  it("routes signed-in applicants to their true pending status rather than Owner management", async () => {
+    service.maybeSingle.mockResolvedValue({ data: { role_key: "player", account_status: "active" }, error: null });
+    service.rpc.mockResolvedValue({ data: { status: "pending", business_name: "Synthetic business", submitted_at: "2026-12-15T00:00:00Z", decision_reason: null }, error: null });
+    await expect(signIn(input.email,input.password)).resolves.toEqual({ status: "pendingApproval" });
+  });
+  it("distinguishes provisioning failures from a transient outage", async () => {
+    service.rpc.mockResolvedValue({ data: "self_service_owner_v1", error: null });
+    service.auth.signUp.mockResolvedValue({ error: { code: "unexpected_failure", status: 500, name: "AuthApiError" } });
+    await expect(registerAccount(input)).resolves.toEqual({ status: "provisioningFailed" });
   });
 });

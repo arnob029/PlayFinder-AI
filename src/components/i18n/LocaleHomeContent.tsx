@@ -61,6 +61,8 @@ export function LocaleHomeContent({
     form.set("email", contactEmail);
     form.set("type", contactRole);
     form.set("message", contactMessage);
+    const controls = new FormData(event.currentTarget);
+    for (const field of ["subject","phone","website"]) form.set(field,String(controls.get(field) ?? ""));
     try {
       const submitted = fixtureMode ? addMockContactInquiry(form) : await submitContactRequest(form);
       if (!submitted) {
@@ -542,6 +544,11 @@ export function LocaleHomeContent({
             className="mt-8 space-y-4 rounded-md border border-brand-primary/40 bg-bg-canvas p-4 shadow-sm shadow-brand-primary/10 sm:p-6"
           >
             {fixtureMode && <p className="text-sm text-text-secondary">{t("home.contact_mock_notice")}</p>}
+            <label className="hidden" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block space-y-2 text-sm font-medium">{t("home.contact_subject")}<input name="subject" required maxLength={160} className="min-h-11 w-full rounded-sm border border-border-strong bg-bg-surface px-3" /></label>
+              <label className="block space-y-2 text-sm font-medium">{t("home.contact_phone")}<input name="phone" type="tel" maxLength={24} className="min-h-11 w-full rounded-sm border border-border-strong bg-bg-surface px-3" /></label>
+            </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label
@@ -607,6 +614,7 @@ export function LocaleHomeContent({
               <textarea
                 id="contact-message"
                 rows={4}
+                maxLength={2700}
                 required
                 value={contactMessage}
                 onChange={(e) => setContactMessage(e.target.value)}

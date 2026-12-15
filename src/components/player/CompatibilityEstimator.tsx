@@ -29,7 +29,7 @@ export function CompatibilityEstimator({ locale }: { locale: AppLocale }) {
   const [sport, setSport] = useState<PlayerSynergyFeatureVector["sport"]>("football");
   const [score, setScore] = useState<number>();
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<"invalid" | "unavailable">();
+  const [error, setError] = useState<"invalid" | "unavailable" | "network" | "configuration">();
   const positions = SPORT_POSITIONS_BY_SPORT[sport].map(({ key, ...labels }) => ({ value: key, label: labels[locale] }));
   const styleOptions = styles.map((value) => ({ value, label: t(value) }));
 
@@ -68,7 +68,11 @@ export function CompatibilityEstimator({ locale }: { locale: AppLocale }) {
         body: JSON.stringify({ features }),
         signal: AbortSignal.timeout(30000),
       });
-      if (!response.ok) { setError(response.status === 400 ? "invalid" : "unavailable"); return; }
+      if (!response.ok) {
+        const failure = await response.json().catch(() => null);
+        setError(response.status === 400 ? "invalid" : failure?.code === "network" ? "network" : failure?.code === "configuration" ? "configuration" : "unavailable");
+        return;
+      }
       const result = await response.json();
       if (result?.source !== "fastapi" || typeof result.modelVersion !== "string" || !result.modelVersion || !Number.isInteger(result.compatibilityScore) ||
           result.compatibilityScore < 0 || result.compatibilityScore > 100) {
@@ -77,7 +81,7 @@ export function CompatibilityEstimator({ locale }: { locale: AppLocale }) {
       }
       setScore(result.compatibilityScore);
     } catch {
-      setError("unavailable");
+      setError("network");
     } finally {
       setPending(false);
     }

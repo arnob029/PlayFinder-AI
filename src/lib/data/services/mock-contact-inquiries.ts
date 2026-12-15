@@ -6,6 +6,9 @@ export interface ContactInquiry {
   sender_email: string;
   message: string;
   created_at: string;
+  subject?: string | null;
+  sender_phone?: string | null;
+  status?: "New" | "Read" | "Closed" | "Spam";
 }
 
 const empty: ContactInquiry[] = [];

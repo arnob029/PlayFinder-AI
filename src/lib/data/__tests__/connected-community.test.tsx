@@ -10,6 +10,7 @@ const { from, rpc, client, session } = vi.hoisted(() => ({
   from: vi.fn(), rpc: vi.fn(), client: vi.fn(), session: vi.fn(),
 }));
 vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: client }));
+vi.mock("@/lib/auth/avatars", () => ({ getAvatarUrls: async () => new Map() }));
 vi.mock("@/lib/auth/account-session", () => ({ getAccountSession: session, readAccountSession: session }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next-intl/server", () => ({ getTranslations: () => Object.assign((key: string) => key, { has: () => true }) }));
@@ -100,7 +101,7 @@ describe("Connected Player directory", () => {
   it("shows an empty directory and distinguishes lookup misses from failures", async () => {
     rpc.mockReturnValueOnce(query([]));
     render(await ConnectedPlayerDirectory({ locale: "en", searchParams: Promise.resolve({}) }));
-    expect(screen.getByText("discovery.empty")).toBeInTheDocument();
+    expect(screen.getByText("design.no_eligible")).toBeInTheDocument();
     rpc.mockReturnValueOnce(query(null));
     expect(await getConnectedPlayer("unlisted")).toBeNull();
     rpc.mockReturnValueOnce(query(null, { code: "PGRST202" }));

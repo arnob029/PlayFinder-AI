@@ -16,19 +16,15 @@ interface SidebarItem {
   absolutePath?: string;
 }
 
-function getPlayerSidebarItems(username: string | null): SidebarItem[] {
+function getPlayerSidebarItems(): SidebarItem[] {
   return [
-    { labelKey: "overview", anchor: "" },
-    { labelKey: "matches", anchor: "#matches" },
-    { labelKey: "bookings", anchor: "#bookings" },
-    { labelKey: "favourites", anchor: "#favourites" },
-    { labelKey: "notifications", anchor: "#notifications" },
-    {
-      labelKey: "my_profile",
-      anchor: "#profile",
-      absolutePath: username ? `/players/${username}` : undefined,
-    },
-    { labelKey: "settings", anchor: "#settings" },
+    { labelKey: "overview", anchor: "", absolutePath: "/dashboard" },
+    { labelKey: "matches", anchor: "", absolutePath: "/dashboard/matches" },
+    { labelKey: "bookings", anchor: "", absolutePath: "/dashboard/bookings" },
+    { labelKey: "favourites", anchor: "", absolutePath: "/dashboard/favourites" },
+    { labelKey: "notifications", anchor: "", absolutePath: "/dashboard/notifications" },
+    { labelKey: "my_profile", anchor: "", absolutePath: "/dashboard/profile" },
+    { labelKey: "settings", anchor: "", absolutePath: "/dashboard/settings" },
   ];
 }
 
@@ -85,14 +81,14 @@ export function DashboardSidebar({
   }
 
   const { items, namespace, basePath, showFacilitySwitcher } =
-    getSidebarConfig(session.role, session.username, connected);
+    getSidebarConfig(session.role, connected);
 
   const tNamespace = useTranslations(namespace);
 
   return (
     <aside
       aria-label={tCommon("aria.dashboard_sidebar")}
-      className="hidden w-[240px] shrink-0 border-r border-border-subtle bg-bg-surface lg:block"
+      className="hidden w-[240px] shrink-0 border-r border-white/10 bg-[#102e26] lg:block"
     >
       {/* Owner multi-facility switcher */}
       {showFacilitySwitcher && (
@@ -119,26 +115,24 @@ export function DashboardSidebar({
       )}
 
       {/* Sidebar navigation */}
-      <nav className="p-2">
-        <ul className="flex flex-col gap-0.5">
+      <nav className="sticky top-4 p-4">
+        <ul className="flex flex-col gap-2">
           {items.map((item) => {
             const href = item.absolutePath
               ? `/${locale}${item.absolutePath}`
               : `/${locale}${basePath}${item.anchor}`;
             const isItemActive =
-              item.anchor === "" && !item.absolutePath
-                ? cleanPath === basePath
-                : false;
+              item.absolutePath ? cleanPath === item.absolutePath : item.anchor === "" && cleanPath === basePath;
 
             return (
               <li key={item.labelKey}>
                 <Link
                   href={href}
                   aria-current={isItemActive ? "page" : undefined}
-                  className={`flex min-h-[40px] items-center rounded-sm px-4 py-2.5 text-sm font-medium no-underline transition-colors ${
+                  className={`flex min-h-[48px] items-center rounded-xl px-4 py-3 text-sm font-medium no-underline transition-colors ${
                     isItemActive
-                      ? "border-l-[3px] border-brand-primary bg-brand-primary-subtle text-brand-primary"
-                      : "text-text-primary hover:bg-bg-surface-muted"
+                      ? "bg-brand-accent text-[#102e26]"
+                      : "text-white/80 hover:bg-white/10 hover:text-white"
                   }`}
                 >
                   {tNamespace(`sidebar.${item.labelKey}`)}
@@ -178,7 +172,7 @@ export function DashboardTabStrip({
   }
 
   const { items, namespace, basePath, showFacilitySwitcher } =
-    getSidebarConfig(session.role, session.username, connected);
+    getSidebarConfig(session.role, connected);
 
   const tNamespace = useTranslations(namespace);
 
@@ -212,9 +206,7 @@ export function DashboardTabStrip({
               ? `/${locale}${item.absolutePath}`
               : `/${locale}${basePath}${item.anchor}`;
             const isItemActive =
-              item.anchor === "" && !item.absolutePath
-                ? cleanPath === basePath
-                : false;
+              item.absolutePath ? cleanPath === item.absolutePath : item.anchor === "" && cleanPath === basePath;
 
             return (
               <Link
@@ -239,7 +231,6 @@ export function DashboardTabStrip({
 
 function getSidebarConfig(
   role: string,
-  username: string | null,
   connected: boolean,
 ): {
   items: SidebarItem[];
@@ -251,11 +242,7 @@ function getSidebarConfig(
     case "owner":
       return {
         items: connected ? [
-          OWNER_SIDEBAR_ITEMS[0],
-          { labelKey: "facilities", anchor: "#manage-facilities" },
-          OWNER_SIDEBAR_ITEMS[1],
-          OWNER_SIDEBAR_ITEMS[2],
-          OWNER_SIDEBAR_ITEMS[5],
+          ...["overview","facilities","add-facility","availability","bookings","history","events","notifications","profile","settings"].map((key) => ({labelKey:key,anchor:"",absolutePath:`/owner/dashboard${key==="overview"?"":`/${key}`}`})),
         ] : OWNER_SIDEBAR_ITEMS,
         namespace: "owner",
         basePath: "/owner/dashboard",
@@ -264,10 +251,7 @@ function getSidebarConfig(
     case "super_admin":
       return {
         items: connected ? [
-          SUPER_ADMIN_SIDEBAR_ITEMS[0],
-          SUPER_ADMIN_SIDEBAR_ITEMS[1],
-          { labelKey: "bookings", anchor: "#bookings" },
-          { labelKey: "contact_requests", anchor: "#contact-requests" },
+          ...["overview","facilities","bookings","events","contacts","users","reports","audit","notifications","settings"].map((key) => ({labelKey:key,anchor:"",absolutePath:`/admin/dashboard${key==="overview"?"":`/${key}`}`})),
         ] : SUPER_ADMIN_SIDEBAR_ITEMS,
         namespace: "admin",
         basePath: "/admin/dashboard",
@@ -275,7 +259,7 @@ function getSidebarConfig(
       };
     default:
       return {
-        items: getPlayerSidebarItems(username).filter((item) => !connected || ["", "#bookings", "#notifications", "#settings"].includes(item.anchor)),
+        items: getPlayerSidebarItems().filter((item) => !connected || item.labelKey !== "favourites"),
         namespace: "dashboard",
         basePath: "/dashboard",
         showFacilitySwitcher: false,

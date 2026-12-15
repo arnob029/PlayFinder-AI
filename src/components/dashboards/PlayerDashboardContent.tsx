@@ -11,6 +11,8 @@ import { useMockAuth } from "@/lib/auth/MockAuthContext";
 import { usePlatformStore } from "@/lib/data/PlatformStoreContext";
 import { SPORT_POSITIONS_BY_SPORT } from "@/lib/data/bangladesh-locations";
 import { DashboardLayout } from "@/components/navigation/DashboardLayout";
+import { SportsHero } from "@/components/ui/SportsHero";
+import type { PlayerSection } from "./PlayerWorkspace";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 
 const PLAYING_STYLES: PlayingStyle[] = [
@@ -25,7 +27,7 @@ import { AccountBookingList } from "./AccountBookingList";
 import { PersonalAccountSettings } from "./PersonalAccountSettings";
 import type { AccountBooking } from "@/lib/data/services/account-bookings";
 
-export function PlayerDashboardContent({ accountBookings }: { accountBookings?: AccountBooking[] | null } = {}) {
+export function PlayerDashboardContent({ accountBookings, section = "overview" }: { accountBookings?: AccountBooking[] | null; section?: PlayerSection } = {}) {
   const locale = useLocale() as AppLocale;
   const isBangla = locale === "bn";
   const t = useTranslations("dashboard");
@@ -142,31 +144,14 @@ export function PlayerDashboardContent({ accountBookings }: { accountBookings?: 
   return (
     <DashboardLayout>
       <div className="space-y-8">
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-h1 text-text-primary">{t("title")}</h1>
-            <p className="mt-1 text-sm text-text-secondary">
-              {store.playerProfile.displayName} (@{session.username})
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href={`/${locale}/players/${session.username}`}
-              className="inline-flex min-h-[40px] items-center rounded-sm border border-brand-primary px-4 text-sm font-semibold text-brand-primary no-underline hover:bg-brand-primary-subtle"
-            >
-              {t("sidebar.my_profile")}
-            </Link>
-            <button
-              type="button"
-              onClick={() => setRole("guest")}
-              className="inline-flex min-h-[40px] items-center rounded-sm border border-border-strong px-4 text-sm font-medium text-text-primary hover:bg-bg-surface-muted"
-            >
-              {t("actions.logout")}
-            </button>
-          </div>
-        </header>
+        <SportsHero eyebrow={`PlayFinder AI / ${t("title")}`} title={section === "overview" ? t("design.welcome", { name: store.playerProfile.displayName }) : t(`sidebar.${section === "profile" ? "my_profile" : section}`)} description={t("design.subtitle")}>
+          <Link className="sports-action" href={`/${locale}/discover`}>{t("design.find_venue")} ?</Link>
+          <Link className="inline-flex min-h-11 items-center rounded-lg border border-white/30 px-4 text-sm font-semibold text-white hover:bg-white/10" href={`/${locale}/players/${session.username}`}>{t("sidebar.my_profile")}</Link>
+          <button type="button" onClick={() => setRole("guest")} className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-white hover:underline">{t("actions.logout")}</button>
+        </SportsHero>
 
         {/* Overview KPIs */}
+        {(section === "overview") && (
         <section aria-label={t("sections.overview")} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-md border border-border-subtle bg-bg-surface p-4">
             <p className="text-xs text-text-secondary">{t("sidebar.matches")}</p>
@@ -193,8 +178,10 @@ export function PlayerDashboardContent({ accountBookings }: { accountBookings?: 
             </p>
           </div>
         </section>
+        )}
 
         {/* Upcoming Matches & Invitations */}
+        {(section === "overview" || section === "matches") && (
         <section id="matches" className="rounded-md border border-border-subtle bg-bg-surface p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-h2 text-text-primary">{t("sections.matches")}</h2>
@@ -251,11 +238,11 @@ export function PlayerDashboardContent({ accountBookings }: { accountBookings?: 
               {tMatches("discovery.empty_my")}
             </p>
           ) : (
-            <div className="mt-4 divide-y divide-border-subtle">
+            <div className="mt-4 grid gap-4 xl:grid-cols-2">
               {upcomingMatches.map((m) => (
                 <div
                   key={m.matchId}
-                  className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border-subtle bg-bg-canvas p-5 text-sm"
                 >
                   <div>
                     <p className="font-semibold text-text-primary">
@@ -279,8 +266,10 @@ export function PlayerDashboardContent({ accountBookings }: { accountBookings?: 
             </div>
           )}
         </section>
+        )}
 
         {/* Booking History */}
+        {(section === "overview" || section === "bookings") && (
         <section id="bookings" className="rounded-md border border-border-subtle bg-bg-surface p-5 sm:p-6">
           <h2 className="text-h2 text-text-primary">{t("sections.bookings")}</h2>
           {accountBookings !== undefined ? <AccountBookingList rows={accountBookings} role="player" /> : playerBookings.length === 0 ? (
@@ -341,8 +330,10 @@ export function PlayerDashboardContent({ accountBookings }: { accountBookings?: 
             </div>
           )}
         </section>
+        )}
 
         {/* Match History */}
+        {(section === "matches") && (
         <section className="rounded-md border border-border-subtle bg-bg-surface p-5 sm:p-6">
           <h2 className="text-h2 text-text-primary">{t("sections.history")}</h2>
           {matchHistory.length === 0 ? (
@@ -354,7 +345,7 @@ export function PlayerDashboardContent({ accountBookings }: { accountBookings?: 
               {matchHistory.map((m) => (
                 <div
                   key={m.matchId}
-                  className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border-subtle bg-bg-canvas p-5 text-sm"
                 >
                   <div>
                     <p className="font-semibold">
@@ -382,8 +373,10 @@ export function PlayerDashboardContent({ accountBookings }: { accountBookings?: 
             </div>
           )}
         </section>
+        )}
 
         {/* Favourite Facilities */}
+        {(section === "favourites") && (
         <section id="favourites" className="rounded-md border border-border-subtle bg-bg-surface p-5 sm:p-6">
           <h2 className="text-h2 text-text-primary">{t("sections.favourites")}</h2>
           {favFacilities.length === 0 ? (
@@ -407,8 +400,10 @@ export function PlayerDashboardContent({ accountBookings }: { accountBookings?: 
             </div>
           )}
         </section>
+        )}
 
         {/* Notifications */}
+        {(section === "overview" || section === "notifications") && (
         <section id="notifications" className="rounded-md border border-border-subtle bg-bg-surface p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-h2 text-text-primary">
@@ -451,9 +446,11 @@ export function PlayerDashboardContent({ accountBookings }: { accountBookings?: 
             ))}
           </div>
         </section>
+        )}
 
-        {!session.isMockSession && <PersonalAccountSettings name={session.displayName ?? ""} />}
+        {section === "settings" && !session.isMockSession && <PersonalAccountSettings name={session.displayName ?? ""} />}
         {/* Settings, Sport Positions & Privacy */}
+        {(section === "settings" || section === "profile") && (
         <section id="settings" className="rounded-md border border-border-subtle bg-bg-surface p-5 sm:p-6">
           <h2 className="text-h2 text-text-primary">{t("sections.settings")}</h2>
 
@@ -600,6 +597,7 @@ export function PlayerDashboardContent({ accountBookings }: { accountBookings?: 
             </button>
           </form>
         </section>
+        )}
       </div>
     </DashboardLayout>
   );

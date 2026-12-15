@@ -48,5 +48,20 @@
   "privacy": {
     "contact_consent": "Allow confirmed match organizers/participants to view my optional contact preference",
     "ai_consent": "Allow anonymized match features for Player Synergy AI prototype scoring"
+  },
+  "design": {
+    "welcome": "Ready to play, {name}?",
+    "subtitle": "Your sports life, all in one place. Find your next game and keep track of the moments that matter.",
+    "section_subtitle": "Your account. Your activity. Everything you need for your next game.",
+    "find_venue": "Find a venue",
+    "edit_sports": "Edit sports profile",
+    "open_section": "Open section",
+    "booking_active": "Pending & confirmed",
+    "booking_completed": "Completed",
+    "booking_closed": "Cancelled, rejected & expired",
+    "matches_unavailable": "Your invitations appear above. A complete personal match history is not available from the current connected service.",
+    "browse_matches": "Browse upcoming matches",
+    "favourites_unavailable": "Saved facilities are not available from the current connected service.",
+    "matches_empty": "No accessible current or upcoming matches yet."
   }
 }

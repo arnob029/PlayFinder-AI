@@ -3,8 +3,9 @@
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { updatePersonalAccount } from "@/lib/auth/profile-actions";
+import { AvatarSettings } from "./AvatarSettings";
 
-export function PersonalAccountSettings({ name }: { name: string }) {
+export function PersonalAccountSettings({ name, avatarUrl }: { name: string; avatarUrl?: string | null }) {
   const t = useTranslations("auth.settings");
   const [profileStatus, saveProfile, profilePending] = useActionState(updatePersonalAccount, "idle");
   const [emailStatus, saveEmail, emailPending] = useActionState(updatePersonalAccount, "idle");
@@ -19,8 +20,10 @@ export function PersonalAccountSettings({ name }: { name: string }) {
   return (
     <section className="rounded-md border border-border-subtle bg-bg-surface p-5 text-sm">
       <h2 className="text-h2 text-text-primary">{t("heading")}</h2>
-      <div className="mt-4 grid gap-6 lg:grid-cols-3">
+      <div className="mt-5 flex max-w-3xl flex-col gap-6">
+        <AvatarSettings name={name} avatarUrl={avatarUrl} />
         <form action={saveProfile} className="space-y-3">
+          <h3 className="text-h3">{t("profile_heading")}</h3>
           <input type="hidden" name="operation" value="profile" />
           <label className="block">{t("name")}
             <input name="name" defaultValue={name} required maxLength={100} autoComplete="name" className={inputClass} />
@@ -32,6 +35,7 @@ export function PersonalAccountSettings({ name }: { name: string }) {
           {feedback(profileStatus)}
         </form>
         <form action={saveEmail} className="space-y-3">
+          <h3 className="text-h3">{t("email_heading")}</h3>
           <input type="hidden" name="operation" value="email" />
           <label className="block">{t("new_email")}
             <input name="email" type="email" maxLength={254} required autoComplete="email" className={inputClass} />
@@ -40,6 +44,7 @@ export function PersonalAccountSettings({ name }: { name: string }) {
           {feedback(emailStatus)}
         </form>
         <form action={savePassword} className="space-y-3">
+          <h3 className="text-h3">{t("password_heading")}</h3>
           <input type="hidden" name="operation" value="password" />
           <label className="block">{t("current_password")}
             <input name="currentPassword" type="password" required autoComplete="current-password" className={inputClass} />

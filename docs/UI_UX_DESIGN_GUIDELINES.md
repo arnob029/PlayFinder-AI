@@ -133,6 +133,8 @@ The visual direction may draw from:
 
 These are design references, not templates to copy.
 
+The owner's three sports UI references supplied on 2026-12-15 guide the authentication and Player workspace increment: the first supplies the dashboard hierarchy and sidebar, the second athlete identity and a rating radar when source data exists, and the third sports booking emphasis. The implementation retains forest green, muted lime, readable bilingual typography and light content surfaces. Reference celebrities, sample statistics, rewards, win rates and subscription features are not product data or approved new features. Connected metric gaps must remain explicit rather than being replaced with estimated values.
+
 ---
 
 ## 9. URL Structure & SEO

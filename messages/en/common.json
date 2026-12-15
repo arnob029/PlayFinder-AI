@@ -78,13 +78,15 @@
     "contact_role": "I am a",
     "contact_message": "Message",
     "contact_submit": "Send Inquiry",
-    "contact_success": "Thank you! Your inquiry has been recorded locally for UI preview (no automated email was dispatched in demo mode).",
+    "contact_success": "Your message has been saved for the administration team.",
     "final_cta_title": "Ready to Step onto the Pitch?",
     "final_cta_desc": "Discover available turfs across Bangladesh or connect with players for your next match.",
     "demo_label": "Demo Data",
     "sport_basketball_desc": "Find indoor and outdoor basketball courts.",
     "contact_error": "Your message could not be sent. Please try again later.",
-    "contact_sending": "Sending…"
+    "contact_sending": "Sending…",
+    "contact_subject": "Subject",
+    "contact_phone": "Phone (optional)"
   },
   "about": {
     "badge": "Our Story",

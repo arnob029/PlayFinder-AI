@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireApiAccount } from "@/lib/auth/api-account";
 import { isValidCoordinates, type MapCoordinates, type MapRoute } from "@/components/map/types";
 
 function decodePolyline(encoded: string): MapCoordinates[] {
@@ -40,6 +41,8 @@ function decodePolyline(encoded: string): MapCoordinates[] {
  * Falls back to OSRM routing proxy if GOOGLE_MAPS_SERVER_API_KEY is not configured.
  */
 export async function POST(request: Request) {
+  const denied = await requireApiAccount();
+  if (denied) return denied;
   let body: { origin?: MapCoordinates; destination?: MapCoordinates } | null;
   try {
     body = await request.json();

@@ -18,6 +18,7 @@ import {
   BANGLADESH_DIVISIONS, findDivisionBySlugOrName, findDistrictBySlugOrName, getDistrictAreas,
 } from "@/lib/data/bangladesh-locations";
 import { parseDiscoverPriceRange } from "@/lib/data/discover-price-range";
+import { rankFacilities } from "@/lib/data/facility-ranking";
 import { formatBdtFromPaisa } from "@/lib/i18n/formatters";
 import { FacilityMap } from "@/components/map/FacilityMap";
 import { DiscoverFilterPanel } from "./DiscoverFilterPanel";
@@ -37,9 +38,12 @@ interface DiscoverPageContentProps {
   initialFilters?: DiscoverFilters;
   useFixtureStore?: boolean;
   mapPinsUnavailable?: boolean;
+  pendingFacilities?: FacilitySummary[];
+  pendingPreviewsUnavailable?: boolean;
 }
 
 type ViewMode = "list" | "map";
+const EMPTY_PENDING_FACILITIES: FacilitySummary[] = [];
 
 interface RouteApiResponse {
   route?: MapRoute;
@@ -71,6 +75,8 @@ export function DiscoverPageContent({
   initialFilters,
   useFixtureStore = true,
   mapPinsUnavailable = false,
+  pendingFacilities = EMPTY_PENDING_FACILITIES,
+  pendingPreviewsUnavailable = false,
 }: DiscoverPageContentProps) {
   const fixtureStore = useOptionalPlatformStore();
   const store = useFixtureStore ? fixtureStore : null;
@@ -83,7 +89,7 @@ export function DiscoverPageContent({
       f.verificationStatus === "active" ||
       f.verificationStatus === "under_construction";
 
-    if (!store) return propFacilities.filter(isPubliclyDiscoverable);
+    if (!store) return [...propFacilities.filter(isPubliclyDiscoverable), ...pendingFacilities.filter((facility) => facility.verificationStatus === "pending_verification")];
     const byId = new Map<string, FacilitySummary>();
     for (const f of propFacilities) {
       if (isPubliclyDiscoverable(f)) byId.set(f.facilityId, f);
@@ -94,10 +100,10 @@ export function DiscoverPageContent({
       }
     }
     return Array.from(byId.values());
-  }, [propFacilities, store]);
+  }, [propFacilities, store, pendingFacilities]);
 
   const markers = React.useMemo(() => {
-    const visibleFacilityIds = new Set(facilities.map((f) => f.facilityId));
+    const visibleFacilityIds = new Set(facilities.filter((f) => f.verificationStatus !== "pending_verification").map((f) => f.facilityId));
     if (!store) return propMarkers.filter((m) => visibleFacilityIds.has(m.id));
     const byId = new Map<string, MapMarker>();
     for (const m of propMarkers) {
@@ -142,6 +148,7 @@ export function DiscoverPageContent({
   }
 
   const [search, setSearch] = React.useState(initialFilters?.search ?? "");
+  const [restrictMatches, setRestrictMatches] = React.useState(Boolean(initialFilters && Object.values(initialFilters).some((value) => value !== undefined && value !== "")));
   const [sport, setSport] = React.useState(initialFilters?.sport ?? "");
   const [division, setDivision] = React.useState(initialFilters?.division ?? "");
   const [district, setDistrict] = React.useState(initialFilters?.district ?? "");
@@ -209,9 +216,14 @@ export function DiscoverPageContent({
   const selectedDivision = findDivisionBySlugOrName(division);
   const selectedDistrict = findDistrictBySlugOrName(district, division);
   const districtAreas = getDistrictAreas(selectedDistrict);
-  const areaOptions = districtAreas.map((area) => ({
+  const knownAreaOptions = districtAreas.map((area) => ({
     value: area.en, label: isBangla ? area.bn : area.en,
   }));
+  const areaOptions = [...knownAreaOptions, ...Array.from(new Set(facilities
+    .filter((facility) => selectedDistrict && facility.district.toLowerCase() === selectedDistrict.en.toLowerCase())
+    .map((facility) => facility.area).filter(Boolean)))
+    .filter((area) => !knownAreaOptions.some((option) => option.value.toLowerCase() === area.toLowerCase()))
+    .map((area) => ({ value: area, label: area }))].sort((a, b) => a.value.localeCompare(b.value));
   const divisions = BANGLADESH_DIVISIONS.map((entry) => ({
     value: entry.en, label: isBangla ? entry.bn : entry.en,
   }));
@@ -228,11 +240,17 @@ export function DiscoverPageContent({
     [facilities],
   );
 
+  const rankedFacilities = React.useMemo(() => rankFacilities(facilities, {
+    sport, division, district, area: activeArea, groundType: groundType as GroundType || undefined,
+    facilityType: facilityType as DiscoverFilters["facilityType"] || undefined,
+    priceMin, priceMax, ratingMin: minRating === "" ? undefined : Number(minRating), amenities: selectedAmenities,
+  }), [facilities, sport, division, district, activeArea, groundType, facilityType, priceMin, priceMax, minRating, selectedAmenities]);
+  const ranksById = new Map(rankedFacilities.map((entry) => [entry.facility.facilityId, entry]));
   const filteredFacilities = React.useMemo(() => {
     const searchTerm = search.trim().toLowerCase();
     const areaTerm = activeArea.trim().toLowerCase();
 
-    return facilities.filter((facility) => {
+    return rankedFacilities.map((entry) => entry.facility).filter((facility) => {
       if (
         searchTerm &&
         ![
@@ -246,6 +264,8 @@ export function DiscoverPageContent({
       ) {
         return false;
       }
+
+      if (!restrictMatches) return true;
 
       if (
         sport &&
@@ -319,7 +339,8 @@ export function DiscoverPageContent({
       return true;
     });
   }, [
-    facilities,
+    rankedFacilities,
+    restrictMatches,
     search,
     sport,
     division,
@@ -340,10 +361,14 @@ export function DiscoverPageContent({
         const marker = markers.find(
           (item) => item.id === facility.facilityId,
         );
-        return marker ? [marker] : [];
+        if (marker) return [marker];
+        return isValidCoordinates(facility.verifiedCoordinates) ? [{id:facility.facilityId,title:facility.name,subtitle:facility.displayAddress,coordinates:facility.verifiedCoordinates,facilityType:facility.verifiedType}] : [];
       }),
     [filteredFacilities, markers],
   );
+
+  const selectedFacility = filteredFacilities.find(facility => facility.facilityId === selectedMarkerId);
+  const selectedPoint = visibleMarkers.find(marker => marker.id === selectedMarkerId)?.coordinates;
 
   React.useEffect(() => {
     return () => {
@@ -785,6 +810,7 @@ export function DiscoverPageContent({
 
   return (
     <section className="space-y-6">
+      {pendingPreviewsUnavailable && <p role="status" className="rounded-lg border border-status-warning-border bg-status-warning-bg p-4 text-sm text-status-warning-text">{msg.pending.unavailable}</p>}
 
 
       {/* Search */}
@@ -808,6 +834,11 @@ export function DiscoverPageContent({
 
       {/* Filters */}
       <DiscoverFilterPanel labels={msg.filter} onReset={resetFilters}>
+        <p className="mb-3 text-sm text-text-secondary">{msg.ranking.explanation}</p>
+        <label className="mb-4 flex min-h-11 items-center gap-3 text-sm text-text-primary">
+          <input type="checkbox" checked={restrictMatches} onChange={(event) => setRestrictMatches(event.target.checked)} />
+          {msg.ranking.restrict}
+        </label>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <FilterSelect
             id="discover-sport"
@@ -1046,6 +1077,7 @@ export function DiscoverPageContent({
             filteredFacilities.map((facility) => {
               const marker = visibleMarkers.find((item) => item.id === facility.facilityId);
               const isCompared = comparedIds.includes(facility.facilityId);
+              const directionsHref = marker ? googleDirectionsHref(marker.coordinates) : null;
               return (
               <article
                 key={facility.facilityId}
@@ -1072,6 +1104,7 @@ export function DiscoverPageContent({
                   <div className="flex flex-1 flex-col justify-between p-4">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
+                        {facility.verificationStatus === "pending_verification" && <span className="rounded-full bg-status-warning-bg px-3 py-1 text-sm font-semibold text-status-warning-text">{msg.pending.badge}</span>}
                         <span className="rounded-xs bg-brand-primary-subtle px-2 py-0.5 text-xs font-medium text-brand-primary">
                           {msg.types[facility.verifiedType]}
                         </span>
@@ -1083,8 +1116,12 @@ export function DiscoverPageContent({
                       </div>
 
                       <h3 className="mt-2 text-base font-semibold text-text-primary">
-                        {facility.name}
+                        <Link href={`/${locale}/facilities/${encodeURIComponent(facility.slug)}`} className="hover:underline">{facility.name}</Link>
                       </h3>
+                      <p className="mt-1 text-sm font-medium text-brand-primary">
+                        {msg.ranking.position} {ranksById.get(facility.facilityId)?.rank}
+                        {Boolean(ranksById.get(facility.facilityId)?.total) && ` · ${ranksById.get(facility.facilityId)?.matched}/${ranksById.get(facility.facilityId)?.total} ${msg.ranking.matches}`}
+                      </p>
 
                       <p className="mt-1 text-sm text-text-secondary">
                         {facility.area}, {facility.district}, {facility.division}
@@ -1127,10 +1164,11 @@ export function DiscoverPageContent({
                       >
                         {msg.results.view_details}
                       </Link>
+                      {facility.verificationStatus === "pending_verification" && <p className="w-full text-sm text-text-secondary">{msg.pending.booking_reason}</p>}
 
                       <button
                         type="button"
-                        disabled={!marker}
+                        aria-pressed={selectedMarkerId === facility.facilityId}
                         onClick={() => {
                           stopLiveNavigation();
                           setRoute(null);
@@ -1143,9 +1181,9 @@ export function DiscoverPageContent({
                         {msg.results.show_on_map}
                       </button>
 
-                      {marker && (
+                      {directionsHref && (
                         <a
-                          href={googleDirectionsHref(marker.coordinates)}
+                          href={directionsHref}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex min-h-[40px] items-center justify-center rounded-sm border border-border-strong px-2.5 text-center text-xs font-medium text-text-primary"
@@ -1153,6 +1191,7 @@ export function DiscoverPageContent({
                           {msg.results.directions}
                         </a>
                       )}
+                      {!directionsHref && <button type="button" onClick={() => {stopLiveNavigation();setRoute(null);setSelectedMarkerId(facility.facilityId);setViewMode("map");setDirectionsError(isBangla ? "যাচাইকৃত স্থানাঙ্ক নেই, তাই দিকনির্দেশ পাওয়া যাচ্ছে না।" : "Directions unavailable: verified coordinates have not been recorded.");}} className="min-h-11 rounded-sm border border-border-strong px-3 text-sm">{msg.results.directions}</button>}
 
                       <label className="inline-flex min-h-[44px] items-center gap-2 rounded-sm border border-border-strong px-2.5 text-xs font-medium text-text-primary has-disabled:opacity-60 sm:text-sm">
                         <input
@@ -1215,11 +1254,12 @@ export function DiscoverPageContent({
             </div>
 
             <div className="relative min-h-[320px] p-3">
+              {selectedFacility && <div className="mb-3 space-y-2" aria-live="polite"><h4 className="font-semibold">{selectedFacility.name}</h4><p>{selectedFacility.displayAddress || [selectedFacility.area,selectedFacility.district,selectedFacility.division].join(", ")}</p>{!selectedPoint && <p role="status">{isBangla ? "যাচাইকৃত স্থানাঙ্ক নেই। এই স্থাপনার জন্য কোনো মানচিত্র পিন দেখানো হয়নি।" : "Verified coordinates unavailable. No map pin is shown for this facility."}</p>}</div>}
               {mapPinsUnavailable && <p role="alert" className="mb-2 text-sm text-text-secondary">{msg.map_pins_unavailable}</p>}
               <FacilityMap
                 markers={visibleMarkers}
-                center={DEFAULT_DHAKA_CENTER}
-                zoom={12}
+                center={selectedPoint ?? DEFAULT_DHAKA_CENTER}
+                zoom={selectedPoint ? 16 : 12}
                 selectedMarkerId={selectedMarkerId}
                 onMarkerSelect={(marker) => setSelectedMarkerId(marker.id)}
                 route={route}

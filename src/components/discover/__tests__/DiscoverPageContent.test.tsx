@@ -177,6 +177,7 @@ describe("Discover public filters", () => {
     const link = screen.getByRole("link", { name: "Directions" });
     expect(new URL(link.getAttribute("href")!).searchParams.get("destination")).toBe("23.747,90.375");
     fireEvent.change(screen.getByLabelText("Price range (BDT)"), { target: { value: "1100 - 1500" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "Only show facilities matching every selected preference" }));
     expect(screen.getByText("0 facilities found")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Directions" })).not.toBeInTheDocument();
   });
@@ -204,6 +205,7 @@ describe("Discover public filters", () => {
     const turf = result.facilities.find((facility) => facility.priceFrom === 85000)!;
     expect(turf).toBeDefined();
     render(<DiscoverPageContent facilities={[turf]} markers={[]} locale="en" />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Only show facilities matching every selected preference" }));
     const input = screen.getByLabelText("Price range (BDT)");
     for (const value of ["600 - 1000", "600 to 1000"]) {
       fireEvent.change(input, { target: { value } });

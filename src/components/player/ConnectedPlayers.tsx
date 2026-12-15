@@ -9,6 +9,10 @@ import { getConnectedPlayer, listConnectedPlayers, PLAYER_SKILLS, type Connected
 import { BANGLADESH_DIVISIONS, findDistrictBySlugOrName, SPORT_POSITIONS_BY_SPORT } from "@/lib/data/bangladesh-locations";
 import type { AppLocale } from "@/lib/i18n/config";
 import { CompatibilityEstimator } from "./CompatibilityEstimator";
+import { SportsHero, PlayerInitials } from "@/components/ui/SportsHero";
+import { getAccountSession } from "@/lib/auth/account-session";
+import { getAvatarUrls } from "@/lib/auth/avatars";
+import {PlayerRecommendations} from "./PlayerRecommendations";
 
 const districts = BANGLADESH_DIVISIONS.flatMap((entry) => entry.districts);
 const sportKeys = ["football", "cricket", "badminton", "basketball", "tennis"];
@@ -64,11 +68,13 @@ export async function ConnectedPlayerDirectory({ locale, searchParams }: {
   const result = await listConnectedPlayers({ after, search, skill, sport, position: position?.key, district }).catch(() => null);
   if (!result) return (
     <main className="mx-auto max-w-5xl space-y-5 px-4 py-8">
-      <h1 className="text-h1">{t("discovery.page_title")}</h1>
-      <ErrorBanner message={t("discovery.error")} />
+      <SportsHero eyebrow="PlayFinder AI" title={t("discovery.page_title")} description={t("discovery.subtitle")} />
+      <PlayerRecommendations locale={locale} manual={<ErrorBanner message={t("discovery.error")} />} />
+      <CompatibilityEstimator locale={locale} />
     </main>
   );
   const { players, nextCursor } = result;
+  const avatars = await getAvatarUrls(players.map((player) => player.username));
   const pageUrl = (cursor?: string) => {
     const params = new URLSearchParams(Object.entries({ search, skillLevel: skill, sport, district, position: position?.value ?? "" })
       .filter(([, value]) => value));
@@ -77,8 +83,8 @@ export async function ConnectedPlayerDirectory({ locale, searchParams }: {
   };
   return (
     <main className="mx-auto max-w-5xl space-y-5 px-4 py-8">
-      <h1 className="text-h1">{t("discovery.page_title")}</h1>
-      <form method="get" action={`/${locale}/players`} className="grid items-end gap-4 rounded-md border border-border-subtle bg-bg-surface p-4 sm:grid-cols-2 lg:grid-cols-3">
+      <SportsHero eyebrow="PlayFinder AI" title={t("discovery.page_title")} description={t("discovery.subtitle")} />
+      <PlayerRecommendations locale={locale} manual={<><form method="get" action={`/${locale}/players`} className="grid items-end gap-4 rounded-md border border-border-subtle bg-bg-surface p-4 sm:grid-cols-2 lg:grid-cols-3">
         <Input name="search" type="search" maxLength={100} label={t("discovery.search_label")} defaultValue={search} />
         <Select name="skillLevel" label={t("discovery.skill_label")} defaultValue={skill} options={[
           { value: "", label: t("discovery.all_skills") },
@@ -98,19 +104,21 @@ export async function ConnectedPlayerDirectory({ locale, searchParams }: {
         <Button type="submit">{common("button.submit")}</Button>
       </form>
       {players.length === 0 ? (
-        <EmptyState title={t("discovery.empty")} action={(search || skill || sport || district || after) && (
+        <EmptyState title={t(!search && !skill && !sport && !district && !position && !after ? "design.no_eligible" : "discovery.empty")} action={(search || skill || sport || district || after) && (
           <Link href={`/${locale}/players`} className="font-semibold text-brand-primary hover:underline">{t("discovery.clear_filters")}</Link>
         )} />
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {players.map((player) => (
-            <li key={player.username} className="min-w-0 break-words rounded-md border border-border-subtle bg-bg-surface p-4">
+            <li key={player.username} className="athlete-card min-w-0 break-words border border-border-subtle bg-bg-surface p-4">
+              <div className="mb-5 flex items-center justify-between gap-3"><PlayerInitials name={player.displayName} avatarUrl={avatars.get(player.username)} /><span className="rounded-full bg-bg-surface-muted px-3 py-2 text-sm font-medium text-text-secondary">{t("design.rating_unavailable")}</span></div>
               <h2 className="font-semibold">
                 <Link href={`/${locale}/players/${encodeURIComponent(player.username)}`} className="text-brand-primary hover:underline">{player.displayName}</Link>
               </h2>
               <p className="text-sm text-text-secondary">@{player.username}</p>
               <p className="mt-2 text-sm">{common(`skill_level.${player.skillLevel}`)}</p>
               <PlayerSports player={player} locale={locale} t={t} common={common} />
+              <Link href={`/${locale}/players/${encodeURIComponent(player.username)}`} className="mt-5 flex min-h-11 items-center justify-between rounded-lg bg-brand-primary-subtle px-4 text-sm font-semibold text-brand-primary hover:bg-brand-accent-subtle">{t("discovery.view_profile")} <span aria-hidden="true">↗</span></Link>
             </li>
           ))}
         </ul>
@@ -119,6 +127,7 @@ export async function ConnectedPlayerDirectory({ locale, searchParams }: {
         {after && <Link href={pageUrl()} className="font-semibold text-brand-primary hover:underline">{t("connected.first_page")}</Link>}
         {nextCursor && <Link href={pageUrl(nextCursor)} className="font-semibold text-brand-primary hover:underline">{t("connected.next_page")}</Link>}
       </nav>
+      </>} />
       <CompatibilityEstimator locale={locale} />
     </main>
   );
@@ -135,20 +144,36 @@ export async function ConnectedPlayerProfile({ locale, username }: { locale: App
     </main>
   );
   if (!player) notFound();
+  const session = await getAccountSession();
+  const avatarUrl = (await getAvatarUrls([player.username])).get(player.username);
   return (
-    <main className="mx-auto max-w-3xl space-y-5 px-4 py-8">
+    <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
       <Link href={`/${locale}/players`} className="text-sm font-semibold text-brand-primary hover:underline">
         {t("profile.back_to_players")}
       </Link>
-        <section className="space-y-3 break-words rounded-md border border-border-subtle bg-bg-surface p-5">
-          <h1 className="text-h1">{player.displayName}</h1>
-          <p className="text-sm text-text-secondary">@{player.username}</p>
-          <dl>
+        <SportsHero eyebrow={t("design.player_identity")} title={player.displayName} description={`@${player.username}`}>
+          <PlayerInitials name={player.displayName} avatarUrl={avatarUrl} large />
+          {session.role === "player" && session.username === player.username && <Link href={`/${locale}/dashboard/profile`} className="sports-action">{t("design.edit_profile")}</Link>}
+        </SportsHero>
+        <div className="grid items-start gap-6 lg:grid-cols-[1.2fr_1fr]">
+        <section className="space-y-5 break-words rounded-2xl border border-border-subtle bg-bg-surface p-6 sm:p-8">
+          <h2 className="text-h2">{t("profile.playing_positions")}</h2>
+          <dl className="rounded-xl bg-brand-primary-subtle p-4">
             <dt className="text-sm text-text-secondary">{t("profile.skill_level")}</dt>
             <dd>{common(`skill_level.${player.skillLevel}`)}</dd>
           </dl>
           <PlayerSports player={player} locale={locale} t={t} common={common} />
         </section>
+        <section className="rounded-2xl border border-border-subtle bg-bg-surface p-6 sm:p-8">
+          <h2 className="text-h2">{t("profile.player_stats")}</h2>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <div className="rounded-xl bg-bg-canvas p-5"><p className="text-sm text-text-secondary">{t("profile.overall_rating")}</p><p className="mt-3 text-xl font-bold text-brand-primary">{t("design.rating_unavailable")}</p></div>
+            <div className="rounded-xl bg-bg-canvas p-5"><p className="text-sm text-text-secondary">{t("profile.xp_progress")}</p><p className="mt-3 text-xl font-bold text-brand-primary">{t("design.xp_unavailable")}</p></div>
+          </div>
+          <p className="mt-5 text-sm leading-relaxed text-text-secondary">{t("design.metrics_note")}</p>
+        </section>
+        </div>
+        <p className="text-sm text-text-secondary">{t("privacy_notice")}</p>
     </main>
   );
 }

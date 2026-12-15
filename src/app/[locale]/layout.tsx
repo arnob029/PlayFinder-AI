@@ -15,11 +15,14 @@ import { routing } from "@/lib/i18n/routing";
 import { MockAuthProvider } from "@/lib/auth/MockAuthContext";
 import { isFixtureMode } from "@/lib/supabase/config";
 import { getAccountSession } from "@/lib/auth/account-session";
+import { GuestAccessBoundary } from "@/components/auth/GuestAccessBoundary";
+import { getAvatarUrls } from "@/lib/auth/avatars";
 import { PlatformStoreProvider } from "@/lib/data/PlatformStoreContext";
 
 import { GlobalHeader } from "@/components/navigation/GlobalHeader";
 import { PageBackButton } from "@/components/navigation/PageBackButton";
 import { Footer } from "@/components/navigation/Footer";
+import { AuthNotice } from "@/components/auth/AuthNotice";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -79,8 +82,10 @@ export default async function LocaleLayout({
     getMessages(),
     fixtureMode ? undefined : getAccountSession(),
   ]);
+  const avatarUrl = accountSession?.isAuthenticated && accountSession.username
+    ? (await getAvatarUrls([accountSession.username])).get(accountSession.username) ?? null : null;
 
-  const page = <><GlobalHeader /><PageBackButton />{children}<Footer /></>;
+  const page = <GuestAccessBoundary><GlobalHeader /><PageBackButton />{children}<Footer /><AuthNotice /></GuestAccessBoundary>;
 
   return (
     <div
@@ -88,7 +93,7 @@ export default async function LocaleLayout({
       className={`${manrope.variable} ${inter.variable} ${notoSansBengali.variable} ${jetbrainsMono.variable}`}
     >
       <NextIntlClientProvider locale={locale} messages={messages}>
-        <MockAuthProvider accountSession={accountSession}>
+        <MockAuthProvider accountSession={accountSession ? { ...accountSession, avatarUrl } : undefined}>
           {fixtureMode ? <PlatformStoreProvider>{page}</PlatformStoreProvider> : page}
         </MockAuthProvider>
       </NextIntlClientProvider>

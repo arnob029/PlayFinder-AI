@@ -1,10 +1,11 @@
 "use server";
 
-import { createClient } from "@supabase/supabase-js";
 import { isPublicRegistrationRole } from "@/lib/data/contracts/enums";
-import { getSupabasePublicConfig } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { readAccountSession } from "./account-session";
+import { safeReturnPath } from "./return-path";
+import { authCallbackUrl } from "./callback-url";
+import { getMyOwnerApplication } from "./owner-applications";
 
 function authFailure(error: { status?: number; name: string }) {
   return error.name === "AuthRetryableFetchError" || !error.status ||
@@ -28,6 +29,11 @@ export async function signIn(email: string, password: string) {
     await client.auth.signOut();
     return { status: session.failure ?? "denied" } as const;
   }
+  if (session.role === "player") {
+    const { application, unavailable } = await getMyOwnerApplication(client);
+    if (unavailable) { await client.auth.signOut({ scope: "local" }); return { status: "unavailable" } as const; }
+    if (application && application.status !== "approved") return { status: "pendingApproval" } as const;
+  }
   return { status: "signedIn", role: session.role } as const;
 }
 
@@ -37,6 +43,8 @@ export async function registerAccount(input: {
   password: string;
   displayName: string;
   accountName: string;
+  locale?: string;
+  next?: string | null;
 }) {
   if (
     !input || !isPublicRegistrationRole(input.role) ||
@@ -48,17 +56,26 @@ export async function registerAccount(input: {
   const displayName = input.displayName.trim();
   const accountName = input.accountName.trim();
   if (
-    !email || !displayName || displayName.length > 100 || !accountName ||
-    accountName.length > 100 || input.password.length < 8 ||
+    email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !displayName || displayName.length > 100 || !accountName ||
+    accountName.length > 100 || input.password.length < 8 || input.password.length > 1024 ||
     (input.role === "player" && !/^[a-z0-9_]{3,32}$/i.test(accountName))
   ) return { status: "invalid" } as const;
 
   const client = await createSupabaseServerClient();
   if (!client) return { status: "unavailable" } as const;
+  const callback = await authCallbackUrl(input.locale ?? "en", "confirm");
+  if (!callback) return { status: "configuration" } as const;
+  if (input.role === "owner") {
+    const policy = await client.rpc("owner_registration_policy");
+    if (policy.error || policy.data !== "self_service_owner_v1") return { status: "ownerSetupRequired" } as const;
+  }
+  const next = safeReturnPath(input.next ?? null);
+  if (callback && next) callback.searchParams.set("next", next);
   const { data, error } = await client.auth.signUp({
     email,
     password: input.password,
     options: {
+      ...(callback ? { emailRedirectTo: callback.toString() } : {}),
       data: {
         registration_role: input.role,
         display_name: displayName,
@@ -66,13 +83,31 @@ export async function registerAccount(input: {
       },
     },
   });
-  if (error) return { status: error.code === "signup_disabled" ? "signupDisabled" : authFailure(error) } as const;
-  if (!data.session) return { status: "checkEmail" } as const;
+  if (error) {
+    const status = error.status === 429 || ["over_email_send_rate_limit", "over_request_rate_limit"].includes(error.code ?? "") ? "rateLimited"
+      : error.code === "signup_disabled" ? "signupDisabled"
+      : ["weak_password", "same_password"].includes(error.code ?? "") ? "passwordRejected"
+      : error.code === "unexpected_failure" ? "provisioningFailed"
+      : error.code === "email_address_invalid" ? "invalid"
+      : error.code === "email_address_not_authorized" ? "emailDelivery"
+      : authFailure(error);
+    return { status } as const;
+  }
+  if (!data.user) return { status: "provisioningFailed" } as const;
+  if (!data.session) return { status: input.role === "owner" ? "checkEmailOwner" : "checkEmail" } as const;
 
   const session = await readAccountSession(client);
   if (!session.isAuthenticated || session.role === "guest") {
     await client.auth.signOut();
     return { status: session.failure ?? "denied" } as const;
+  }
+  if (input.role === "owner") {
+    const { application } = await getMyOwnerApplication(client);
+    if (!application || application.status !== "self_registered" || session.role !== "owner") {
+      await client.auth.signOut({ scope: "local" });
+      return { status: "provisioningFailed" } as const;
+    }
+    return { status: "signedIn", role: "owner" } as const;
   }
   return { status: "signedIn", role: session.role } as const;
 }
@@ -82,47 +117,4 @@ export async function signOut() {
   if (!client) return false;
   const { error } = await client.auth.signOut({ scope: "local" });
   return !error;
-}
-
-export type RecoveryStatus = "idle" | "sent" | "saved" | "unavailable" | "invalid" | "invalidCode" | "passwordRejected";
-
-function recoveryClient() {
-  const config = getSupabasePublicConfig();
-  return config && createClient(config.url, config.publicKey, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  });
-}
-
-function recoveryEmail(form: FormData) {
-  const raw = form.get("email");
-  if (typeof raw !== "string") return null;
-  const email = raw.trim().toLowerCase();
-  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
-}
-
-export async function requestPasswordRecovery(_previous: RecoveryStatus, form: FormData): Promise<RecoveryStatus> {
-  const email = recoveryEmail(form);
-  if (!email) return "invalid";
-  const client = recoveryClient();
-  if (!client) return "unavailable";
-  const { error } = await client.auth.resetPasswordForEmail(email);
-  if (!error || error.code === "user_not_found") return "sent";
-  return "unavailable";
-}
-
-export async function finishPasswordRecovery(_previous: RecoveryStatus, form: FormData): Promise<RecoveryStatus> {
-  const email = recoveryEmail(form);
-  const token = form.get("code");
-  const password = form.get("newPassword");
-  if (!email || typeof token !== "string" || !/^\d{6}$/.test(token.trim()) ||
-      typeof password !== "string" || password.length < 8 || password !== form.get("confirmPassword")) return "invalid";
-  const client = recoveryClient();
-  if (!client) return "unavailable";
-  const { data, error } = await client.auth.verifyOtp({ email, token: token.trim(), type: "recovery" });
-  if (error) return authFailure(error) === "unavailable" ? "unavailable" : "invalidCode";
-  if (!data.session || !data.user) return "invalidCode";
-  const changed = await client.auth.updateUser({ password });
-  await client.auth.signOut({ scope: "local" });
-  if (!changed.error) return "saved";
-  return authFailure(changed.error) === "unavailable" ? "unavailable" : "passwordRejected";
 }
