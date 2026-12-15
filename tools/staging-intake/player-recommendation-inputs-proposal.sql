@@ -1,3 +1,5 @@
+-- SUPERSEDED by supabase/migrations/023_player_availability_and_recommendation_inputs.sql. Do not apply this file;
+-- it would make migration 023 fail because the function would already exist.
 -- PROPOSAL ONLY. Not authorized for hosted application by the 019-022 release.
 -- No raw private profiles, identities or contact information leave this boundary.
 BEGIN;

@@ -243,6 +243,117 @@ describe("M5 Map Abstraction & Fallback States", () => {
     circleSpy.mockRestore();
   });
 
+  it("pans the existing map to a newly selected facility instead of recreating it", () => {
+    const mockTileLayer = { on: vi.fn(), off: vi.fn(), addTo: vi.fn() };
+    const mockLayerGroup = { addTo: vi.fn(), clearLayers: vi.fn(), remove: vi.fn() };
+    mockLayerGroup.addTo.mockReturnValue(mockLayerGroup);
+    const mockMapInstance = {
+      setView: vi.fn(),
+      flyTo: vi.fn(),
+      getZoom: vi.fn(() => 12),
+      remove: vi.fn(),
+    };
+    mockMapInstance.setView.mockReturnValue(mockMapInstance);
+    const mapSpy = vi.spyOn(L, "map").mockReturnValue(mockMapInstance as unknown as L.Map);
+    const tileSpy = vi.spyOn(L, "tileLayer").mockReturnValue(mockTileLayer as unknown as L.TileLayer);
+    const groupSpy = vi.spyOn(L, "layerGroup").mockReturnValue(mockLayerGroup as unknown as L.LayerGroup);
+    const circleSpy = vi.spyOn(L, "circleMarker").mockReturnValue({
+      on: vi.fn(),
+      bindTooltip: vi.fn(),
+      addTo: vi.fn(),
+      remove: vi.fn(),
+    } as unknown as L.CircleMarker);
+    const markers: MapMarker[] = [
+      ...SAMPLE_MARKERS,
+      { ...SAMPLE_MARKERS[0], id: "synthetic-second", coordinates: { lat: 23.81, lng: 90.41 } },
+    ];
+    const props = {
+      markers,
+      tileUrl: "https://example.invalid/tiles/{z}/{x}/{y}.png",
+      regionLabel: TEST_LABELS.regionLabel,
+    };
+
+    const { rerender, unmount } = render(<LeafletMapAdapter {...props} />);
+    for (const marker of markers.slice(-2)) {
+      rerender(
+        <LeafletMapAdapter
+          {...props}
+          selectedMarkerId={marker.id}
+          center={marker.coordinates}
+          zoom={16}
+        />,
+      );
+      expect(mockMapInstance.flyTo).toHaveBeenLastCalledWith(
+        [marker.coordinates.lat, marker.coordinates.lng],
+        15,
+        { duration: 0.6 },
+      );
+    }
+    rerender(<LeafletMapAdapter {...props} selectedMarkerId={null} />);
+
+    expect(mapSpy).toHaveBeenCalledTimes(1);
+    expect(mockMapInstance.remove).not.toHaveBeenCalled();
+    expect(mockMapInstance.setView).toHaveBeenLastCalledWith(
+      [DEFAULT_DHAKA_CENTER.lat, DEFAULT_DHAKA_CENTER.lng],
+      12,
+    );
+
+    unmount();
+    mapSpy.mockRestore();
+    tileSpy.mockRestore();
+    groupSpy.mockRestore();
+    circleSpy.mockRestore();
+  });
+
+  it("defers flying to a selection until a hidden map container has a size", () => {
+    let observerCallback: (() => void) | null = null;
+    const OriginalResizeObserver = globalThis.ResizeObserver;
+    globalThis.ResizeObserver = class {
+      constructor(callback: () => void) { observerCallback = callback; }
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    } as unknown as typeof ResizeObserver;
+    const size = { x: 0, y: 0 };
+    const mockTileLayer = { on: vi.fn(), off: vi.fn(), addTo: vi.fn() };
+    const mockLayerGroup = { addTo: vi.fn(), clearLayers: vi.fn(), remove: vi.fn() };
+    mockLayerGroup.addTo.mockReturnValue(mockLayerGroup);
+    const mockMapInstance = {
+      setView: vi.fn(),
+      flyTo: vi.fn(),
+      getZoom: vi.fn(() => 12),
+      getSize: vi.fn(() => size),
+      invalidateSize: vi.fn(),
+      remove: vi.fn(),
+    };
+    mockMapInstance.setView.mockReturnValue(mockMapInstance);
+    const mapSpy = vi.spyOn(L, "map").mockReturnValue(mockMapInstance as unknown as L.Map);
+    const tileSpy = vi.spyOn(L, "tileLayer").mockReturnValue(mockTileLayer as unknown as L.TileLayer);
+    const groupSpy = vi.spyOn(L, "layerGroup").mockReturnValue(mockLayerGroup as unknown as L.LayerGroup);
+    const circleSpy = vi.spyOn(L, "circleMarker").mockReturnValue({
+      on: vi.fn(), bindTooltip: vi.fn(), addTo: vi.fn(),
+    } as unknown as L.CircleMarker);
+    const props = { markers: SAMPLE_MARKERS, tileUrl: "https://example.invalid/tiles/{z}/{x}/{y}.png", regionLabel: TEST_LABELS.regionLabel };
+
+    const { rerender, unmount } = render(<LeafletMapAdapter {...props} />);
+    const target = SAMPLE_MARKERS[0];
+    rerender(<LeafletMapAdapter {...props} selectedMarkerId={target.id} center={target.coordinates} zoom={16} />);
+    expect(mockMapInstance.invalidateSize).toHaveBeenCalled();
+    expect(mockMapInstance.flyTo).not.toHaveBeenCalled();
+
+    size.x = 390;
+    size.y = 320;
+    observerCallback!();
+    expect(mockMapInstance.setView).toHaveBeenLastCalledWith([target.coordinates.lat, target.coordinates.lng], 15);
+
+    unmount();
+    globalThis.ResizeObserver = OriginalResizeObserver;
+    mapSpy.mockRestore();
+    tileSpy.mockRestore();
+    groupSpy.mockRestore();
+    circleSpy.mockRestore();
+  });
+
   it("maps mock facility service coordinates cleanly into MapMarker contracts", async () => {
     const detail = await mockFacilityService.getFacilityBySlug(
       "mock-turf-arena-alpha",

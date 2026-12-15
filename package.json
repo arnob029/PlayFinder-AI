@@ -13,7 +13,9 @@
     "build": "next build",
     "start": "node tools/development/dev.mjs --production",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "migrations:check": "node tools/migrations/manifest.mjs --check",
+    "migrations:rehearse": "node tools/migrations/rehearse.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

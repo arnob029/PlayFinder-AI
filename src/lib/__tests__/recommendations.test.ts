@@ -34,7 +34,7 @@ describe("real candidate recommendation pipeline",()=>{
   for(const data of [[{...candidate(1),username:"self"}],[candidate(1),candidate(1)],[{...candidate(1),features:{...features,email:"private"}}]]){rpc.mockResolvedValue({data,error:null});await expect(recommendPlayers(client,"self",preferences)).rejects.toMatchObject({code:"database"});}
  });
  it("fails honestly on missing RPC, incomplete profile and Supabase failure",async()=>{
-  for(const [code,result] of [["PGRST202","setup_required"],["22023","profile_incomplete"],["08006","database"]]){rpc.mockResolvedValue({error:{code}});await expect(recommendPlayers(client,"self",preferences)).rejects.toMatchObject({code:result});}
+  for(const [code,result,hint] of [["PGRST202","setup_required"],["22023","profile_incomplete"],["22023","profile_incomplete","profile_incomplete"],["22023","invalid","invalid"],["42501","denied"],["08006","database"]]){rpc.mockResolvedValue({error:{code,hint}});await expect(recommendPlayers(client,"self",preferences)).rejects.toMatchObject({code:result});}
  });
  it("never presents a partial Top 5 after a model failure or wrong model",async()=>{
   rpc.mockResolvedValue({data:[candidate(1)],error:null});predict.mockRejectedValueOnce(new Error());await expect(recommendPlayers(client,"self",preferences)).rejects.toMatchObject({code:"model"});

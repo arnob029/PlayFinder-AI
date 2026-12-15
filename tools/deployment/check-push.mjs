@@ -27,15 +27,16 @@ const tracked = name => {
 };
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const migrations = tracked('supabase/migrations.sha256');
-assert.equal(sha256(migrations), '05c9ac5514831ae01399b053a83576a3edc9ce28555dfd70f216b6d6df72366c');
 const migrationRows = migrations.toString().trimEnd().split('\n');
-assert.equal(migrationRows.length, 15);
+const migrationFiles = [...tree.keys()].filter(name => /^supabase\/migrations\/[^/]+\.sql$/.test(name)).sort();
+// The manifest must cover every migration in the pushed tree, contiguously, byte for byte.
+assert.equal(migrationRows.length, migrationFiles.length, 'supabase/migrations.sha256 must list every migration; run node tools/migrations/manifest.mjs --write.');
 for (const [index, row] of migrationRows.entries()) {
   const [hash, name] = row.split('  ');
-  assert.ok(name.startsWith(`${String(index + 1).padStart(3, '0')}_`));
+  assert.ok(name.startsWith(`${String(index + 1).padStart(3, '0')}_`), `Migration ${name} is out of sequence.`);
+  assert.equal(`supabase/migrations/${name}`, migrationFiles[index], `Manifest entry ${index + 1} does not match the migration files.`);
   assert.equal(sha256(tracked(`supabase/migrations/${name}`)), hash, name);
 }
-assert.equal([...tree.keys()].filter(name => /^supabase\/migrations\/[^/]+\.sql$/.test(name)).length, 15);
 assert.equal(sha256(tracked('services/player_synergy_ai/artifacts/player_synergy_model.joblib')),
   'c31ae66e2462ea657f64ecf3c4c551fc8d334d779a3ac84f59269b3b780f31ff');
 for (const name of ['package.json', 'pnpm-lock.yaml', 'vercel.json', 'services/player_synergy_ai/requirements.txt', 'src/proxy.ts']) tracked(name);
@@ -75,4 +76,4 @@ for (const [oid, name] of scanned) {
   }
 }
 
-console.log(`PASS: ${tree.size} paths, 15 pinned migrations, exact trained model, and ${scanned.length} reachable small blobs screened. Largest blob: ${largest} bytes.`);
+console.log(`PASS: ${tree.size} paths, ${migrationRows.length} pinned migrations, exact trained model, and ${scanned.length} reachable small blobs screened. Largest blob: ${largest} bytes.`);

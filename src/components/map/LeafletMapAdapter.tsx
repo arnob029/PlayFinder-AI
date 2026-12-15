@@ -60,18 +60,43 @@ export function LeafletMapAdapter({
     onMarkerSelectRef.current = onMarkerSelect;
   }, [onMarkerSelect]);
 
+  // The initial view is read from refs so that later center/zoom changes pan
+  // the existing map instead of destroying and recreating it.
+  const appliedViewRef = React.useRef({ center: safeCenter, zoom });
+  // A view requested while the container had no size (hidden mobile panel);
+  // Leaflet cannot project into a 0x0 viewport, so it is applied once visible.
+  const deferredViewRef = React.useRef<{ center: MapCoordinates; zoom: number } | null>(null);
+
   // Initialize the Leaflet map.
   React.useEffect(() => {
     const el = containerRef.current;
 
     if (!el || mapRef.current) return;
 
+    const initialView = appliedViewRef.current;
     const map = L.map(el).setView(
-      [safeCenter.lat, safeCenter.lng],
-      zoom,
+      [initialView.center.lat, initialView.center.lng],
+      initialView.zoom,
     );
 
     mapRef.current = map;
+
+    // Leaflet measures its container once; recalculate when the container is
+    // resized or revealed (for example the mobile List/Map toggle).
+    const resizeObserver =
+      typeof ResizeObserver === "function" &&
+      typeof map.invalidateSize === "function"
+        ? new ResizeObserver(() => {
+            map.invalidateSize();
+            const deferred = deferredViewRef.current;
+            const size = map.getSize();
+            if (deferred && size.x > 0 && size.y > 0) {
+              deferredViewRef.current = null;
+              map.setView([deferred.center.lat, deferred.center.lng], deferred.zoom);
+            }
+          })
+        : null;
+    resizeObserver?.observe(el);
 
     const handleTileError = () => {
       onTileErrorRef.current?.();
@@ -83,11 +108,43 @@ export function LeafletMapAdapter({
     tileLayer.addTo(map);
 
     return () => {
+      resizeObserver?.disconnect();
       tileLayer.off("tileerror", handleTileError);
       map.remove();
       mapRef.current = null;
     };
-  }, [safeCenter.lat, safeCenter.lng, zoom, tileUrl, attribution]);
+  }, [tileUrl, attribution]);
+
+  // Apply later center/zoom changes to the existing map. A selected facility
+  // marker is handled by the flyTo effect below.
+  const hasSelectedPoint = markers.some(
+    (marker) =>
+      marker.id === selectedMarkerId && isValidCoordinates(marker.coordinates),
+  );
+  React.useEffect(() => {
+    const map = mapRef.current;
+    const applied = appliedViewRef.current;
+    if (
+      !map ||
+      hasSelectedPoint ||
+      typeof map.setView !== "function" ||
+      (applied.center.lat === safeCenter.lat &&
+        applied.center.lng === safeCenter.lng &&
+        applied.zoom === zoom)
+    ) {
+      return;
+    }
+    appliedViewRef.current = { center: safeCenter, zoom };
+    const size = typeof map.getSize === "function" ? map.getSize() : null;
+    if (size && (size.x === 0 || size.y === 0)) {
+      deferredViewRef.current = { center: safeCenter, zoom };
+      return;
+    }
+    deferredViewRef.current = null;
+    map.setView([safeCenter.lat, safeCenter.lng], zoom);
+    // safeCenter is derived from center; its coordinates are the dependencies.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [safeCenter.lat, safeCenter.lng, zoom, hasSelectedPoint]);
 
   // Render facility markers.
   React.useEffect(() => {
@@ -211,12 +268,25 @@ export function LeafletMapAdapter({
         ? map.getZoom()
         : zoom;
 
+    const targetZoom = Math.max(currentZoom, 15);
+    appliedViewRef.current = {
+      center: selectedMarker.coordinates,
+      zoom: targetZoom,
+    };
+    // The panel may have just been revealed in this commit; re-measure first.
+    if (typeof map.invalidateSize === "function") map.invalidateSize();
+    const size = typeof map.getSize === "function" ? map.getSize() : null;
+    if (size && (size.x === 0 || size.y === 0)) {
+      deferredViewRef.current = { center: selectedMarker.coordinates, zoom: targetZoom };
+      return;
+    }
+    deferredViewRef.current = null;
     map.flyTo(
       [
         selectedMarker.coordinates.lat,
         selectedMarker.coordinates.lng,
       ],
-      Math.max(currentZoom, 15),
+      targetZoom,
       { duration: 0.6 },
     );
   }, [markers, selectedMarkerId, zoom]);

@@ -8,7 +8,7 @@ import type {PlayerSynergyFeatureVector} from "@/lib/data/contracts";
 export const RECOMMENDATION_MODEL="player-synergy-rf-prototype-1.0.0";
 export type RecommendationPreferences={sport:"football"|"cricket"|"badminton";position:string;skill:string;district:string;style:string};
 export type RecommendedPlayer={username:string;displayName:string;skillLevel:string;preferredDistrict:string|null;score:number;skillGap:number;availabilityOverlap:number};
-export class RecommendationError extends Error{constructor(public code:"invalid"|"profile_incomplete"|"database"|"setup_required"|"model"){super(code);}}
+export class RecommendationError extends Error{constructor(public code:"invalid"|"profile_incomplete"|"denied"|"database"|"setup_required"|"model"){super(code);}}
 export function validRecommendationPreferences(value:unknown):value is RecommendationPreferences{
  if(!value||typeof value!=="object"||Array.isArray(value))return false;
  const v=value as RecommendationPreferences;
@@ -19,9 +19,9 @@ export async function recommendPlayers(client:SupabaseClient,viewerUsername:stri
  const top:RecommendedPlayer[]=[],seen=new Set<string>(),predictions=new Map<string,Promise<{score:number;modelVersion:string}>>();
  let after:string|null=null,candidateCount=0;
  while(true){
-  const response:{data:unknown;error:{code:string}|null}=await client.rpc("list_player_recommendation_inputs",{p_after:after,p_sport:preferences.sport,p_position:preferences.position||null,p_skill:preferences.skill||null,p_district:preferences.district||null,p_style:preferences.style||null,p_limit:51});
+  const response:{data:unknown;error:{code:string;hint?:string|null}|null}=await client.rpc("list_player_recommendation_inputs",{p_after:after,p_sport:preferences.sport,p_position:preferences.position||null,p_skill:preferences.skill||null,p_district:preferences.district||null,p_style:preferences.style||null,p_limit:51});
   const {data,error}=response;
-  if(error)throw new RecommendationError(["PGRST202","42883"].includes(error.code)?"setup_required":error.code==="22023"?"profile_incomplete":"database");
+  if(error)throw new RecommendationError(["PGRST202","42883"].includes(error.code)?"setup_required":error.code==="22023"?(error.hint==="invalid"?"invalid":"profile_incomplete"):error.code==="42501"?"denied":"database");
   if(!Array.isArray(data)||data.length>51)throw new RecommendationError("database");
   if(!data.length)break;
   for(let offset=0;offset<data.length;offset+=4){
