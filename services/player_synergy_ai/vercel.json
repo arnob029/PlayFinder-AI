@@ -1,5 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "fastapi",
-  "buildCommand": ""
+  "buildCommand": "echo No build step is needed for the model service"
 }
