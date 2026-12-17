@@ -4,9 +4,10 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { updatePersonalAccount } from "@/lib/auth/profile-actions";
 import { AvatarSettings } from "./AvatarSettings";
+import { UsernameSettings } from "./UsernameSettings";
 import { useSubmitWithoutReset } from "./useSubmitWithoutReset";
 
-export function PersonalAccountSettings({ name, avatarUrl }: { name: string; avatarUrl?: string | null }) {
+export function PersonalAccountSettings({ name, avatarUrl, username }: { name: string; avatarUrl?: string | null; username?: string | null }) {
   const t = useTranslations("auth.settings");
   const [profileStatus, saveProfile, profilePending] = useActionState(updatePersonalAccount, "idle");
   const [emailStatus, saveEmail, emailPending] = useActionState(updatePersonalAccount, "idle");
@@ -37,6 +38,7 @@ export function PersonalAccountSettings({ name, avatarUrl }: { name: string; ava
           <button disabled={profilePending} className={buttonClass}>{t("save_profile")}</button>
           {feedback(profileStatus)}
         </form>
+        {username && <UsernameSettings key={username} username={username} />}
         <form action={saveEmail} className="space-y-3">
           <h3 className="text-h3">{t("email_heading")}</h3>
           <input type="hidden" name="operation" value="email" />

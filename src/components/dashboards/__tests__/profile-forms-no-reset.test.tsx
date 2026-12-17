@@ -4,7 +4,8 @@ import { PlayerPreferencesForm } from "../PlayerPreferencesForm";
 import { PlayerAvailabilityForm } from "../PlayerAvailabilityForm";
 import { PersonalAccountSettings } from "../PersonalAccountSettings";
 
-const actions = vi.hoisted(() => ({ preferences: vi.fn(), availability: vi.fn(), account: vi.fn() }));
+const actions = vi.hoisted(() => ({ preferences: vi.fn(), availability: vi.fn(), account: vi.fn(), username: vi.fn() }));
+vi.mock("@/lib/auth/username-actions", () => ({ updateUsername: actions.username }));
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
 vi.mock("@/lib/auth/player-preference-actions", () => ({ savePlayerPreferences: actions.preferences }));
 vi.mock("@/lib/auth/player-availability-actions", () => ({ savePlayerAvailability: actions.availability }));
@@ -52,5 +53,27 @@ describe("Profile forms keep their values after submitting", () => {
     await waitFor(() => expect(screen.getByText(result)).toBeInTheDocument());
     expect(actions.account.mock.calls[0][1].get("name")).toBe("New Name");
     expect(field("name").value).toBe("New Name");
+  });
+
+  it("shows the username form only when a username is supplied", () => {
+    const { unmount } = render(<PersonalAccountSettings name="Owner" />);
+    expect(document.querySelector('[name="username"]')).toBeNull();
+    unmount();
+    render(<PersonalAccountSettings name="Player" username="player_one" />);
+    expect(field("username").value).toBe("player_one");
+  });
+
+  it.each([
+    ["check", "available", "status"], ["check", "taken", "alert"],
+    ["save", "unchanged", "status"], ["save", "invalid", "alert"], ["save", "error", "alert"],
+  ])("username %s, result %s", async (intent, result, role) => {
+    actions.username.mockResolvedValue(result);
+    render(<PersonalAccountSettings name="Player" username="player_one" />);
+    fireEvent.change(field("username"), { target: { value: "typed_name" } });
+    fireEvent.click(document.querySelector<HTMLButtonElement>(`button[value="${intent}"]`)!);
+    expect(await screen.findByRole(role)).toHaveTextContent(result);
+    expect(actions.username.mock.calls[0][1].get("intent")).toBe(intent);
+    expect(actions.username.mock.calls[0][1].get("username")).toBe("typed_name");
+    expect(field("username").value).toBe("typed_name");
   });
 });

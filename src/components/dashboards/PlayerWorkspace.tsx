@@ -58,7 +58,7 @@ export async function PlayerWorkspace({ locale, section = "overview" }: { locale
         })}
       </div>}
       {section === "notifications" && <ConnectedCommunityNotifications locale={locale} />}
-      {section === "settings" && <PersonalAccountSettings name={session.displayName ?? ""} avatarUrl={avatarUrl} />}
+      {section === "settings" && <PersonalAccountSettings name={session.displayName ?? ""} avatarUrl={avatarUrl} username={session.username} />}
       {section === "profile" && <section className="rounded-2xl border border-border-subtle bg-bg-surface p-6"><h2 className="text-h2">{t("sections.profile")}</h2><ConnectedPlayerPreferences locale={locale} />
         {session.username && <Link className="mt-5 inline-flex min-h-11 items-center font-semibold text-brand-primary hover:underline" href={`/${locale}/players/${encodeURIComponent(session.username)}`}>{t("sidebar.my_profile")} ↗</Link>}
       </section>}
