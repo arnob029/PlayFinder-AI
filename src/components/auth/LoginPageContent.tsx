@@ -73,6 +73,12 @@ export function LoginPageContent({ emailVerified = false }: { emailVerified?: bo
           {t("login.subtitle")}
         </p>
         {emailVerified && <p role="status" className="mt-4 rounded-lg border border-status-success-border bg-status-success-bg p-4 text-status-success-text">{t("login.verified")}</p>}
+        {!emailVerified && searchParams.get("confirmation") === "invalid" && (
+          <p role="alert" className="mt-4 rounded-lg border border-status-warning-border bg-status-warning-bg p-4 text-sm text-status-warning-text">{t("errors.confirmation")}</p>
+        )}
+        {!emailVerified && searchParams.get("confirmation") === "other_browser" && (
+          <p role="status" className="mt-4 rounded-lg border border-status-warning-border bg-status-warning-bg p-4 text-sm text-status-warning-text">{t("login.other_browser")}</p>
+        )}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
@@ -121,9 +127,6 @@ export function LoginPageContent({ emailVerified = false }: { emailVerified?: bo
             </button>
           </div>
 
-          {!error && searchParams.get("confirmation") === "invalid" && (
-            <p role="alert">{t("errors.confirmation")}</p>
-          )}
           {error && <p role="alert">{t(`errors.${error}`)}</p>}
           <button
             type="submit"

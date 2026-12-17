@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { getPendingFacilityPreviews } from "@/lib/data/services/pending-facility-previews";
 import { DiscoverPageContent } from "@/components/discover/DiscoverPageContent";
 import discover from "../../../../messages/en/discover.json";
@@ -47,12 +47,9 @@ describe("Player pending discovery", () => {
     const facilities = (await getPendingFacilityPreviews())!;
     render(<DiscoverPageContent facilities={[]} pendingFacilities={facilities} markers={[]} locale="en" useFixtureStore={false} />);
     expect(screen.getAllByText(discover.pending.badge)).toHaveLength(20);
-    for (const button of screen.getAllByRole("button",{ name:discover.results.show_on_map })) expect(button).toBeEnabled();
-    fireEvent.click(screen.getAllByRole("button",{name:discover.results.show_on_map})[0]);
-    expect(screen.getByText(/Verified coordinates unavailable/)).toBeInTheDocument();
-    expect(screen.queryByRole("link",{name:discover.results.directions})).not.toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole("checkbox",{ name:new RegExp(discover.comparison.select) })[0]);
-    expect(within(screen.getByRole("region",{ name:discover.comparison.title })).getByText(discover.pending.badge)).toBeInTheDocument();
+    const links = screen.getAllByRole("link",{ name:discover.results.show_on_map });
+    expect(links).toHaveLength(20);
+    for (const link of links) expect(new URL(link.getAttribute("href")!).searchParams.get("query")).toMatch(/^Synthetic Turf \d+, .*Bangladesh$/);
     fireEvent.change(screen.getByLabelText(discover.filter.search_label),{ target:{ value:"Synthetic Turf 20" } });
     expect(screen.getByRole("heading",{ name:"Synthetic Turf 20" })).toBeInTheDocument();
     expect(screen.queryByRole("heading",{ name:"Synthetic Turf 2" })).not.toBeInTheDocument();

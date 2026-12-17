@@ -15,12 +15,16 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const destination = authRedirectUrl(request, `/${locale}/login`);
   const next = safeReturnPath(request.nextUrl.searchParams.get("next"));
   if (next) destination.searchParams.set("next", next);
+  let outcome: "invalid" | "other_browser" = "invalid";
   try {
     const client = await createSupabaseServerClient();
     if (client && (tokenHash || code)) {
       const { error } = tokenHash
         ? await client.auth.verifyOtp({ type: confirmationType, token_hash: tokenHash })
         : await client.auth.exchangeCodeForSession(code!);
+      // Supabase verifies the address before it issues a PKCE code. Without this browser's
+      // verifier cookie no session can be created, but the link itself was not bad.
+      if (error && !tokenHash && error.name === "AuthPKCECodeVerifierMissingError") outcome = "other_browser";
       if (!error) {
         const { data, error: userError } = await client.auth.getUser();
         const signedOut = await client.auth.signOut({ scope: "local" });
@@ -36,7 +40,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   } catch {
     // Provider/network failures use the same safe response; never log confirmation credentials.
   }
-  destination.searchParams.set("confirmation", "invalid");
+  destination.searchParams.set("confirmation", outcome);
   const response = NextResponse.redirect(destination);
   response.cookies.delete({ name: "playfinder-email-verified", path: `/${locale}/login` });
   response.headers.set("Cache-Control", "no-store");

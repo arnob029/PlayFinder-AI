@@ -50,6 +50,16 @@ describe("Email confirmation", () => {
     expect(response.headers.get("location")).not.toContain("synthetic-code");
     expect(response.headers.get("location")).toContain("confirmation=invalid");
   });
+  it("tells a link opened in another browser apart from a bad link", async () => {
+    auth.exchangeCodeForSession.mockResolvedValue({ error: { name: "AuthPKCECodeVerifierMissingError" } });
+    const response = await confirm("code=synthetic-code", "bn");
+    expect(response.headers.get("location")).toBe("https://example.test/bn/login?confirmation=other_browser");
+    expect(response.cookies.get("playfinder-email-verified")?.value).not.toBe("yes");
+  });
+  it("treats a provider error redirect for a used or expired link as invalid", async () => {
+    const response = await confirm("error=access_denied&error_code=otp_expired");
+    expect(response.headers.get("location")).toBe("https://example.test/en/login?confirmation=invalid");
+  });
   it("preserves the visible loopback host so callback cookies survive the redirect", async () => {
     const request = new NextRequest("http://localhost:3100/en/auth/confirm?token_hash=synthetic-token", { headers: { host: "127.0.0.1:3100" } });
     const response = await GET(request, { params: Promise.resolve({ locale: "en" }) });

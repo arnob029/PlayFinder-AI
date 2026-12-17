@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { useSubmitWithoutReset } from "./useSubmitWithoutReset";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { savePlayerAvailability } from "@/lib/auth/player-availability-actions";
@@ -16,9 +17,10 @@ export function PlayerAvailabilityForm({ district, style, selected, districts, s
 }) {
   const t = useTranslations("auth.preferences");
   const [status, action, pending] = useActionState(savePlayerAvailability, "idle");
+  const onSubmit = useSubmitWithoutReset(action);
 
   return (
-    <form action={action} className="mt-4 space-y-4 rounded-md border border-border-subtle bg-bg-surface p-5">
+    <form onSubmit={onSubmit} className="mt-4 space-y-4 rounded-md border border-border-subtle bg-bg-surface p-5">
       <h2 className="text-h2">{t("availability_heading")}</h2>
       <p className="text-sm text-text-secondary">{t("availability_help")}</p>
       <Select label={t("district")} name="district" options={districts} defaultValue={district} placeholder={t("district_placeholder")} required />

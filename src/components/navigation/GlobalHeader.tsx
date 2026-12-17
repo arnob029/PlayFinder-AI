@@ -118,7 +118,6 @@ export function GlobalHeader() {
 
             {!session.isAuthenticated ? (
               <div className="hidden items-center gap-2 lg:flex">
-                <PlayerInitials name={session.displayName ?? ""} avatarUrl={session.avatarUrl} />
                 <Link
                   href={localePath("/login")}
                   className="inline-flex min-h-[40px] items-center rounded-sm border border-brand-primary px-4 text-sm font-medium text-brand-primary no-underline transition-colors hover:bg-brand-primary-subtle"
@@ -134,6 +133,7 @@ export function GlobalHeader() {
               </div>
             ) : (
               <div className="hidden items-center gap-2 lg:flex">
+                <PlayerInitials name={session.displayName ?? ""} avatarUrl={session.avatarUrl} />
                 <Link
                   href={localePath(
                     session.role === "player"

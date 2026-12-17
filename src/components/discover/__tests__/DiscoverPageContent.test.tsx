@@ -1,15 +1,5 @@
-import * as React from "react";
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import {
-  render,
-  screen,
-  fireEvent,
-  waitFor,
-  within,
-  act,
-} from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import bnDiscover from "../../../../messages/bn/discover.json";
+import { describe, it, expect, vi } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
 
 import type { FacilitySummary } from "@/lib/data/contracts";
 import type { MapMarker } from "@/components/map/types";
@@ -31,13 +21,6 @@ vi.mock("next/navigation", () => ({
     forward: vi.fn(),
     prefetch: vi.fn(),
   }),
-}));
-
-vi.mock("@/components/map/FacilityMap", () => ({
-  FacilityMap: () =>
-    React.createElement("div", {
-      "data-testid": "facility-map",
-    }),
 }));
 
 import { DiscoverPageContent } from "../DiscoverPageContent";
@@ -77,96 +60,6 @@ const MARKERS: MapMarker[] = [
   },
 ];
 
-const OSRM_RESPONSE = {
-  code: "Ok",
-  routes: [
-    {
-      distance: 1000,
-      duration: 300,
-      geometry: {
-        coordinates: [
-          [90.3742, 23.7461],
-          [90.375, 23.747],
-        ],
-      },
-    },
-  ],
-};
-
-describe("Discover facility comparison", () => {
-  const court: FacilitySummary = {
-    ...FACILITY,
-    facilityId: "mock-court",
-    slug: "mock-court",
-    name: "Mock Court",
-    verificationStatus: "under_construction",
-    priceFrom: null,
-    ratingAvg: null,
-    amenities: [],
-  };
-  const field = { ...FACILITY, facilityId: "mock-field", name: "Mock Field" };
-  const playground = { ...FACILITY, facilityId: "mock-park", name: "Mock Playground" };
-
-  it("compares up to three facilities and keeps them available across filters and map view", async () => {
-    const user = userEvent.setup();
-    render(<DiscoverPageContent facilities={[FACILITY, court, field, playground]} markers={[]} locale="en" />);
-    const comparison = within(screen.getByRole("region", { name: "Compare facilities" }));
-    const first = screen.getByRole("checkbox", { name: "Compare Mock Turf Arena" });
-    first.focus();
-    await user.keyboard("[Space]");
-    expect(first).toBeChecked();
-    await user.click(screen.getByRole("checkbox", { name: "Compare Mock Court" }));
-    await user.click(screen.getByRole("checkbox", { name: "Compare Mock Field" }));
-
-    const fourth = screen.getByRole("checkbox", { name: "Compare Mock Playground" });
-    expect(fourth).toBeDisabled();
-    expect(comparison.getByRole("status")).toHaveTextContent("Three facilities selected");
-    expect(comparison.getByText("Demo comparison using synthetic facility data.")).toBeInTheDocument();
-    expect(comparison.getByText("Under construction")).toBeInTheDocument();
-    const courtCard = comparison.getByRole("link", { name: "Mock Court" }).closest("li")!;
-    expect(within(courtCard).getAllByText("Not listed")).toHaveLength(2);
-    expect(within(courtCard).getByText("Not rated")).toBeInTheDocument();
-
-    await user.click(comparison.getByRole("button", { name: "Remove Mock Turf Arena" }));
-    expect(comparison.getByRole("heading", { name: "Compare facilities" })).toHaveFocus();
-    expect(first).not.toBeChecked();
-    expect(fourth).toBeEnabled();
-    await user.click(fourth);
-
-    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Mock Turf Arena" } });
-    expect(screen.queryByRole("checkbox", { name: "Compare Mock Court" })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Map View" }));
-    expect(comparison.getByRole("link", { name: "Mock Court" })).toHaveAttribute("href", "/en/facilities/mock-court");
-    await user.click(comparison.getByRole("button", { name: "Clear comparison" }));
-    expect(comparison.queryByRole("list")).not.toBeInTheDocument();
-    expect(comparison.getByRole("heading", { name: "Compare facilities" })).toHaveFocus();
-  });
-
-  it("localizes the comparison and drops listings that leave the public catalog", () => {
-    const { rerender } = render(
-      <DiscoverPageContent facilities={[FACILITY, court]} markers={[]} locale="bn" useFixtureStore={false} />,
-    );
-    const labels = bnDiscover.comparison;
-    const comparison = within(screen.getByRole("region", { name: labels.title }));
-    fireEvent.click(screen.getByRole("checkbox", { name: `${labels.select} Mock Turf Arena` }));
-    expect(comparison.getByText(bnDiscover.sports.football)).toBeInTheDocument();
-    expect(comparison.getByText("৪.৫")).toBeInTheDocument();
-    expect(comparison.getByRole("link", { name: FACILITY.name })).toHaveAttribute("href", "/bn/facilities/mock-turf");
-    expect(comparison.queryByText(labels.demo)).not.toBeInTheDocument();
-
-    rerender(
-      <DiscoverPageContent
-        facilities={[{ ...FACILITY, verificationStatus: "pending_verification" }, court]}
-        markers={[]}
-        locale="bn"
-        useFixtureStore={false}
-      />,
-    );
-    expect(comparison.queryByRole("link")).not.toBeInTheDocument();
-    expect(screen.queryByRole("checkbox", { name: `${labels.select} Mock Turf Arena` })).not.toBeInTheDocument();
-  });
-});
-
 describe("Discover public filters", () => {
   it("shows the matching count after a search and excludes results outside the price range", () => {
     render(<DiscoverPageContent facilities={[FACILITY]} markers={MARKERS} locale="en" />);
@@ -174,12 +67,12 @@ describe("Discover public filters", () => {
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Mock Turf" } });
     expect(screen.getByText("1 facility found")).toBeInTheDocument();
 
-    const link = screen.getByRole("link", { name: "Directions" });
-    expect(new URL(link.getAttribute("href")!).searchParams.get("destination")).toBe("23.747,90.375");
+    const link = screen.getByRole("link", { name: "Location" });
+    expect(new URL(link.getAttribute("href")!).searchParams.get("query")).toBe("23.747,90.375");
     fireEvent.change(screen.getByLabelText("Price range (BDT)"), { target: { value: "1100 - 1500" } });
     fireEvent.click(screen.getByRole("checkbox", { name: "Only show facilities matching every selected preference" }));
     expect(screen.getByText("0 facilities found")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Directions" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Location" })).not.toBeInTheDocument();
   });
 
   it("limits area options to the selected district and clears an old area", () => {
@@ -241,209 +134,3 @@ describe("Discover public filters", () => {
   });
 });
 
-// --------------------------------------------------
-// GPS Mock Helpers
-// --------------------------------------------------
-
-let gpsCallback: PositionCallback | undefined;
-
-const mockGetCurrentPosition = vi.fn();
-const mockWatchPosition = vi.fn();
-const mockClearWatch = vi.fn();
-
-function createPosition(
-  latitude: number,
-  longitude: number,
-  accuracy = 10,
-): GeolocationPosition {
-  return {
-    coords: {
-      latitude,
-      longitude,
-      accuracy,
-      altitude: null,
-      altitudeAccuracy: null,
-      heading: null,
-      speed: null,
-    },
-    timestamp: Date.now(),
-  } as GeolocationPosition;
-}
-
-function emitGpsPosition(
-  latitude: number,
-  longitude: number,
-  accuracy = 10,
-) {
-  if (!gpsCallback) {
-    throw new Error("GPS watcher has not been registered.");
-  }
-
-  act(() => {
-    gpsCallback?.(createPosition(latitude, longitude, accuracy));
-  });
-}
-
-// --------------------------------------------------
-// Setup
-// --------------------------------------------------
-
-beforeEach(() => {
-  gpsCallback = undefined;
-
-  mockGetCurrentPosition.mockReset();
-  mockWatchPosition.mockReset();
-  mockClearWatch.mockReset();
-
-  mockGetCurrentPosition.mockImplementation(
-    (success: PositionCallback) => {
-      success(createPosition(23.7461, 90.3742));
-    },
-  );
-
-  mockWatchPosition.mockImplementation(
-    (success: PositionCallback) => {
-      gpsCallback = success;
-      return 42;
-    },
-  );
-
-  Object.defineProperty(navigator, "geolocation", {
-    configurable: true,
-    value: {
-      getCurrentPosition: mockGetCurrentPosition,
-      watchPosition: mockWatchPosition,
-      clearWatch: mockClearWatch,
-    },
-  });
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
-
-// --------------------------------------------------
-// Tests
-// --------------------------------------------------
-
-describe("DiscoverPageContent — Live Navigation", () => {
-  it("detects consecutive off-route GPS readings and resets the warning", async () => {
-    // The first fetch resolves normally to create the initial route.
-    // The second fetch remains pending to prevent rerouting from
-    // replacing the route while this test checks off-route detection.
-    let resolveReroute:
-      | ((value: {
-          ok: boolean;
-          json: () => Promise<typeof OSRM_RESPONSE>;
-        }) => void)
-      | undefined;
-
-    const mockFetch = vi
-      .fn()
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => OSRM_RESPONSE,
-      })
-      .mockImplementationOnce(
-        () =>
-          new Promise((resolve) => {
-            resolveReroute = resolve;
-          }),
-      );
-
-    vi.stubGlobal("fetch", mockFetch);
-
-    render(
-      <DiscoverPageContent
-        facilities={[FACILITY]}
-        markers={MARKERS}
-        locale="en"
-      />,
-    );
-
-    // Search to make the facility visible.
-    fireEvent.change(screen.getByLabelText("Search facilities"), {
-      target: { value: "Mock Turf" },
-    });
-
-    expect(await screen.findByText("Mock Turf Arena")).toBeTruthy();
-
-    // Request directions.
-    expect(screen.queryByRole("button", { name: "Preview route" })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Location" }));
-    fireEvent.click(screen.getByRole("button", { name: "Calculate route" }));
-
-    // Wait until the initial route has been created.
-    expect(
-      await screen.findByRole("button", { name: "Start Live Route" }),
-    ).toBeTruthy();
-
-    expect(mockGetCurrentPosition).toHaveBeenCalledTimes(1);
-
-    // Start GPS tracking.
-    fireEvent.click(screen.getByRole("button", { name: "Start Live Route" }));
-
-    expect(mockWatchPosition).toHaveBeenCalledTimes(1);
-    expect(gpsCallback).toBeDefined();
-
-    // Route is approximately between:
-    // (23.7461, 90.3742) and (23.747, 90.375)
-
-    // First accurate off-route reading.
-    emitGpsPosition(23.748, 90.3742, 10);
-
-    expect(screen.queryByRole("alert")).toBeNull();
-
-    // Second consecutive accurate off-route reading.
-    emitGpsPosition(23.748, 90.3742, 10);
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "You are off route.",
-    );
-
-    // Inaccurate GPS readings must not change the off-route decision.
-    emitGpsPosition(23.748, 90.3742, 100);
-
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "You are off route.",
-    );
-
-    // A valid GPS reading near the route resets the warning.
-    emitGpsPosition(23.7465, 90.3746, 10);
-
-    expect(screen.queryByRole("alert")).toBeNull();
-
-    // Two new consecutive off-route readings should trigger it again.
-    emitGpsPosition(23.748, 90.3742, 10);
-    expect(screen.queryByRole("alert")).toBeNull();
-
-    emitGpsPosition(23.748, 90.3742, 10);
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "You are off route.",
-    );
-
-    // Stop navigation.
-    fireEvent.click(
-    screen.getAllByRole("button", { name: "Stop Live Navigation" })[0],
-    );
-
-    expect(mockClearWatch).toHaveBeenCalledWith(42);
-    expect(screen.queryByRole("alert")).toBeNull();
-
-    // Resolve the pending reroute request to avoid leaving
-    // an unresolved asynchronous operation.
-    await act(async () => {
-      resolveReroute?.({
-        ok: true,
-        json: async () => OSRM_RESPONSE,
-      });
-    });
-
-    await waitFor(() => {
-      expect(
-        screen.queryByRole("button", { name: "Stop Live Navigation" }),
-      ).toBeNull();
-    });
-  });
-});

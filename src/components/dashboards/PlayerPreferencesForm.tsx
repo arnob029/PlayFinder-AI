@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { useSubmitWithoutReset } from "./useSubmitWithoutReset";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { savePlayerPreferences } from "@/lib/auth/player-preference-actions";
@@ -14,9 +15,10 @@ export function PlayerPreferencesForm({ skill, selected, skills, positions }: {
 }) {
   const t = useTranslations("auth.preferences");
   const [status, action, pending] = useActionState(savePlayerPreferences, "idle");
+  const onSubmit = useSubmitWithoutReset(action);
 
   return (
-    <form action={action} className="mt-4 space-y-4 rounded-md border border-border-subtle bg-bg-surface p-5">
+    <form onSubmit={onSubmit} className="mt-4 space-y-4 rounded-md border border-border-subtle bg-bg-surface p-5">
       <h2 className="text-h2">{t("heading")}</h2>
       <Select label={t("skill")} name="skill" options={skills} defaultValue={skill} required />
       <fieldset className="grid gap-2 sm:grid-cols-2">

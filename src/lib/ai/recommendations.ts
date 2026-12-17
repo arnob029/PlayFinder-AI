@@ -7,7 +7,7 @@ import type {PlayerSynergyFeatureVector} from "@/lib/data/contracts";
 
 export const RECOMMENDATION_MODEL="player-synergy-rf-prototype-1.0.0";
 export type RecommendationPreferences={sport:"football"|"cricket"|"badminton";position:string;skill:string;district:string;style:string};
-export type RecommendedPlayer={username:string;displayName:string;skillLevel:string;preferredDistrict:string|null;score:number;skillGap:number;availabilityOverlap:number};
+export type RecommendedPlayer={username:string;displayName:string;skillLevel:string;preferredDistrict:string|null;score:number;skillGap:number;availabilityOverlap:number;avatarUrl?:string|null};
 export class RecommendationError extends Error{constructor(public code:"invalid"|"profile_incomplete"|"denied"|"database"|"setup_required"|"model"){super(code);}}
 export function validRecommendationPreferences(value:unknown):value is RecommendationPreferences{
  if(!value||typeof value!=="object"||Array.isArray(value))return false;

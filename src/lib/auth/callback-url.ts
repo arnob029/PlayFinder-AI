@@ -1,9 +1,16 @@
 import { headers } from "next/headers";
 
+/** A Vercel preview must call back to itself; every other environment uses the configured site. */
+function configuredSiteUrl() {
+  const preview = process.env.VERCEL_ENV === "preview"
+    ? (process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL)?.trim() : undefined;
+  return preview ? `https://${preview}` : process.env.NEXT_PUBLIC_SITE_URL?.trim();
+}
+
 /** Keep callback cookies and the clean destination on the same canonical host. */
 export function authRedirectUrl(request: Request, pathname: string) {
   const incoming = new URL(request.url);
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  const configured = configuredSiteUrl();
   if (configured) {
     const site = new URL(configured);
     const local = ["localhost", "127.0.0.1", "[::1]"].includes(site.hostname);
@@ -19,7 +26,7 @@ export function authRedirectUrl(request: Request, pathname: string) {
 
 /** Deployment configuration wins. Only a same-host loopback origin is inferred locally. */
 export async function authCallbackUrl(locale: string, path: "confirm" | "recovery") {
-  let origin = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  let origin = configuredSiteUrl();
   if (!origin && !process.env.VERCEL) {
     const request = await headers();
     const candidate = request.get("origin");

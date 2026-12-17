@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { updateAvatar } from "@/lib/auth/avatar-actions";
 import { AVATAR_MAX_BYTES } from "@/lib/auth/avatar-validation";
 import { PlayerInitials } from "@/components/ui/SportsHero";
+import { useSubmitWithoutReset } from "./useSubmitWithoutReset";
 
 export function AvatarSettings({ name, avatarUrl }: { name: string; avatarUrl?: string | null }) {
   const t = useTranslations("auth.avatar");
@@ -14,6 +15,7 @@ export function AvatarSettings({ name, avatarUrl }: { name: string; avatarUrl?: 
   const [preview,setPreview] = useState<string | null>(null);
   const [invalid,setInvalid] = useState(false);
   const [status,submit,pending] = useActionState(updateAvatar,"idle");
+  const onSubmit = useSubmitWithoutReset(submit);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); },[preview]);
   useEffect(() => { if (status === "saved" || status === "cleanupPending") router.refresh(); },[status,router]);
   return <section className="space-y-4 rounded-xl border border-border-subtle p-5">
@@ -26,7 +28,7 @@ export function AvatarSettings({ name, avatarUrl }: { name: string; avatarUrl?: 
       ) : <PlayerInitials name={name} large />}
       <p className="max-w-md text-sm text-text-secondary">{t("guidance")}</p>
     </div>
-    <form action={submit} className="space-y-4">
+    <form onSubmit={onSubmit} className="space-y-4">
       <label className="block space-y-2 text-sm font-medium">{t("select")}
         <input name="image" type="file" accept="image/jpeg,image/png,image/webp" disabled={pending} className="block min-h-11 w-full rounded-lg border border-border-strong p-2"
           onChange={(event) => {

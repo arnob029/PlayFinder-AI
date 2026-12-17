@@ -4,12 +4,14 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { updatePersonalAccount } from "@/lib/auth/profile-actions";
 import { AvatarSettings } from "./AvatarSettings";
+import { useSubmitWithoutReset } from "./useSubmitWithoutReset";
 
 export function PersonalAccountSettings({ name, avatarUrl }: { name: string; avatarUrl?: string | null }) {
   const t = useTranslations("auth.settings");
   const [profileStatus, saveProfile, profilePending] = useActionState(updatePersonalAccount, "idle");
   const [emailStatus, saveEmail, emailPending] = useActionState(updatePersonalAccount, "idle");
   const [passwordStatus, savePassword, passwordPending] = useActionState(updatePersonalAccount, "idle");
+  const submitProfile = useSubmitWithoutReset(saveProfile);
   const inputClass = "mt-1 min-h-[42px] w-full rounded-sm border border-border-strong px-3 text-sm";
   const buttonClass = "rounded-sm bg-brand-primary px-4 py-2 text-sm font-semibold text-white";
 
@@ -22,15 +24,16 @@ export function PersonalAccountSettings({ name, avatarUrl }: { name: string; ava
       <h2 className="text-h2 text-text-primary">{t("heading")}</h2>
       <div className="mt-5 flex max-w-3xl flex-col gap-6">
         <AvatarSettings name={name} avatarUrl={avatarUrl} />
-        <form action={saveProfile} className="space-y-3">
+        <form onSubmit={submitProfile} className="space-y-3">
           <h3 className="text-h3">{t("profile_heading")}</h3>
           <input type="hidden" name="operation" value="profile" />
           <label className="block">{t("name")}
             <input name="name" defaultValue={name} required maxLength={100} autoComplete="name" className={inputClass} />
           </label>
           <label className="block">{t("phone")}
-            <input name="phone" type="tel" maxLength={24} autoComplete="tel" className={inputClass} />
+            <input name="phone" type="tel" maxLength={24} autoComplete="tel" aria-describedby="account-phone-help" className={inputClass} />
           </label>
+          <p id="account-phone-help" className="text-xs text-text-secondary">{t("phone_help")}</p>
           <button disabled={profilePending} className={buttonClass}>{t("save_profile")}</button>
           {feedback(profileStatus)}
         </form>
