@@ -34,11 +34,13 @@ const suitesAfter = {
   '022': ['supabase/tests/integration_019_022.sql'],
   '023': ['supabase/tests/player_availability_recommendations.sql', 'tools/staging-intake/test-player-recommendation-inputs.sql'],
   '024': ['supabase/tests/player_username_changes.sql'],
+  '025': ['supabase/tests/registration_username_check.sql'],
 };
 // Application functions that anonymous visitors may execute by design; anything else is a regression.
 const anonymousFunctions = [
   'app_private.active_role()',
   'public.list_verified_facility_pins(uuid[])',
+  'public.check_username_availability(text)',
   'public.owner_registration_policy()',
   'public.submit_contact_request(text,text,text,text)',
   'public.submit_contact_request_v2(text,text,text,text,text,text)',

@@ -8,7 +8,6 @@ import { DEFAULT_LOCALE, type AppLocale } from "@/lib/i18n/config";
 import { routing } from "@/lib/i18n/routing";
 import { NOINDEX_ROBOTS } from "@/lib/seo/metadata";
 import { LoginPageContent } from "@/components/auth/LoginPageContent";
-import { cookies } from "next/headers";
 
 export async function generateMetadata({
   params,
@@ -37,10 +36,9 @@ export default async function LoginPage({
     notFound();
   }
   setRequestLocale(rawLocale);
-  const emailVerified = (await cookies()).get("playfinder-email-verified")?.value === "yes";
   return (
     <Suspense fallback={null}>
-      <LoginPageContent emailVerified={emailVerified} />
+      <LoginPageContent />
     </Suspense>
   );
 }

@@ -17,7 +17,7 @@ beforeEach(() => vi.resetAllMocks());
 describe("guest access", () => {
   it("protects all application sections and keeps Home, About and auth entry points open", () => {
     for (const path of ["/en/discover", "/bn/players/someone", "/matches", "/en/dashboard/settings", "/en/facilities/example", "/bn/owner/dashboard", "/en/admin/dashboard"]) expect(isProtectedPath(path)).toBe(true);
-    for (const path of ["/en", "/bn/", "/en/about", "/bn/login", "/en/register", "/en/auth/confirm", "/bn/auth/recovery", "/en/auth/reset-password"]) expect(isProtectedPath(path)).toBe(false);
+    for (const path of ["/en", "/bn/", "/en/about", "/bn/login", "/en/register", "/en/auth/confirm", "/bn/auth/recovery", "/en/auth/reset-password", "/en/verify-email", "/bn/verify-email", "/en/email-verified", "/bn/email-verified"]) expect(isProtectedPath(path)).toBe(false);
   });
   it("opens a modal preserving the clicked destination for both sign in and signup", () => {
     render(<GuestAccessBoundary><Link href="/en/discover?sport=cricket">Discover</Link></GuestAccessBoundary>);

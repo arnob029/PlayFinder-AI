@@ -4,6 +4,7 @@ import type { FacilitySummary } from "@/lib/data/contracts";
 import { SportsHero } from "@/components/ui/SportsHero";
 import { FacilityLocation } from "./FacilityLocation";
 import { facilityDirectionsHref } from "@/lib/data/facility-directions";
+import { facilityLocationHref } from "@/lib/data/facility-location";
 
 export async function PendingFacilityPreview({ facility, locale }: { facility: FacilitySummary; locale: string }) {
   const [t, common] = await Promise.all([getTranslations("discover.pending"), getTranslations("common")]);
@@ -20,7 +21,7 @@ export async function PendingFacilityPreview({ facility, locale }: { facility: F
       </dl>
       <div className="flex flex-wrap gap-2">{facility.sports.map((sport) => <span key={sport} className="rounded-full bg-brand-primary-subtle px-4 py-2 text-sm font-semibold text-brand-primary">{common.has(`sport.${sport}`) ? common(`sport.${sport}`) : sport}</span>)}</div>
       <div className="flex flex-wrap gap-3">
-        <a href="#facility-location" className="sports-action">{detail("open")}</a>
+        <a href={facilityLocationHref(facility)} target="_blank" rel="noopener noreferrer" className="sports-action">{detail("open")}</a>
         {directions && <a href={directions} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-4 font-semibold text-brand-primary">{detail("directions")}</a>}
         {facility.businessPhone && <a href={`tel:${facility.businessPhone.replace(/[^+\d]/g,"")}`} className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-4 font-semibold text-brand-primary">{detail("contact")}</a>}
       </div>

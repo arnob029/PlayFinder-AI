@@ -32,6 +32,25 @@ describe("facility maps, directions and actual details",()=>{
   rerender(<FacilityLocation facility={{...facility,facilityId:"synthetic-other",verifiedCoordinates:{lat:24,lng:91}}}/>);
   expect(map).toHaveBeenLastCalledWith(expect.objectContaining({selectedMarkerId:"synthetic-other",center:{lat:24,lng:91}}));
  });
+ it("Location opens Google Maps for that turf in a new tab, by verified coordinates",async()=>{
+  render(await PendingFacilityPreview({facility:{...facility,verifiedCoordinates:{lat:23.7,lng:90.4}},locale:"en"}));
+  const link=screen.getByRole("link",{name:messages.location.open});
+  const url=new URL(link.getAttribute("href")!);
+  expect(url.origin+url.pathname).toBe("https://www.google.com/maps/search/");
+  expect(url.searchParams.get("query")).toBe("23.7,90.4");
+  expect(link).toHaveAttribute("target","_blank");
+  expect(link.getAttribute("rel")).toContain("noopener");
+ });
+ it("Location falls back to the stored name and address, with no map key and no geocoding",async()=>{
+  const fetch=vi.fn();vi.stubGlobal("fetch",fetch);
+  render(await PendingFacilityPreview({facility,locale:"en"}));
+  const link=screen.getByRole("link",{name:messages.location.open});
+  const url=new URL(link.getAttribute("href")!);
+  expect(url.searchParams.get("query")).toBe("Synthetic facility, Synthetic Road 1 & 2, Dhaka, Bangladesh");
+  expect(url.searchParams.has("key")).toBe(false);
+  expect(link).toHaveAttribute("target","_blank");
+  expect(fetch).not.toHaveBeenCalled();
+ });
  it("renders source contact fields, tel and new-tab verified directions while booking stays disabled",async()=>{
   render(await PendingFacilityPreview({facility:{...facility,verifiedCoordinates:{lat:23.7,lng:90.4}},locale:"en"}));
   expect(screen.getByText(facility.displayAddress!)).toBeInTheDocument();

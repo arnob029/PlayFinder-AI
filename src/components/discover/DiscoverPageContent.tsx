@@ -18,7 +18,7 @@ import {
   BANGLADESH_DIVISIONS, findDivisionBySlugOrName, findDistrictBySlugOrName, getDistrictAreas,
 } from "@/lib/data/bangladesh-locations";
 import { parseDiscoverPriceRange } from "@/lib/data/discover-price-range";
-import { rankFacilities } from "@/lib/data/facility-ranking";
+import { sortByRating } from "@/lib/data/facility-sorting";
 import { formatBdtFromPaisa } from "@/lib/i18n/formatters";
 import { DiscoverFilterPanel } from "./DiscoverFilterPanel";
 import { facilityLocationHref } from "@/lib/data/facility-location";
@@ -96,7 +96,6 @@ export function DiscoverPageContent({
   }, [propMarkers, store, facilities]);
 
   const [search, setSearch] = React.useState(initialFilters?.search ?? "");
-  const [restrictMatches, setRestrictMatches] = React.useState(Boolean(initialFilters && Object.values(initialFilters).some((value) => value !== undefined && value !== "")));
   const [sport, setSport] = React.useState(initialFilters?.sport ?? "");
   const [division, setDivision] = React.useState(initialFilters?.division ?? "");
   const [district, setDistrict] = React.useState(initialFilters?.district ?? "");
@@ -153,17 +152,11 @@ export function DiscoverPageContent({
     [facilities],
   );
 
-  const rankedFacilities = React.useMemo(() => rankFacilities(facilities, {
-    sport, division, district, area: activeArea, groundType: groundType as GroundType || undefined,
-    facilityType: facilityType as DiscoverFilters["facilityType"] || undefined,
-    priceMin, priceMax, ratingMin: minRating === "" ? undefined : Number(minRating), amenities: selectedAmenities,
-  }), [facilities, sport, division, district, activeArea, groundType, facilityType, priceMin, priceMax, minRating, selectedAmenities]);
-  const ranksById = new Map(rankedFacilities.map((entry) => [entry.facility.facilityId, entry]));
   const filteredFacilities = React.useMemo(() => {
     const searchTerm = search.trim().toLowerCase();
     const areaTerm = activeArea.trim().toLowerCase();
 
-    return rankedFacilities.map((entry) => entry.facility).filter((facility) => {
+    return sortByRating(facilities.filter((facility) => {
       if (
         searchTerm &&
         ![
@@ -177,8 +170,6 @@ export function DiscoverPageContent({
       ) {
         return false;
       }
-
-      if (!restrictMatches) return true;
 
       if (
         sport &&
@@ -250,10 +241,9 @@ export function DiscoverPageContent({
       }
 
       return true;
-    });
+    }));
   }, [
-    rankedFacilities,
-    restrictMatches,
+    facilities,
     search,
     sport,
     division,
@@ -335,11 +325,6 @@ export function DiscoverPageContent({
 
       {/* Filters */}
       <DiscoverFilterPanel labels={msg.filter} onReset={resetFilters}>
-        <p className="mb-3 text-sm text-text-secondary">{msg.ranking.explanation}</p>
-        <label className="mb-4 flex min-h-11 items-center gap-3 text-sm text-text-primary">
-          <input type="checkbox" checked={restrictMatches} onChange={(event) => setRestrictMatches(event.target.checked)} />
-          {msg.ranking.restrict}
-        </label>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <FilterSelect
             id="discover-sport"
@@ -507,12 +492,12 @@ export function DiscoverPageContent({
 
       <div className="grid items-start gap-4 lg:grid-cols-2">
           {filteredFacilities.length === 0 ? (
-            <div className="rounded-md border border-border-subtle bg-bg-surface p-10 text-center">
+            <div role="status" className="rounded-md border border-border-subtle bg-bg-surface p-10 text-center lg:col-span-2">
               <h3 className="text-base font-semibold text-text-primary">
-                {msg.empty.title}
+                {msg.no_match.title}
               </h3>
               <p className="mt-2 text-sm text-text-secondary">
-                {msg.empty.message}
+                {msg.no_match.message}
               </p>
               <button
                 type="button"
@@ -562,10 +547,6 @@ export function DiscoverPageContent({
                       <h3 className="mt-2 text-base font-semibold text-text-primary">
                         <Link href={`/${locale}/facilities/${encodeURIComponent(facility.slug)}`} className="hover:underline">{facility.name}</Link>
                       </h3>
-                      <p className="mt-1 text-sm font-medium text-brand-primary">
-                        {msg.ranking.position} {ranksById.get(facility.facilityId)?.rank}
-                        {Boolean(ranksById.get(facility.facilityId)?.total) && ` · ${ranksById.get(facility.facilityId)?.matched}/${ranksById.get(facility.facilityId)?.total} ${msg.ranking.matches}`}
-                      </p>
 
                       <p className="mt-1 text-sm text-text-secondary">
                         {facility.area}, {facility.district}, {facility.division}

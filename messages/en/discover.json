@@ -96,11 +96,9 @@
     "booking_reason": "Booking is unavailable because legitimate published slots are not available. No owners, map pins or availability have been inferred.",
     "unavailable": "The Player facility catalog could not be loaded. Please try again later."
   },
-  "ranking": {
-    "explanation": "Preferences rank the entire catalog by the number of matching criteria. Search narrows results. Equal matches are ordered by name. This is facility relevance, independent of Player compatibility.",
-    "restrict": "Only show facilities matching every selected preference",
-    "position": "Rank",
-    "matches": "preferences matched"
+  "no_match": {
+    "title": "No turf available",
+    "message": "No matching turf was found. Try changing your search or filters."
   },
   "location": {
     "heading": "Facility location",

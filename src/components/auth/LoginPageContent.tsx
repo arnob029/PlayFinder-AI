@@ -13,7 +13,7 @@ import { AuthFrame } from "./AuthFrame";
 import { announceAuthSuccess } from "./AuthNotice";
 import { safeReturnPath } from "@/lib/auth/return-path";
 
-export function LoginPageContent({ emailVerified = false }: { emailVerified?: boolean }) {
+export function LoginPageContent() {
   const locale = useLocale() as AppLocale;
   const t = useTranslations("auth");
   const router = useRouter();
@@ -72,13 +72,6 @@ export function LoginPageContent({ emailVerified = false }: { emailVerified?: bo
         <p className="mt-2 text-sm text-text-secondary">
           {t("login.subtitle")}
         </p>
-        {emailVerified && <p role="status" className="mt-4 rounded-lg border border-status-success-border bg-status-success-bg p-4 text-status-success-text">{t("login.verified")}</p>}
-        {!emailVerified && searchParams.get("confirmation") === "invalid" && (
-          <p role="alert" className="mt-4 rounded-lg border border-status-warning-border bg-status-warning-bg p-4 text-sm text-status-warning-text">{t("errors.confirmation")}</p>
-        )}
-        {!emailVerified && searchParams.get("confirmation") === "other_browser" && (
-          <p role="status" className="mt-4 rounded-lg border border-status-warning-border bg-status-warning-bg p-4 text-sm text-status-warning-text">{t("login.other_browser")}</p>
-        )}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>

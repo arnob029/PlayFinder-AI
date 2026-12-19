@@ -19,34 +19,86 @@ const submit = (name: string) => fireEvent.submit(field(name).closest("form")!);
 
 // Regression: React's automatic form reset put these fields back on their old values.
 describe("Profile forms keep their values after submitting", () => {
-  it.each(["saved", "unavailable"])("preferences, result %s", async (result) => {
+  describe("sports profile editor", () => {
+    const props = { skill: "advanced", selected: ["football:forward", "cricket:bowler"], skills: options("beginner", "intermediate", "advanced"),
+      positions: options("football:forward", "football:goalkeeper", "cricket:bowler") };
+    const boxes = () => screen.getAllByRole("checkbox") as HTMLInputElement[];
+
+    it("starts empty even though a profile is saved, and shows the saved profile read-only", () => {
+      render(<PlayerPreferencesForm {...props} />);
+      expect(boxes().map((box) => box.checked)).toEqual([false, false, false]);
+      expect(field("skill").value).toBe("");
+      expect(document.querySelector("form")).toHaveAttribute("autocomplete", "off");
+      const saved = screen.getByLabelText("saved_heading");
+      expect(saved).toHaveTextContent("advanced");
+      expect(saved).toHaveTextContent("football:forward, cricket:bowler");
+    });
+
+    it("saves the choices, then empties the editor while the saved profile stays", async () => {
+      actions.preferences.mockResolvedValue("saved");
+      render(<PlayerPreferencesForm {...props} />);
+      fireEvent.change(field("skill"), { target: { value: "beginner" } });
+      fireEvent.click(boxes()[1]);
+      submit("skill");
+      await screen.findByRole("status");
+      expect(actions.preferences.mock.calls[0][1].get("skill")).toBe("beginner");
+      expect(actions.preferences.mock.calls[0][1].getAll("position")).toEqual(["football:goalkeeper"]);
+      expect(boxes().map((box) => box.checked)).toEqual([false, false, false]);
+      expect(field("skill").value).toBe("");
+      expect(screen.getByLabelText("saved_heading")).toHaveTextContent("football:forward, cricket:bowler");
+    });
+
+    it("can be used again to update, and empties again after the second save", async () => {
+      actions.preferences.mockResolvedValue("saved");
+      render(<PlayerPreferencesForm {...props} />);
+      for (const [skill, index] of [["beginner", 1], ["advanced", 2]] as const) {
+        fireEvent.change(field("skill"), { target: { value: skill } });
+        fireEvent.click(boxes()[index]);
+        submit("skill");
+        await waitFor(() => expect(actions.preferences).toHaveBeenCalledTimes(skill === "beginner" ? 1 : 2));
+        await waitFor(() => expect(field("skill").value).toBe(""));
+        expect(boxes().every((box) => !box.checked)).toBe(true);
+      }
+      expect(actions.preferences.mock.calls[1][1].get("skill")).toBe("advanced");
+    });
+
+    it("never saves an empty selection, which would wipe the saved positions", () => {
+      render(<PlayerPreferencesForm {...props} />);
+      submit("skill");
+      expect(actions.preferences).not.toHaveBeenCalled();
+      fireEvent.change(field("skill"), { target: { value: "beginner" } });
+      submit("skill");
+      expect(actions.preferences).not.toHaveBeenCalled();
+      expect(screen.getByRole("alert")).toHaveTextContent("positions_required");
+    });
+
+    it("keeps nothing in browser storage, so an unsaved selection is gone after a refresh", () => {
+      const before = [Object.keys(localStorage).length, Object.keys(sessionStorage).length];
+      const { unmount } = render(<PlayerPreferencesForm {...props} />);
+      fireEvent.change(field("skill"), { target: { value: "beginner" } });
+      fireEvent.click(boxes()[0]);
+      expect([Object.keys(localStorage).length, Object.keys(sessionStorage).length]).toEqual(before);
+      unmount();
+      render(<PlayerPreferencesForm {...props} />);
+      expect(boxes().every((box) => !box.checked)).toBe(true);
+      expect(field("skill").value).toBe("");
+    });
+
+    it("shows that nothing is saved yet for a new profile", () => {
+      render(<PlayerPreferencesForm {...props} selected={[]} />);
+      expect(screen.getByLabelText("saved_heading")).toHaveTextContent("saved_none");
+    });
+  });
+
+  it.each(["unavailable", "denied"])("preferences keep what was chosen when the save fails (%s)", async (result) => {
     actions.preferences.mockResolvedValue(result);
     render(<PlayerPreferencesForm skill="intermediate" selected={[]} skills={options("intermediate", "advanced")} positions={options("football:forward")} />);
     fireEvent.change(field("skill"), { target: { value: "advanced" } });
     fireEvent.click(screen.getByRole("checkbox"));
     submit("skill");
-    await screen.findByRole(result === "saved" ? "status" : "alert");
-    expect(actions.preferences.mock.calls[0][1].get("skill")).toBe("advanced");
-    expect(actions.preferences.mock.calls[0][1].getAll("position")).toEqual(["football:forward"]);
+    await screen.findByRole("alert");
     expect(field("skill").value).toBe("advanced");
     expect(screen.getByRole("checkbox")).toBeChecked();
-  });
-
-  it("sports profile follows the saved data when it changes and keeps unsaved choices otherwise", () => {
-    const props = { skills: options("intermediate", "advanced"), positions: options("football:forward", "cricket:bowler") };
-    const { rerender } = render(<PlayerPreferencesForm skill="intermediate" selected={["football:forward"]} {...props} />);
-    const boxes = () => screen.getAllByRole("checkbox") as HTMLInputElement[];
-    expect(boxes().map((box) => box.checked)).toEqual([true, false]);
-    fireEvent.click(boxes()[1]);
-    fireEvent.change(field("skill"), { target: { value: "advanced" } });
-    // The same saved data arriving again does not discard the Player's choices.
-    rerender(<PlayerPreferencesForm skill="intermediate" selected={["football:forward"]} {...props} />);
-    expect(boxes().map((box) => box.checked)).toEqual([true, true]);
-    expect(field("skill").value).toBe("advanced");
-    // New saved data replaces them, ticks included.
-    rerender(<PlayerPreferencesForm skill="advanced" selected={["cricket:bowler"]} {...props} />);
-    expect(boxes().map((box) => box.checked)).toEqual([false, true]);
-    expect(field("skill").value).toBe("advanced");
   });
 
   it.each(["saved", "unavailable"])("availability, result %s", async (result) => {

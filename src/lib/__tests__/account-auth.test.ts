@@ -52,7 +52,7 @@ describe("Account roles", () => {
   });
 
   it("rejects privileged registration, then sends valid public signup to Supabase", async () => {
-    const input = { email: "QA@example.test", displayName: "QA", accountName: "qa_player", password: "fixture-secret" };
+    const input = { email: "QA@example.test", displayName: "QA", accountName: "qa_player", password: "fixture-secret", confirmPassword: "fixture-secret" };
     await expect(registerAccount({ ...input, role: "super_admin" })).resolves.toEqual({ status: "invalid" });
     expect(service.auth.signUp).not.toHaveBeenCalled();
 
@@ -66,13 +66,13 @@ describe("Account roles", () => {
   it("reports a disabled signup gate accurately", async () => {
     service.auth.signUp.mockResolvedValue({ error: { code: "signup_disabled", status: 422 } });
     await expect(registerAccount({
-      role: "player", email: "qa@example.test", displayName: "QA", accountName: "qa_player", password: "synthetic-password",
+      role: "player", email: "qa@example.test", displayName: "QA", accountName: "qa_player", password: "synthetic-password", confirmPassword: "synthetic-password",
     })).resolves.toEqual({ status: "signupDisabled" });
   });
 });
 
 describe("Owner application boundary", () => {
-  const input = { role: "owner", email: "owner@example.test", displayName: "Synthetic Owner", accountName: "Synthetic business", password: "synthetic-secret" };
+  const input = { role: "owner", email: "owner@example.test", displayName: "Synthetic Owner", accountName: "Synthetic business", password: "synthetic-secret", confirmPassword: "synthetic-secret" };
   it("does not submit Owner signup against the legacy immediate-role trigger", async () => {
     service.rpc.mockResolvedValue({ data: null, error: { code: "PGRST202" } });
     await expect(registerAccount(input)).resolves.toEqual({ status: "ownerSetupRequired" });
