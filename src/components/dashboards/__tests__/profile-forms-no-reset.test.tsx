@@ -101,17 +101,94 @@ describe("Profile forms keep their values after submitting", () => {
     expect(screen.getByRole("checkbox")).toBeChecked();
   });
 
-  it.each(["saved", "unavailable"])("availability, result %s", async (result) => {
-    actions.availability.mockResolvedValue(result);
-    render(<PlayerAvailabilityForm district="dhaka" style="balanced" selected={[]} districts={options("dhaka", "khulna")} styles={options("balanced", "defensive")} windows={options("weekday_evening")} />);
-    fireEvent.change(field("district"), { target: { value: "khulna" } });
-    fireEvent.change(field("style"), { target: { value: "defensive" } });
-    fireEvent.click(screen.getByRole("checkbox"));
-    submit("district");
-    await screen.findByText(`availability_${result}`);
-    expect(field("district").value).toBe("khulna");
-    expect(field("style").value).toBe("defensive");
-    expect(screen.getByRole("checkbox")).toBeChecked();
+  describe("match availability editor", () => {
+    const renderForm = (props: Partial<React.ComponentProps<typeof PlayerAvailabilityForm>> = {}) => render(
+      <PlayerAvailabilityForm district="dhaka" style="balanced" selected={["weekday_evening"]} districts={options("dhaka", "khulna")}
+        styles={options("balanced", "defensive")} windows={options("weekday_evening", "weekend_morning")} {...props} />,
+    );
+    const fill = () => {
+      fireEvent.change(field("district"), { target: { value: "khulna" } });
+      fireEvent.change(field("style"), { target: { value: "defensive" } });
+      fireEvent.click(screen.getAllByRole("checkbox")[1]);
+    };
+
+    it("starts empty and shows the saved availability read-only", () => {
+      renderForm();
+      expect(field("district").value).toBe("");
+      expect(field("style").value).toBe("");
+      for (const box of screen.getAllByRole("checkbox")) expect(box).not.toBeChecked();
+      const saved = screen.getByRole("region", { name: "availability_saved_heading" });
+      expect(saved).toHaveTextContent("dhaka");
+      expect(saved).toHaveTextContent("balanced");
+      expect(saved).toHaveTextContent("weekday_evening");
+    });
+
+    it("saves, then clears the editor while the saved summary stays", async () => {
+      actions.availability.mockResolvedValue("saved");
+      renderForm();
+      fill();
+      submit("district");
+      await screen.findByText("availability_saved");
+      expect(actions.availability).toHaveBeenCalledTimes(1);
+      const sent = actions.availability.mock.calls[0][1] as FormData;
+      expect(sent.get("district")).toBe("khulna");
+      expect(sent.get("style")).toBe("defensive");
+      expect(sent.getAll("window")).toEqual(["weekend_morning"]);
+      expect(field("district").value).toBe("");
+      expect(field("style").value).toBe("");
+      for (const box of screen.getAllByRole("checkbox")) expect(box).not.toBeChecked();
+      expect(screen.getByRole("region", { name: "availability_saved_heading" })).toHaveTextContent("dhaka");
+    });
+
+    it.each(["unavailable", "denied", "invalid"])("keeps every entry after a failed save (%s)", async (result) => {
+      actions.availability.mockResolvedValue(result);
+      renderForm();
+      fill();
+      submit("district");
+      await screen.findByText(`availability_${result}`);
+      expect(field("district").value).toBe("khulna");
+      expect(field("style").value).toBe("defensive");
+      expect(screen.getAllByRole("checkbox")[1]).toBeChecked();
+    });
+
+    it("can be edited and saved again after a save", async () => {
+      actions.availability.mockResolvedValue("saved");
+      renderForm();
+      fill(); submit("district");
+      await waitFor(() => expect(field("district").value).toBe(""));
+      fireEvent.change(field("district"), { target: { value: "dhaka" } });
+      fireEvent.change(field("style"), { target: { value: "balanced" } });
+      fireEvent.click(screen.getAllByRole("checkbox")[0]);
+      submit("district");
+      await waitFor(() => expect(actions.availability).toHaveBeenCalledTimes(2));
+      expect((actions.availability.mock.calls[1][1] as FormData).getAll("window")).toEqual(["weekday_evening"]);
+    });
+
+    it("refuses an incomplete form without calling the server or clearing anything", () => {
+      renderForm();
+      fireEvent.change(field("district"), { target: { value: "khulna" } });
+      submit("district");
+      expect(actions.availability).not.toHaveBeenCalled();
+      expect(screen.getByRole("alert")).toHaveTextContent("availability_invalid");
+      expect(field("district").value).toBe("khulna");
+    });
+
+    it("blocks a second submit while a save is in progress", async () => {
+      let finish!: (value: string) => void;
+      actions.availability.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+      renderForm();
+      fill();
+      submit("district"); submit("district");
+      expect(actions.availability).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole("button")).toBeDisabled();
+      finish("saved");
+      await screen.findByText("availability_saved");
+    });
+
+    it("shows an empty summary when nothing is saved", () => {
+      renderForm({ district: "", selected: [] });
+      expect(screen.getByText("availability_saved_none")).toBeInTheDocument();
+    });
   });
 
   it.each(["saved", "error"])("personal details, result %s", async (result) => {
