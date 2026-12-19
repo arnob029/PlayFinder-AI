@@ -78,7 +78,7 @@ describe("Connected Player directory", () => {
     expect(screen.queryByText("private-phone")).not.toBeInTheDocument();
     render(await ConnectedPlayerProfile({ locale: "bn", username: "FIRST_PLAYER" }));
     expect(screen.getByRole("heading", { name: "First Player", level: 1 })).toBeInTheDocument();
-    expect(rpc).toHaveBeenLastCalledWith("get_community_player", { p_username: "FIRST_PLAYER" });
+    expect(rpc).toHaveBeenCalledWith("get_community_player", { p_username: "FIRST_PLAYER" });
   });
 
   it("renders an unavailable alert instead of falling back to fixture data", async () => {

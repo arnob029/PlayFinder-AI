@@ -3,6 +3,7 @@
 // Records are identified internally by auth.users.raw_app_meta_data.synthetic_seed = 'synergy-v1'
 // and a reserved ".test" email address. Nothing here is shown in the user interface.
 import { createHash } from "node:crypto";
+import { pathToFileURL } from "node:url";
 
 const SEED_TAG = "synergy-v1";
 let state = 20261220;
@@ -47,6 +48,10 @@ for (let i = 0; i < 45; i++) {
   players.push({ username, display: `${first} ${last}`, skill, style: pick(STYLE_BY_POSITION[primary]), experience, reliability, xp, division, district, windows, positions });
 }
 
+export const v1Players = players;
+export { uuid, q, SEED_TAG };
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 const out = ["BEGIN;"];
 for (const p of players) {
   const id = uuid(p.username);
@@ -64,3 +69,5 @@ WHERE pp.user_id=${q(id)} AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id=pp.u
 out.push("COMMIT;");
 if (process.argv[2] === "--summary") console.error(JSON.stringify(players.map(({ username, skill, style, experience, reliability, xp, district }) => ({ username, skill, style, experience, reliability, xp, district })), null, 1));
 console.log(out.join("\n"));
+
+}

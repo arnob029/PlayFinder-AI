@@ -16,11 +16,16 @@ describe("real candidate recommendation pipeline",()=>{
   expect(validRecommendationPreferences(preferences)).toBe(true);
   for(const bad of [{...preferences,sport:"tennis"},{...preferences,position:"batter"},{...preferences,email:"private"},{...preferences,style:"competitive"},{...preferences,district:"invented"}])expect(validRecommendationPreferences(bad)).toBe(false);
  });
- it("scores every page and returns the actual top five descending, including late candidates",async()=>{
+ it("scores every page and returns the actual top ten descending, including late candidates",async()=>{
   rpc.mockResolvedValueOnce({data:Array.from({length:51},(_,n)=>candidate(n)),error:null}).mockResolvedValueOnce({data:[candidate(51),candidate(52),{...candidate(53),features:{...features,experience_gap_years:50}}],error:null});
   const result=await recommendPlayers(client,"self",preferences);
-  expect(result.candidateCount).toBe(54);expect(result.players.map(p=>p.score)).toEqual([50,49,48,47,46]);expect(result.players[0].username).toBe(candidate(53).username);
+  expect(result.candidateCount).toBe(54);expect(result.players.map(p=>p.score)).toEqual([50,49,48,47,46,45,44,43,42,41]);expect(result.players[0].username).toBe(candidate(53).username);
   expect(rpc).toHaveBeenLastCalledWith("list_player_recommendation_inputs",expect.objectContaining({p_after:candidate(50).username,p_limit:51}));
+ });
+ it("returns every eligible player when fewer than ten exist, without duplicates",async()=>{
+  rpc.mockResolvedValue({data:[candidate(1),candidate(2),candidate(3)],error:null});
+  const result=await recommendPlayers(client,"self",preferences);
+  expect(result.players).toHaveLength(3);expect(new Set(result.players.map(p=>p.username)).size).toBe(3);
  });
  it("preserves real public identities and strips accidental PII projections",async()=>{
   rpc.mockResolvedValue({data:[{...candidate(1),email:"private@example.test",phone:"private"}],error:null});
@@ -36,7 +41,7 @@ describe("real candidate recommendation pipeline",()=>{
  it("fails honestly on missing RPC, incomplete profile and Supabase failure",async()=>{
   for(const [code,result,hint] of [["PGRST202","setup_required"],["22023","profile_incomplete"],["22023","profile_incomplete","profile_incomplete"],["22023","invalid","invalid"],["42501","denied"],["08006","database"]]){rpc.mockResolvedValue({error:{code,hint}});await expect(recommendPlayers(client,"self",preferences)).rejects.toMatchObject({code:result});}
  });
- it("never presents a partial Top 5 after a model failure or wrong model",async()=>{
+ it("never presents a partial Top 10 after a model failure or wrong model",async()=>{
   rpc.mockResolvedValue({data:[candidate(1)],error:null});predict.mockRejectedValueOnce(new Error());await expect(recommendPlayers(client,"self",preferences)).rejects.toMatchObject({code:"model"});
   predict.mockResolvedValue({score:80,modelVersion:"wrong"});await expect(recommendPlayers(client,"self",preferences)).rejects.toMatchObject({code:"model"});
  });

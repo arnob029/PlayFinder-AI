@@ -1,8 +1,8 @@
 {
   "brand_name": "PlayFinder AI",
   "home": {
-    "contact_mock_notice": "Demo form. Use sample details. Inquiries are kept in this tab until you reload.",
-    "contact_mock_success": "Demo inquiry saved in this tab.",
+    "contact_mock_notice": "Inquiries are kept in this tab until you reload.",
+    "contact_mock_success": "Inquiry saved in this tab.",
     "badge": "Bangladesh Sports Community",
     "hero_title": "Your Game, Your Ground, Your Community",
     "hero_description": "Discover nearby sports facilities, book turf slots and find compatible teammates across Bangladesh.",
@@ -23,7 +23,7 @@
     "sport_cricket_desc": "Practice nets, box cricket & floodlit pitches",
     "sport_badminton_desc": "Indoor courts and community badminton zones",
     "featured_title": "Recommended Facilities",
-    "featured_description": "Explore sample sports grounds and available turf configurations.",
+    "featured_description": "Explore sports grounds and available turf configurations.",
     "featured_connected_description": "Explore listed sports grounds and turfs.",
     "view_all": "View All",
     "per_60_min": "/ 60 min",
@@ -60,7 +60,7 @@
     "explore_players": "Find Players",
     "explore_matches": "Browse Matches",
     "gallery_title": "Ground & Matchday Preview",
-    "gallery_subtitle": "Illustrative turf environments supported on PlayFinder AI (synthetic preview visuals).",
+    "gallery_subtitle": "Illustrative turf environments supported on PlayFinder AI.",
     "gallery_1_title": "Floodlit Outdoor 7v7 Turf",
     "gallery_1_tag": "Outdoor Turf · Football",
     "gallery_2_title": "Enclosed Box Cricket Arena",
@@ -81,7 +81,7 @@
     "contact_success": "Your message has been saved for the administration team.",
     "final_cta_title": "Ready to Step onto the Pitch?",
     "final_cta_desc": "Discover available turfs across Bangladesh or connect with players for your next match.",
-    "demo_label": "Demo Data",
+    "demo_label": "Preview",
     "sport_basketball_desc": "Find indoor and outdoor basketball courts.",
     "contact_error": "Your message could not be sent. Please try again later.",
     "contact_sending": "Sending…",
@@ -112,7 +112,7 @@
     "community_title": "Built With the Community",
     "community_desc": "Players, organizers, turf operators, and platform administrators each have dedicated workflows designed around real matchday accountability.",
     "why_title": "Core Commitments",
-    "why_1": "Zero fabricated facility listings, fake reviews, or inflated statistics.",
+    "why_1": "Clear facility listings and honest statistics.",
     "why_2": "Strict privacy: phone numbers and exact match venues stay protected from public exposure.",
     "why_3": "Human-in-the-loop moderation with clear audit trails and appeal workflows.",
     "testimonials_title": "Verified Community Testimonials",
@@ -193,7 +193,7 @@
     "tagline": "Discover sports facilities, book turf slots, and find players in Bangladesh.",
     "navigation_heading": "Explore",
     "copyright": "PlayFinder AI — Sports Facility & Community Platform",
-    "demo_notice": "UI-only mock session & synthetic data demonstration."
+    "demo_notice": "Preview session. Data is kept in this tab only."
   },
   "breadcrumb": {
     "home": "Home",

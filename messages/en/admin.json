@@ -70,7 +70,7 @@
     "next": "Next"
   },
   "contact_empty": "No contact inquiries yet.",
-  "contact_mock_notice": "Demo inquiries from this tab. They are cleared when you reload.",
+  "contact_mock_notice": "Inquiries from this tab. They are cleared when you reload.",
   "contact_unavailable": "The contact inbox is unavailable.",
   "management": {
     "overview": "Administration Overview",

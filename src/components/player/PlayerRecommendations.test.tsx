@@ -20,4 +20,15 @@ describe("recommendation modes and actual result states",()=>{
   vi.stubGlobal("fetch",vi.fn().mockResolvedValue(Response.json({players:[],candidateCount:0})));
   render(<PlayerRecommendations locale="en" manual={null}/>);fireEvent.click(screen.getByRole("button",{name:"AI Recommendation"}));fireEvent.click(screen.getByRole("button",{name:"Find recommended Players"}));expect(await screen.findByRole("status")).toHaveTextContent("No eligible Players");
  });
+ it.each(["en","bn"] as const)("renders ten ranked results without truncating to five in %s",async locale=>{
+  const players=Array.from({length:10},(_,i)=>({username:`player_${i}`,displayName:`Player ${i}`,skillLevel:"intermediate",preferredDistrict:"Dhaka",score:90-i,skillGap:1,availabilityOverlap:.5}));
+  vi.stubGlobal("fetch",vi.fn().mockResolvedValue(Response.json({candidateCount:40,players})));
+  render(<PlayerRecommendations locale={locale} manual={null}/>);
+  fireEvent.click(screen.getByRole("button",{name:locale==="en"?"AI Recommendation":/এআই/}));
+  fireEvent.click(screen.getByRole("button",{name:locale==="en"?"Find recommended Players":/সুপারিশকৃত/}));
+  expect(await screen.findAllByRole("link",{name:locale==="en"?"View profile":/প্রোফাইল/})).toHaveLength(10);
+  expect(screen.getByRole("heading",{level:2,name:locale==="en"?"Top 10 recommended Players":/সেরা/})).toBeInTheDocument();
+  expect(screen.getByText("90/100")).toBeInTheDocument();expect(screen.getByText("81/100")).toBeInTheDocument();
+  expect(document.body.textContent).not.toMatch(/synthetic|demo|fake|sample|mock|dummy/i);
+ });
 });

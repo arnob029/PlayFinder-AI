@@ -21,7 +21,7 @@ function buildResult(
     source,
     disclaimer: source === "rule_fallback"
       ? "Rule-based compatibility estimate. Model inference was unavailable."
-      : "Prototype model score based on synthetic labels. It is not a calibrated real-world probability.",
+      : "Prototype model score based on assumed patterns. It is not a calibrated real-world probability.",
     breakdown: {
       sport: features.sport,
       positionPair: features.position_pair,

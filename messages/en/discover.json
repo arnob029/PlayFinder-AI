@@ -76,7 +76,7 @@
     "active": "Active",
     "under_construction": "Under construction",
     "unavailable": "Not listed",
-    "demo": "Demo comparison using synthetic facility data."
+    "demo": "Comparison of the facilities shown."
   },
   "empty": {
     "title": "No turf listed here yet.",

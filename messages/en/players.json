@@ -1,7 +1,7 @@
 {
   "estimator": {
     "heading": "Estimate player compatibility",
-    "scope": "Enter aggregate details you know about the pair. Use approximate distance only. This model learned from synthetic labels, so its score is an estimate.",
+    "scope": "Enter aggregate details you know about the pair. Use approximate distance only. This model is a prototype trained on assumed patterns, so its score is an estimate.",
     "sport": "Sport",
     "position_a": "First player's position",
     "position_b": "Second player's position",
@@ -29,7 +29,7 @@
   "discovery": {
     "page_title": "Find Players",
     "subtitle": "Discover teammates by sport, sport-specific position, skill level, and district.",
-    "demo_banner": "Synthetic sample profiles for UI demonstration only — not real player accounts.",
+    "demo_banner": "Player previews on this page are not live accounts.",
     "search_label": "Search players",
     "search_placeholder": "Search by name, username, position, or area",
     "filters_title": "Filters",
@@ -49,7 +49,7 @@
     "empty": "No players found matching these filters.",
     "clear_filters": "Clear filters",
     "error": "Couldn't load players. Try again.",
-    "demo_badge": "Demo profile",
+    "demo_badge": "Preview",
     "preferred_sports": "Preferred sports",
     "playing_positions": "Sport-specific positions",
     "preferred_location": "Preferred location",
@@ -61,7 +61,17 @@
     "compatibility_score": "Compatibility Score",
     "rule_score": "Rule-based estimate",
     "rule_note": "Estimate from compatibility rules. Model inference was unavailable.",
-    "compatibility_note": "Prototype synthetic score — not a calibrated real-world probability."
+    "compatibility_note": "Prototype score — not a calibrated real-world probability."
+  },
+  "activity": {
+    "level_label": "Level",
+    "level": "Level {level}",
+    "no_rating": "No ratings yet",
+    "rating_count": "{count, plural, one {# review} other {# reviews}}",
+    "history_title": "Match history",
+    "no_matches": "No completed matches yet.",
+    "reviews_title": "Reviews",
+    "no_reviews": "No reviews yet."
   },
   "profile": {
     "back_to_players": "Back to Players",

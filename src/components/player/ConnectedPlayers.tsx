@@ -13,6 +13,8 @@ import { SportsHero, PlayerInitials } from "@/components/ui/SportsHero";
 import { getAccountSession } from "@/lib/auth/account-session";
 import { getAvatarUrls } from "@/lib/auth/avatars";
 import {PlayerRecommendations} from "./PlayerRecommendations";
+import { PlayerActivityHistory, PlayerActivityStats } from "./PlayerActivity";
+import { getPlayerActivity } from "@/lib/data/services/player-activity";
 
 const districts = BANGLADESH_DIVISIONS.flatMap((entry) => entry.districts);
 const sportKeys = ["football", "cricket", "badminton", "basketball", "tennis"];
@@ -144,8 +146,10 @@ export async function ConnectedPlayerProfile({ locale, username }: { locale: App
     </main>
   );
   if (!player) notFound();
-  const session = await getAccountSession();
-  const avatarUrl = (await getAvatarUrls([player.username])).get(player.username);
+  const [session, avatars, activity] = await Promise.all([
+    getAccountSession(), getAvatarUrls([player.username]), getPlayerActivity(player.username).catch(() => null),
+  ]);
+  const avatarUrl = avatars.get(player.username);
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
       <Link href={`/${locale}/players`} className="text-sm font-semibold text-brand-primary hover:underline">
@@ -166,13 +170,15 @@ export async function ConnectedPlayerProfile({ locale, username }: { locale: App
         </section>
         <section className="rounded-2xl border border-border-subtle bg-bg-surface p-6 sm:p-8">
           <h2 className="text-h2">{t("profile.player_stats")}</h2>
+          {activity ? <PlayerActivityStats activity={activity} t={t} /> : <>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl bg-bg-canvas p-5"><p className="text-sm text-text-secondary">{t("profile.overall_rating")}</p><p className="mt-3 text-xl font-bold text-brand-primary">{t("design.rating_unavailable")}</p></div>
             <div className="rounded-xl bg-bg-canvas p-5"><p className="text-sm text-text-secondary">{t("profile.xp_progress")}</p><p className="mt-3 text-xl font-bold text-brand-primary">{t("design.xp_unavailable")}</p></div>
           </div>
-          <p className="mt-5 text-sm leading-relaxed text-text-secondary">{t("design.metrics_note")}</p>
+          <p className="mt-5 text-sm leading-relaxed text-text-secondary">{t("design.metrics_note")}</p></>}
         </section>
         </div>
+        {activity && <PlayerActivityHistory activity={activity} locale={locale} t={t} common={common} />}
         <p className="text-sm text-text-secondary">{t("privacy_notice")}</p>
     </main>
   );
