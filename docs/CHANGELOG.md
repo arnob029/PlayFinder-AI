@@ -14,6 +14,14 @@ All meaningful project changes are recorded here in reverse chronological order.
 
 ---
 
+## 2026-12-20 — Player Synergy AI end-to-end dataset (staging)
+
+- Applied migration 025 (`check_username_availability`) to staging with owner approval. Seeded 45 synthetic Player accounts plus one test viewer (46 total) in staging only, using `tools/synergy-seed/generate.mjs`: reserved `.test` emails, no usable password, internal marker `auth.users.raw_app_meta_data.synthetic_seed = 'synergy-v1'`; rerunning creates no duplicates. No schema change, no real account modified.
+- The trained model (`player-synergy-rf-prototype-1.0.0`) takes 10 pairwise features; it does not use per-player XP, ratings or match statistics. Verified live: staging RPC `list_player_recommendation_inputs` -> real model -> `/api/ai/recommendations` returns the same scores as direct model calls. Prior-match and teamwork features are 0 / null because no genuine match history exists; none was fabricated. The model was not retrained or modified.
+- **Affected:** `tools/synergy-seed/`, staging data. **Status:** Approved by owner.
+
+---
+
 ## 2026-12-15 — Sports reference design and Player workspace navigation
 
 - Combined the supplied references into forest/lime heroes, court illustrations, athlete cards, split authentication forms, a dark dashboard sidebar and a source-backed fixture rating radar. Preserved existing AI, real-data projections, privacy boundaries and synthetic labels; connected ratings/XP remain explicitly unavailable.

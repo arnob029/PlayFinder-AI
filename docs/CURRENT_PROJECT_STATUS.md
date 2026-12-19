@@ -130,6 +130,7 @@ The newer [Phase 1.5 discovery](./SUPABASE_PHASE_1_5_STAGING_READ_ONLY_DISCOVERY
 ## In-Progress Tasks
 
 - Existing-application remediation. Account boundaries, public catalog, contact inbox, published booking slots and booking history are implemented and locally verified. The [remaining-work checklist](./REMAINING_WORK_CHECKLIST.md) tracks live verification, unfinished modules and design dependencies.
+- Player Synergy AI dataset: 46 synthetic staging Players (internal marker only) feed the real model through the live recommendation flow; verified 2026-12-20. Next: genuine match feedback is required before the model can be treated as meaningful; the prototype is not retrained.
 - The requested UI/UX pass is recorded in the [UI/UX corrections report](./UI_UX_CORRECTIONS_REPORT.md). The Dialogue screen still needs a route or screenshot for identification. Dashboard restructuring remains deferred pending the owner’s dashboard-specific requirements.
 
 ---
