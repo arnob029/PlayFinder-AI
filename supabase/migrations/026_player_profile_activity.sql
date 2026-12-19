@@ -5,8 +5,8 @@ BEGIN;
 
 -- Public-safe summary for the Player profile page: XP and level, rating, completed matches and recent reviews.
 -- Only Players already visible in the community directory are returned. Venue details, emails, phone numbers,
--- identifiers and internal provenance never leave this boundary. Reviewer names are returned only when the
--- reviewer is also a visible community Player.
+-- identifiers and internal provenance never leave this boundary. A reviewer's display name is returned only
+-- when the reviewer is also a visible community Player; otherwise the neutral name 'Player' is returned.
 CREATE FUNCTION public.get_community_player_activity(p_username text)
 RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp
@@ -56,7 +56,7 @@ BEGIN
      ORDER BY m.starts_at DESC LIMIT 10) recent), '[]'::jsonb),
   'recent_reviews', coalesce((SELECT jsonb_agg(recent.x ORDER BY recent.sort_at DESC) FROM (
      SELECT jsonb_build_object(
-        'reviewer_name', rp.display_name,
+        'reviewer_name', CASE WHEN visible.username IS NOT NULL THEN rp.display_name ELSE 'Player' END,
         'reviewer_username', visible.username,
         'rating', round((r.teamwork + r.punctuality + r.sportsmanship + r.communication + r.reliability) / 5.0, 1),
         'comment', r.comment, 'reviewed_on', r.created_at, 'sport', s.slug) AS x, r.created_at AS sort_at
@@ -70,7 +70,7 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.get_community_player_activity(text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.get_community_player_activity(text) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.get_community_player_activity(text) TO authenticated;
 
 COMMIT;

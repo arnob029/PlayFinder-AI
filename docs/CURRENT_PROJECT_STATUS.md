@@ -130,7 +130,7 @@ The newer [Phase 1.5 discovery](./SUPABASE_PHASE_1_5_STAGING_READ_ONLY_DISCOVERY
 ## In-Progress Tasks
 
 - Existing-application remediation. Account boundaries, public catalog, contact inbox, published booking slots and booking history are implemented and locally verified. The [remaining-work checklist](./REMAINING_WORK_CHECKLIST.md) tracks live verification, unfinished modules and design dependencies.
-- **Awaiting owner approval:** apply migration 026 (`get_community_player_activity`) to staging so Player profiles show XP, level, rating, match history and reviews. Seeded data for it is already in staging.
+- **Migration 026 (`get_community_player_activity`) applied to staging (`buoijjanorijrzdrpkcc`) 2026-12-20** with owner approval and the reviewed checksum `2131fe94…0548c83`; Player profiles can now show XP, level, rating, match history and reviews. Verified on staging via read-only queries and rolled-back transactions. Not yet verified: a staging-connected browser check of the profile page (no staging login available) and the non-public-reviewer `Player` case against staging data (verified locally only). Production untouched.
 - Player Synergy AI dataset: 46 synthetic staging Players (internal marker only) feed the real model through the live recommendation flow; verified 2026-12-20. Next: genuine match feedback is required before the model can be treated as meaningful; the prototype is not retrained.
 - The requested UI/UX pass is recorded in the [UI/UX corrections report](./UI_UX_CORRECTIONS_REPORT.md). The Dialogue screen still needs a route or screenshot for identification. Dashboard restructuring remains deferred pending the owner’s dashboard-specific requirements.
 

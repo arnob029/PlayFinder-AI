@@ -69,4 +69,4 @@ Sport + district is covered everywhere (11–21 eligible). Sport + district + sk
 - An unfiltered request scores every eligible Player (about 790 for football). With the local single-process model service this took 63–87 seconds, about 81 ms per prediction; filtered requests take 2–30 seconds. The deployed model service was not timed because that needs a login.
 - Match results (win, loss, draw), scores and performance statistics are not supported by the current schema, so none were created.
 - Prior shared matches and teamwork history stay 0 / null in the model inputs: the recommendation function counts only admin-verified matches, and the simulated matches are marked Completed.
-- Profile XP, level, rating, match history and reviews appear only after migration 026 is approved and applied.
+- Profile XP, level, rating, match history and reviews are served by migration 026, applied to staging on 2026-12-20 with owner approval.
