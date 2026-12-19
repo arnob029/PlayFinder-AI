@@ -38,7 +38,7 @@ export function PersonalAccountSettings({ name, avatarUrl, username }: { name: s
           <button disabled={profilePending} className={buttonClass}>{t("save_profile")}</button>
           {feedback(profileStatus)}
         </form>
-        {username && <UsernameSettings key={username} username={username} />}
+        {username && <UsernameSettings username={username} />}
         <form action={saveEmail} className="space-y-3">
           <h3 className="text-h3">{t("email_heading")}</h3>
           <input type="hidden" name="operation" value="email" />
