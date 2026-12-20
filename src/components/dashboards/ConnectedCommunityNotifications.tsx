@@ -5,7 +5,7 @@ import type { AppLocale } from "@/lib/i18n/config";
 import { formatDateTime } from "@/lib/i18n/formatters";
 import { MarkCommunityNotificationRead } from "./MarkCommunityNotificationRead";
 
-const events = ["match_invited", "match_invitation_declined", "match_confirmed", "match_join_requested", "match_player_left", "match_updated"] as const;
+const events = ["match_invited", "match_invitation_declined", "match_confirmed", "match_join_requested", "match_player_left", "match_updated", "player_invitation_received", "player_invitation_accepted", "player_invitation_declined"] as const;
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 interface NotificationItem {
@@ -30,7 +30,7 @@ export async function ConnectedCommunityNotifications({ locale }: { locale: AppL
           {items.map((item) => (
             <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div>
-                <Link href={`/${locale}/matches/${item.match_id}`} className="font-semibold text-brand-primary hover:underline">{t(item.event)}</Link>
+                <Link href={item.event.startsWith("player_invitation_") ? `/${locale}/dashboard/matches#invitation-${item.match_id}` : `/${locale}/matches/${item.match_id}`} className="font-semibold text-brand-primary hover:underline">{t(item.event)}</Link>
                 <p className="text-sm text-text-secondary"><time dateTime={item.created_at}>{formatDateTime(item.created_at, locale)}</time></p>
               </div>
               {item.is_read ? <span className="text-sm text-text-secondary">{t("read")}</span> : <MarkCommunityNotificationRead locale={locale} id={item.id} />}

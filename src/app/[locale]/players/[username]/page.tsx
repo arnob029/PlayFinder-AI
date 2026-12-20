@@ -104,7 +104,7 @@ export default async function PlayerProfilePage({
   if (!isFixtureMode()) {
     return (
       <Suspense fallback={<CommunityPagePending />}>
-        <ConnectedPlayerProfile locale={locale} username={username} />
+        <ConnectedPlayerProfile locale={locale} username={username} context={await searchParams} />
       </Suspense>
     );
   }

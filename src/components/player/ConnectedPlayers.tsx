@@ -16,6 +16,10 @@ import {PlayerRecommendations} from "./PlayerRecommendations";
 import { PlayerActivityHistory, PlayerActivityStats } from "./PlayerActivity";
 import { getPlayerActivity, getPlayerRatingSummaries } from "@/lib/data/services/player-activity";
 import { formatRatingBadge } from "@/lib/data/services/player-activity-format";
+import { getBookingInvitationContext, listPlayerComments, listSupportedSports } from "@/lib/data/services/player-interactions";
+import { isUuid } from "@/lib/data/services/player-interactions-parse";
+import { PlayerComments } from "./PlayerComments";
+import { SendInvitation } from "./SendInvitation";
 
 const districts = BANGLADESH_DIVISIONS.flatMap((entry) => entry.districts);
 const sportKeys = ["football", "cricket", "badminton", "basketball", "tennis"];
@@ -68,6 +72,13 @@ export async function ConnectedPlayerDirectory({ locale, searchParams }: {
   const sport = position?.sport ?? selectedSport;
   const district = districts.find((entry) => entry.slug === query.district)?.slug ?? "";
   const after = typeof query.after === "string" ? query.after : "";
+  const booking = typeof query.booking === "string" && isUuid(query.booking) ? query.booking : "";
+  const profileHref = (username: string) => {
+    const params = new URLSearchParams();
+    if (sport) params.set("sport", sport);
+    if (booking) params.set("booking", booking);
+    return `/${locale}/players/${encodeURIComponent(username)}${params.size ? `?${params}` : ""}`;
+  };
   const result = await listConnectedPlayers({ after, search, skill, sport, position: position?.key, district }).catch(() => null);
   if (!result) return (
     <main className="mx-auto max-w-5xl space-y-5 px-4 py-8">
@@ -82,7 +93,7 @@ export async function ConnectedPlayerDirectory({ locale, searchParams }: {
     getPlayerRatingSummaries(players.map((player) => player.username)),
   ]);
   const pageUrl = (cursor?: string) => {
-    const params = new URLSearchParams(Object.entries({ search, skillLevel: skill, sport, district, position: position?.value ?? "" })
+    const params = new URLSearchParams(Object.entries({ search, skillLevel: skill, sport, district, position: position?.value ?? "", booking })
       .filter(([, value]) => value));
     if (cursor) params.set("after", cursor);
     return `/${locale}/players${params.size ? `?${params}` : ""}`;
@@ -90,7 +101,8 @@ export async function ConnectedPlayerDirectory({ locale, searchParams }: {
   return (
     <main className="mx-auto max-w-5xl space-y-5 px-4 py-8">
       <SportsHero eyebrow="PlayFinder AI" title={t("discovery.page_title")} description={t("discovery.subtitle")} />
-      <PlayerRecommendations locale={locale} manual={<><form method="get" action={`/${locale}/players`} className="grid items-end gap-4 rounded-md border border-border-subtle bg-bg-surface p-4 sm:grid-cols-2 lg:grid-cols-3">
+      <PlayerRecommendations locale={locale} booking={booking} manual={<><form method="get" action={`/${locale}/players`} className="grid items-end gap-4 rounded-md border border-border-subtle bg-bg-surface p-4 sm:grid-cols-2 lg:grid-cols-3">
+        {booking && <input type="hidden" name="booking" value={booking} />}
         <Input name="search" type="search" maxLength={100} label={t("discovery.search_label")} defaultValue={search} />
         <Select name="skillLevel" label={t("discovery.skill_label")} defaultValue={skill} options={[
           { value: "", label: t("discovery.all_skills") },
@@ -119,12 +131,12 @@ export async function ConnectedPlayerDirectory({ locale, searchParams }: {
             <li key={player.username} className="athlete-card min-w-0 break-words border border-border-subtle bg-bg-surface p-4">
               <div className="mb-5 flex items-center justify-between gap-3"><PlayerInitials name={player.displayName} avatarUrl={avatars.get(player.username)} /><span className="rounded-full bg-bg-surface-muted px-3 py-2 text-sm font-medium text-text-secondary">{formatRatingBadge(ratings.get(player.username)) ?? t("design.rating_unavailable")}</span></div>
               <h2 className="font-semibold">
-                <Link href={`/${locale}/players/${encodeURIComponent(player.username)}`} className="text-brand-primary hover:underline">{player.displayName}</Link>
+                <Link href={profileHref(player.username)} className="text-brand-primary hover:underline">{player.displayName}</Link>
               </h2>
               <p className="text-sm text-text-secondary">@{player.username}</p>
               <p className="mt-2 text-sm">{common(`skill_level.${player.skillLevel}`)}</p>
               <PlayerSports player={player} locale={locale} t={t} common={common} />
-              <Link href={`/${locale}/players/${encodeURIComponent(player.username)}`} className="mt-5 flex min-h-11 items-center justify-between rounded-lg bg-brand-primary-subtle px-4 text-sm font-semibold text-brand-primary hover:bg-brand-accent-subtle">{t("discovery.view_profile")} <span aria-hidden="true">↗</span></Link>
+              <Link href={profileHref(player.username)} className="mt-5 flex min-h-11 items-center justify-between rounded-lg bg-brand-primary-subtle px-4 text-sm font-semibold text-brand-primary hover:bg-brand-accent-subtle">{t("discovery.view_profile")} <span aria-hidden="true">↗</span></Link>
             </li>
           ))}
         </ul>
@@ -139,7 +151,7 @@ export async function ConnectedPlayerDirectory({ locale, searchParams }: {
   );
 }
 
-export async function ConnectedPlayerProfile({ locale, username }: { locale: AppLocale; username: string }) {
+export async function ConnectedPlayerProfile({ locale, username, context }: { locale: AppLocale; username: string; context?: Record<string, string | string[] | undefined> }) {
   const [player, t, common] = await Promise.all([
     getConnectedPlayer(username).catch(() => undefined), getTranslations("players"), getTranslations("common"),
   ]);
@@ -150,9 +162,15 @@ export async function ConnectedPlayerProfile({ locale, username }: { locale: App
     </main>
   );
   if (!player) notFound();
-  const [session, avatars, activity] = await Promise.all([
+  const bookingParam = typeof context?.booking === "string" ? context.booking : "";
+  const [session, avatars, activity, comments, sports, bookingContext] = await Promise.all([
     getAccountSession(), getAvatarUrls([player.username]), getPlayerActivity(player.username).catch(() => null),
+    listPlayerComments(player.username).catch(() => null), listSupportedSports().catch(() => []),
+    isUuid(bookingParam) ? getBookingInvitationContext(bookingParam).catch(() => null) : Promise.resolve(null),
   ]);
+  const isSelf = session.role === "player" && session.username === player.username;
+  const viewer = !session.isAuthenticated || session.role !== "player" ? "guest" : isSelf ? "self" : "player";
+  const sportParam = typeof context?.sport === "string" ? context.sport : undefined;
   const avatarUrl = avatars.get(player.username);
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
@@ -161,7 +179,8 @@ export async function ConnectedPlayerProfile({ locale, username }: { locale: App
       </Link>
         <SportsHero eyebrow={t("design.player_identity")} title={player.displayName} description={`@${player.username}`}>
           <PlayerInitials name={player.displayName} avatarUrl={avatarUrl} large />
-          {session.role === "player" && session.username === player.username && <Link href={`/${locale}/dashboard/profile`} className="sports-action">{t("design.edit_profile")}</Link>}
+          {isSelf && <Link href={`/${locale}/dashboard/profile`} className="sports-action">{t("design.edit_profile")}</Link>}
+          <SendInvitation username={player.username} displayName={player.displayName} locale={locale} viewer={viewer} sports={sports} defaultSport={sportParam} booking={bookingContext} />
         </SportsHero>
         <div className="grid items-start gap-6 lg:grid-cols-[1.2fr_1fr]">
         <section className="space-y-5 break-words rounded-2xl border border-border-subtle bg-bg-surface p-6 sm:p-8">
@@ -183,6 +202,7 @@ export async function ConnectedPlayerProfile({ locale, username }: { locale: App
         </section>
         </div>
         {activity && <PlayerActivityHistory activity={activity} locale={locale} t={t} common={common} />}
+        <PlayerComments username={player.username} locale={locale} viewer={viewer} initialComments={comments} />
         <p className="text-sm text-text-secondary">{t("privacy_notice")}</p>
     </main>
   );

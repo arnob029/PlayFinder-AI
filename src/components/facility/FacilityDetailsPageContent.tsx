@@ -31,6 +31,7 @@ export function FacilityDetailsPageContent({
   const locale = useLocale() as AppLocale;
   const t = useTranslations("facility");
   const tCommon = useTranslations("common");
+  const tPlayers = useTranslations("players");
   const tDiscover = useTranslations("discover");
 
   const { session } = useMockAuth();
@@ -719,6 +720,18 @@ export function FacilityDetailsPageContent({
                           })
                         : t("booking_status_context.request_submitted")}
                     </p>
+                    {!useFixtureStore && (
+                      <div className="mt-3 space-y-1">
+                        <Link
+                          href={`/${locale}/players?booking=${encodeURIComponent(lastCreatedBooking.bookingId)}`}
+                          data-testid="find-players"
+                          className="inline-flex min-h-[40px] items-center rounded-sm bg-brand-primary px-4 text-xs font-semibold text-white no-underline hover:bg-brand-primary-hover"
+                        >
+                          {tPlayers("invitation.find_players")} →
+                        </Link>
+                        <p className="text-xs">{tPlayers("invitation.find_players_hint")}</p>
+                      </div>
+                    )}
                     {useFixtureStore && lastCreatedBooking.status === "Confirmed" && (
                       <Link
                         href={`/${locale}/matches/create?bookingId=${encodeURIComponent(lastCreatedBooking.bookingId)}`}

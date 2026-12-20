@@ -11,7 +11,10 @@
     "match_confirmed": "The organizer confirmed your place.",
     "match_join_requested": "A player requested to join your match.",
     "match_player_left": "A player left your match.",
-    "match_updated": "The organizer updated your match."
+    "match_updated": "The organizer updated your match.",
+    "player_invitation_received": "A Player invited you to play.",
+    "player_invitation_accepted": "A Player accepted your invitation.",
+    "player_invitation_declined": "A Player declined your invitation."
   },
   "sidebar": {
     "overview": "Overview",

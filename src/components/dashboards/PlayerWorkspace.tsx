@@ -11,6 +11,7 @@ import { AccountBookingList } from "./AccountBookingList";
 import { PersonalAccountSettings } from "./PersonalAccountSettings";
 import { ConnectedPlayerPreferences } from "./ConnectedPlayerPreferences";
 import { ConnectedInvitations } from "./ConnectedInvitations";
+import { PlayerInvitationsInbox } from "./PlayerInvitationsInbox";
 import { ConnectedCommunityNotifications } from "./ConnectedCommunityNotifications";
 import { PlayerDashboardContent } from "./PlayerDashboardContent";
 import { PlayerMatchCards } from "./PlayerMatchCards";
@@ -48,6 +49,7 @@ export async function PlayerWorkspace({ locale, section = "overview" }: { locale
           <section className="rounded-2xl border border-border-subtle bg-bg-surface p-5"><h2 className="text-h2">{t("sections.bookings")}</h2><AccountBookingList rows={bookings ?? null} role="player" /></section>
           <ConnectedCommunityNotifications locale={locale} />
         </div>
+        <PlayerInvitationsInbox locale={locale} />
         <ConnectedInvitations locale={locale} />
         <PlayerMatchCards locale={locale} />
       </>}
@@ -62,7 +64,7 @@ export async function PlayerWorkspace({ locale, section = "overview" }: { locale
       {section === "profile" && <section className="rounded-2xl border border-border-subtle bg-bg-surface p-6"><h2 className="text-h2">{t("sections.profile")}</h2><ConnectedPlayerPreferences locale={locale} />
         {session.username && <Link className="mt-5 inline-flex min-h-11 items-center font-semibold text-brand-primary hover:underline" href={`/${locale}/players/${encodeURIComponent(session.username)}`}>{t("sidebar.my_profile")} ↗</Link>}
       </section>}
-      {section === "matches" && <><ConnectedInvitations locale={locale} /><PlayerMatchCards locale={locale} /></>}
+      {section === "matches" && <><PlayerInvitationsInbox locale={locale} /><ConnectedInvitations locale={locale} /><PlayerMatchCards locale={locale} /></>}
       {section === "favourites" && <p role="status">{t("design.favourites_unavailable")}</p>}
     </div>
   </DashboardLayout>;

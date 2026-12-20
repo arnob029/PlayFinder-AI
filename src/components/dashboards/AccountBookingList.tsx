@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import type { AppLocale } from "@/lib/i18n/config";
@@ -37,6 +37,8 @@ export function AccountBookingList({ rows, role }: {
   const locale = useLocale() as AppLocale;
   const t = useTranslations("common");
   const tBooking = useTranslations("facility.booking");
+  const tPlayers = useTranslations("players");
+  const [now] = useState(() => Date.now());
   if (rows === null) return <p role="status" className="mt-3 text-sm">{tBooking("manage_unavailable")}</p>;
   if (!rows.length) return <p className="mt-3 text-sm text-text-secondary">{t("empty_generic")}</p>;
   return (
@@ -56,6 +58,9 @@ export function AccountBookingList({ rows, role }: {
           <StatusBadge tone={booking.status === "Confirmed" ? "success" : booking.status === "Pending" ? "warning" : "unavailable"}>
             {tBooking(`manage_status.${booking.status}`)}
           </StatusBadge>
+          {role === "player" && ["Pending", "Confirmed"].includes(booking.status) && Date.parse(booking.startsAt) > now && (
+            <Link href={`/${locale}/players?booking=${encodeURIComponent(booking.bookingId)}`} className="font-semibold text-brand-primary hover:underline" data-testid="find-players">{tPlayers("invitation.find_players")}</Link>
+          )}
           <BookingActions role={role} booking={booking} />
         </li>
       ))}

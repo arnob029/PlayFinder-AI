@@ -8,7 +8,7 @@ describe("recommendation modes and actual result states",()=>{
   render(<PlayerRecommendations locale={locale} manual={<p>Manual content</p>}/>);expect(screen.getByText("Manual content")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button",{name:locale==="en"?"AI Recommendation":"এআই সুপারিশ"}));
   fireEvent.click(screen.getByRole("button",{name:locale==="en"?"Find recommended Players":"সুপারিশকৃত খেলোয়াড় খুঁজুন"}));
-  const link=await screen.findByRole("link",{name:locale==="en"?"View profile":"প্রোফাইল দেখুন"});expect(link).toHaveAttribute("href",`/${locale}/players/synthetic_local`);expect(screen.getByText("73/100")).toBeInTheDocument();
+  const link=await screen.findByRole("link",{name:locale==="en"?"View profile":"প্রোফাইল দেখুন"});expect(link).toHaveAttribute("href",`/${locale}/players/synthetic_local?sport=football`);expect(screen.getByText("73/100")).toBeInTheDocument();
   expect(fetch).toHaveBeenCalledWith("/api/ai/recommendations",expect.objectContaining({method:"POST",body:JSON.stringify({sport:"football",position:"",skill:"",district:"",style:""})}));
  });
  it("shows loading and honest missing-service errors without examples",async()=>{
