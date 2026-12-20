@@ -1,3 +1,5 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { PlayerRatingSummary } from "./player-activity-format";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export interface PlayerActivity {
@@ -48,10 +50,32 @@ export function parsePlayerActivity(value: unknown): PlayerActivity | null {
 }
 
 /** Returns null when the summary is unavailable (service missing or error), so the page keeps its existing fallback. */
-export async function getPlayerActivity(username: string): Promise<PlayerActivity | null> {
-  const client = await createSupabaseServerClient();
+export async function getPlayerActivity(username: string, existingClient?: SupabaseClient | null): Promise<PlayerActivity | null> {
+  const client = existingClient ?? await createSupabaseServerClient();
   if (!client) return null;
   const { data, error } = await client.rpc("get_community_player_activity", { p_username: username });
   if (error) return null;
   return parsePlayerActivity(data);
+}
+
+/** Rating shown on listing cards. Derived from the same activity summary as the profile page, never calculated separately. */
+export type { PlayerRatingSummary } from "./player-activity-format";
+
+export function summarizeRating(activity: PlayerActivity | null): PlayerRatingSummary | null {
+  return activity ? { average: activity.ratingAverage, count: activity.ratingCount } : null;
+}
+
+/** Ratings for a page of listed Players, using the profile page's own RPC. A Player whose summary cannot be loaded is simply absent from the map. */
+export async function getPlayerRatingSummaries(usernames: string[], existingClient?: SupabaseClient | null): Promise<Map<string, PlayerRatingSummary>> {
+  const result = new Map<string, PlayerRatingSummary>();
+  const client = existingClient ?? await createSupabaseServerClient();
+  if (!client) return result;
+  const unique = [...new Set(usernames)];
+  for (let offset = 0; offset < unique.length; offset += 10) {
+    await Promise.all(unique.slice(offset, offset + 10).map(async (username) => {
+      const summary = summarizeRating(await getPlayerActivity(username, client).catch(() => null));
+      if (summary) result.set(username, summary);
+    }));
+  }
+  return result;
 }

@@ -71,7 +71,7 @@ describe("Connected Player directory", () => {
   });
 
   it("filters by name and skill and links the real profile", async () => {
-    rpc.mockReturnValueOnce(query(players.slice(0, 1))).mockReturnValueOnce(query(players[0]));
+    rpc.mockImplementation((name: string) => name === "search_community_players" ? query(players.slice(0, 1)) : name === "get_community_player" ? query(players[0]) : Promise.resolve({ data: null, error: null }));
     render(await ConnectedPlayerDirectory({ locale: "bn", searchParams: Promise.resolve({ search: "@first", skillLevel: "beginner" }) }));
     expect(screen.getByRole("link", { name: "First Player" })).toHaveAttribute("href", "/bn/players/first_player");
     expect(screen.queryByText("Second Player")).not.toBeInTheDocument();

@@ -32,3 +32,17 @@ describe("recommendation modes and actual result states",()=>{
   expect(document.body.textContent).not.toMatch(/synthetic|demo|fake|sample|mock|dummy/i);
  });
 });
+
+describe("recommendation card ratings",()=>{
+ it.each(["en","bn"] as const)("shows each recommended Player's own rating and count in %s",async locale=>{
+  const base={skillLevel:"intermediate",preferredDistrict:"Dhaka",score:70,skillGap:1,availabilityOverlap:.5};
+  vi.stubGlobal("fetch",vi.fn().mockResolvedValue(Response.json({candidateCount:3,players:[{...base,username:"a_player",displayName:"A Player",ratingAverage:4.8,ratingCount:12},{...base,username:"b_player",displayName:"B Player",ratingAverage:4.5,ratingCount:6},{...base,username:"c_player",displayName:"C Player",ratingAverage:null,ratingCount:null}]})));
+  render(<PlayerRecommendations locale={locale} manual={<p>Manual</p>}/>);
+  fireEvent.click(screen.getByRole("button",{name:locale==="en"?"AI Recommendation":"এআই সুপারিশ"}));
+  fireEvent.click(screen.getByRole("button",{name:locale==="en"?"Find recommended Players":/সুপারিশকৃত/}));
+  await screen.findByText("A Player");
+  const ratings=screen.getAllByTestId("recommendation-rating").map(node=>node.textContent);
+  expect(ratings.slice(0,2)).toEqual(["★ 4.8 (12)","★ 4.5 (6)"]);
+  expect(ratings[2]).toBe(locale==="en"?"Rating unavailable":"রেটিং পাওয়া যায়নি");
+ });
+});

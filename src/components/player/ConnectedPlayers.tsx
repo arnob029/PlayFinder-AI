@@ -14,7 +14,8 @@ import { getAccountSession } from "@/lib/auth/account-session";
 import { getAvatarUrls } from "@/lib/auth/avatars";
 import {PlayerRecommendations} from "./PlayerRecommendations";
 import { PlayerActivityHistory, PlayerActivityStats } from "./PlayerActivity";
-import { getPlayerActivity } from "@/lib/data/services/player-activity";
+import { getPlayerActivity, getPlayerRatingSummaries } from "@/lib/data/services/player-activity";
+import { formatRatingBadge } from "@/lib/data/services/player-activity-format";
 
 const districts = BANGLADESH_DIVISIONS.flatMap((entry) => entry.districts);
 const sportKeys = ["football", "cricket", "badminton", "basketball", "tennis"];
@@ -76,7 +77,10 @@ export async function ConnectedPlayerDirectory({ locale, searchParams }: {
     </main>
   );
   const { players, nextCursor } = result;
-  const avatars = await getAvatarUrls(players.map((player) => player.username));
+  const [avatars, ratings] = await Promise.all([
+    getAvatarUrls(players.map((player) => player.username)),
+    getPlayerRatingSummaries(players.map((player) => player.username)),
+  ]);
   const pageUrl = (cursor?: string) => {
     const params = new URLSearchParams(Object.entries({ search, skillLevel: skill, sport, district, position: position?.value ?? "" })
       .filter(([, value]) => value));
@@ -113,7 +117,7 @@ export async function ConnectedPlayerDirectory({ locale, searchParams }: {
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {players.map((player) => (
             <li key={player.username} className="athlete-card min-w-0 break-words border border-border-subtle bg-bg-surface p-4">
-              <div className="mb-5 flex items-center justify-between gap-3"><PlayerInitials name={player.displayName} avatarUrl={avatars.get(player.username)} /><span className="rounded-full bg-bg-surface-muted px-3 py-2 text-sm font-medium text-text-secondary">{t("design.rating_unavailable")}</span></div>
+              <div className="mb-5 flex items-center justify-between gap-3"><PlayerInitials name={player.displayName} avatarUrl={avatars.get(player.username)} /><span className="rounded-full bg-bg-surface-muted px-3 py-2 text-sm font-medium text-text-secondary">{formatRatingBadge(ratings.get(player.username)) ?? t("design.rating_unavailable")}</span></div>
               <h2 className="font-semibold">
                 <Link href={`/${locale}/players/${encodeURIComponent(player.username)}`} className="text-brand-primary hover:underline">{player.displayName}</Link>
               </h2>
