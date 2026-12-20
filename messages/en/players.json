@@ -184,7 +184,9 @@
     "error_message": "The message is too long.",
     "find_players": "Find Players",
     "find_players_hint": "Search or use AI recommendations, then invite a Player to this booking.",
-    "booking_active": "Inviting for your booking at {name}."
+    "booking_active": "Inviting for your booking at {name}.",
+    "recipient": "Inviting {name}",
+    "optional": "optional"
   },
   "invitations": {
     "heading": "Player invitations",

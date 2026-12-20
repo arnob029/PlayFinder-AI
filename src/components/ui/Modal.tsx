@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 
 export interface ModalProps {
   open: boolean;
@@ -135,9 +136,11 @@ export function Modal({
     };
   }, [open]);
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
-  return (
+  // Rendered in a portal on <body> so a transformed, clipped or inherited-colour ancestor (for example the white-text
+  // profile hero) can neither clip the dialog nor pass its text colour to it.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
         data-testid="modal-backdrop"
@@ -152,7 +155,7 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative z-10 w-full max-w-lg rounded-lg border border-border-subtle bg-bg-surface p-6 shadow-md"
+        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-lg border border-border-subtle bg-bg-surface p-6 text-text-primary shadow-md"
       >
         <div className="flex items-center justify-between gap-4 border-b border-border-subtle pb-3">
           <h2 id={titleId} className="text-h3">
@@ -171,6 +174,7 @@ export function Modal({
 
         <div className="mt-4">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

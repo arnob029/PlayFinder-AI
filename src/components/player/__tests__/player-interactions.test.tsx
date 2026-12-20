@@ -15,6 +15,7 @@ const sports = [
   { slug: "badminton", nameEn: "Badminton", nameBn: "ব্যাডমিন্টন" },
 ];
 const tomorrow = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+const byLabel = (name: string) => screen.getByLabelText(new RegExp(`^${name.replace(/[/]/g, "\\/")}`));
 const wrap = (node: React.ReactNode, locale: "en" | "bn" = "en") => (
   <NextIntlClientProvider locale={locale} messages={{ players: locale === "en" ? enPlayers : bnPlayers, common: {} }}>{node}</NextIntlClientProvider>
 );
@@ -63,28 +64,28 @@ describe("send invitation form", () => {
   const submitButton = () => document.querySelector('form button[type="submit"]') as HTMLElement;
   const open = () => fireEvent.click(screen.getByTestId("send-invitation"));
   const fill = (date = tomorrow) => {
-    fireEvent.change(screen.getByLabelText("Game / Sport"), { target: { value: "cricket" } });
-    fireEvent.change(screen.getByLabelText("Date"), { target: { value: date } });
-    fireEvent.change(screen.getByLabelText("Playing time"), { target: { value: "17:30" } });
-    fireEvent.change(screen.getByLabelText("Location"), { target: { value: "Open field" } });
+    fireEvent.change(byLabel("Game / Sport"), { target: { value: "cricket" } });
+    fireEvent.change(byLabel("Date"), { target: { value: date } });
+    fireEvent.change(byLabel("Playing time"), { target: { value: "17:30" } });
+    fireEvent.change(byLabel("Location"), { target: { value: "Open field" } });
   };
 
   it("lists the supported games, keeps the required field order and offers a send button on the profile", () => {
     render(wrap(<SendInvitation username="target" displayName="Target" locale="en" viewer="player" sports={sports} />));
     open();
-    const labels = ["Game / Sport", "Date", "Playing time", "Location", "Turf", "Message (optional)"].map((name) => screen.getByLabelText(name));
+    const labels = ["Game / Sport", "Date", "Playing time", "Location", "Turf", "Message"].map((name) => byLabel(name));
     labels.slice(1).forEach((node, index) => expect(labels[index].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy());
-    expect(within(screen.getByLabelText("Game / Sport")).getAllByRole("option").map((option) => option.textContent)).toEqual(["Select a game", "Football", "Cricket", "Badminton"]);
+    expect(within(byLabel("Game / Sport")).getAllByRole("option").map((option) => option.textContent)).toEqual(["Select a game", "Football", "Cricket", "Badminton"]);
   });
 
   it("preselects the filtered game and leaves the choice open for Any", () => {
     const { unmount } = render(wrap(<SendInvitation username="target" displayName="Target" locale="en" viewer="player" sports={sports} defaultSport="cricket" />));
     open();
-    expect((screen.getByLabelText("Game / Sport") as HTMLSelectElement).value).toBe("cricket");
+    expect((byLabel("Game / Sport") as HTMLSelectElement).value).toBe("cricket");
     unmount();
     render(wrap(<SendInvitation username="target" displayName="Target" locale="en" viewer="player" sports={sports} defaultSport="not-a-game" />));
     open();
-    expect((screen.getByLabelText("Game / Sport") as HTMLSelectElement).value).toBe("");
+    expect((byLabel("Game / Sport") as HTMLSelectElement).value).toBe("");
   });
 
   it("requires game, date, time and location but not the turf or message", async () => {
@@ -135,9 +136,9 @@ describe("send invitation form", () => {
     render(wrap(<SendInvitation username="target" displayName="Target" locale="en" viewer="player" sports={sports} />));
     open();
     fill();
-    fireEvent.change(screen.getByLabelText("Turf"), { target: { value: "Green" } });
+    fireEvent.change(byLabel("Turf"), { target: { value: "Green" } });
     fireEvent.click(await screen.findByText("Green Turf", {}, { timeout: 2000 }));
-    expect((screen.getByLabelText("Location") as HTMLInputElement).value).toBe("Road 5, Dhanmondi");
+    expect((byLabel("Location") as HTMLInputElement).value).toBe("Road 5, Dhanmondi");
     expect(screen.getByTestId("invite-facility")).toHaveTextContent("Green Turf");
     fireEvent.click(submitButton());
     await waitFor(() => expect(actions.sendPlayerInvitation).toHaveBeenCalledWith(expect.objectContaining({ facilityId: "44444444-4444-4444-8444-444444444444", manualVenue: "" })));
@@ -148,7 +149,7 @@ describe("send invitation form", () => {
     render(wrap(<SendInvitation username="target" displayName="Target" locale="en" viewer="player" sports={sports} />));
     open();
     fill();
-    fireEvent.change(screen.getByLabelText("Turf"), { target: { value: "Neighbourhood ground" } });
+    fireEvent.change(byLabel("Turf"), { target: { value: "Neighbourhood ground" } });
     fireEvent.click(submitButton());
     await waitFor(() => expect(actions.sendPlayerInvitation).toHaveBeenCalledWith(expect.objectContaining({ facilityId: null, manualVenue: "Neighbourhood ground", location: "Open field" })));
   });
@@ -158,9 +159,9 @@ describe("send invitation form", () => {
     const booking = { bookingId: "55555555-5555-4555-8555-555555555555", facilityId: "44444444-4444-4444-8444-444444444444", facilityName: "Green Turf", facilitySlug: "green-turf", location: "Road 5, Dhanmondi", playDate: tomorrow, playTime: "18:00" };
     render(wrap(<SendInvitation username="target" displayName="Target" locale="en" viewer="player" sports={sports} defaultSport="football" booking={booking} />));
     open();
-    expect((screen.getByLabelText("Date") as HTMLInputElement).value).toBe(tomorrow);
-    expect((screen.getByLabelText("Playing time") as HTMLInputElement).value).toBe("18:00");
-    expect((screen.getByLabelText("Location") as HTMLInputElement).value).toBe("Road 5, Dhanmondi");
+    expect((byLabel("Date") as HTMLInputElement).value).toBe(tomorrow);
+    expect((byLabel("Playing time") as HTMLInputElement).value).toBe("18:00");
+    expect((byLabel("Location") as HTMLInputElement).value).toBe("Road 5, Dhanmondi");
     expect(screen.getByTestId("invite-facility")).toHaveTextContent("Green Turf");
     expect(screen.getByText("Details filled in from your booking at Green Turf.")).toBeInTheDocument();
     fireEvent.click(submitButton());
@@ -170,8 +171,8 @@ describe("send invitation form", () => {
   it("starts empty without a booking and hides the form for one's own profile", () => {
     const { rerender } = render(wrap(<SendInvitation username="target" displayName="Target" locale="en" viewer="player" sports={sports} />));
     open();
-    expect((screen.getByLabelText("Date") as HTMLInputElement).value).toBe("");
-    expect((screen.getByLabelText("Location") as HTMLInputElement).value).toBe("");
+    expect((byLabel("Date") as HTMLInputElement).value).toBe("");
+    expect((byLabel("Location") as HTMLInputElement).value).toBe("");
     expect(screen.queryByTestId("invite-facility")).toBeNull();
     rerender(wrap(<SendInvitation username="target" displayName="Target" locale="en" viewer="self" sports={sports} />));
     expect(screen.queryByTestId("send-invitation")).toBeNull();
@@ -181,7 +182,7 @@ describe("send invitation form", () => {
     render(wrap(<SendInvitation username="target" displayName="Target" locale="bn" viewer="player" sports={sports} />, "bn"));
     expect(screen.getByTestId("send-invitation")).toHaveTextContent("আমন্ত্রণ পাঠান");
     open();
-    expect(screen.getByLabelText("তারিখ")).toBeInTheDocument();
-    expect(within(screen.getByLabelText("খেলা")).getByText("ক্রিকেট")).toBeInTheDocument();
+    expect(byLabel("তারিখ")).toBeInTheDocument();
+    expect(within(document.getElementById("invite-sport") as HTMLElement).getByText("ক্রিকেট")).toBeInTheDocument();
   });
 });

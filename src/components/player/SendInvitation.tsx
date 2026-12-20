@@ -9,7 +9,17 @@ import { searchInvitationFacilities, sendPlayerInvitation, type FacilitySuggesti
 import { LOCATION_MAX, MESSAGE_MAX, todayInDhaka, validateInvitationInput, type BookingInvitationContext, type InvitationField } from "@/lib/data/services/player-interactions-parse";
 
 export type InvitationViewer = "guest" | "player" | "self";
-const fieldClass = "min-h-[44px] w-full rounded-sm border border-border-strong bg-bg-surface px-3 text-sm";
+const fieldClass = "min-h-[44px] w-full rounded-md border border-border-strong bg-bg-surface px-3 text-sm text-text-primary placeholder:text-text-secondary";
+const tealButton = "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border-2 border-[#72E6C2] bg-[#123D38] px-5 text-sm font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-[#194C45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#72E6C2] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
+const required = <span aria-hidden="true" className="text-status-error-text"> *</span>;
+
+function SendIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4 20-7z" />
+    </svg>
+  );
+}
 
 export function SendInvitation({ username, displayName, locale, viewer, sports, defaultSport, booking }: {
   username: string; displayName: string; locale: AppLocale; viewer: InvitationViewer;
@@ -80,42 +90,43 @@ export function SendInvitation({ username, displayName, locale, viewer, sports, 
   return (
     <>
       <button type="button" onClick={() => { setState("idle"); setOpen(true); }} data-testid="send-invitation"
-        className="inline-flex min-h-[44px] items-center justify-center rounded-sm bg-brand-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-primary-hover">
-        {t("send")}
+        className={tealButton}>
+        <SendIcon />{t("send")}
       </button>
-      <Modal open={open} onClose={() => setOpen(false)} title={t("title", { name: displayName })} closeLabel={t("close")}>
+      <Modal open={open} onClose={() => setOpen(false)} title={t("send")} closeLabel={t("close")}>
         {state === "sent" ? (
           <div role="status" className="space-y-3 rounded-sm border border-status-success-border bg-status-success-bg p-3 text-sm text-status-success-text">
             <p>{t("sent", { name: displayName })}</p>
           </div>
         ) : (
           <form onSubmit={submit} className="space-y-4" noValidate>
+            <p className="text-sm text-text-secondary">{t("recipient", { name: displayName })}</p>
             {booking && <p className="rounded-sm bg-brand-primary-subtle p-3 text-sm">{t("booking_notice", { name: booking.facilityName })}</p>}
             <div>
-              <label htmlFor="invite-sport" className="mb-1.5 block text-sm font-medium">{t("game")}</label>
-              <select id="invite-sport" value={sport} onChange={(event) => setSport(event.target.value)} className={fieldClass} required>
+              <label htmlFor="invite-sport" className="mb-1.5 block text-sm font-medium">{t("game")}{required}</label>
+              <select id="invite-sport" value={sport} onChange={(event) => { setSport(event.target.value); setFieldError(null); }} className={fieldClass} required>
                 <option value="">{t("game_placeholder")}</option>
                 {sports.map((item) => <option key={item.slug} value={item.slug}>{sportName(item)}</option>)}
               </select>
               {errorFor("game")}
             </div>
             <div>
-              <label htmlFor="invite-date" className="mb-1.5 block text-sm font-medium">{t("date")}</label>
-              <input id="invite-date" type="date" value={date} min={todayInDhaka()} disabled={locked} onChange={(event) => setDate(event.target.value)} className={fieldClass} required />
+              <label htmlFor="invite-date" className="mb-1.5 block text-sm font-medium">{t("date")}{required}</label>
+              <input id="invite-date" type="date" value={date} min={todayInDhaka()} disabled={locked} onChange={(event) => { setDate(event.target.value); setFieldError(null); }} className={fieldClass} required />
               {errorFor("date")}{errorFor("past")}
             </div>
             <div>
-              <label htmlFor="invite-time" className="mb-1.5 block text-sm font-medium">{t("time")}</label>
-              <input id="invite-time" type="time" value={time} onChange={(event) => setTime(event.target.value)} className={fieldClass} required />
+              <label htmlFor="invite-time" className="mb-1.5 block text-sm font-medium">{t("time")}{required}</label>
+              <input id="invite-time" type="time" value={time} onChange={(event) => { setTime(event.target.value); setFieldError(null); }} className={fieldClass} required />
               {errorFor("time")}
             </div>
             <div>
-              <label htmlFor="invite-location" className="mb-1.5 block text-sm font-medium">{t("location")}</label>
-              <input id="invite-location" type="text" value={location} maxLength={LOCATION_MAX} onChange={(event) => setLocation(event.target.value)} className={fieldClass} required />
+              <label htmlFor="invite-location" className="mb-1.5 block text-sm font-medium">{t("location")}{required}</label>
+              <input id="invite-location" type="text" value={location} maxLength={LOCATION_MAX} onChange={(event) => { setLocation(event.target.value); setFieldError(null); }} className={fieldClass} required />
               {errorFor("location")}
             </div>
             <div>
-              <label htmlFor="invite-turf" className="mb-1.5 block text-sm font-medium">{t("turf")}</label>
+              <label htmlFor="invite-turf" className="mb-1.5 block text-sm font-medium">{t("turf")} <span className="font-normal text-text-secondary">({t("optional")})</span></label>
               {facility ? (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-border-strong p-3 text-sm" data-testid="invite-facility">
                   <span>{t("turf_selected", { name: facility.name })}</span>
@@ -136,13 +147,13 @@ export function SendInvitation({ username, displayName, locale, viewer, sports, 
             </div>
             <div>
               <label htmlFor="invite-message" className="mb-1.5 block text-sm font-medium">{t("message")}</label>
-              <textarea id="invite-message" value={message} rows={3} placeholder={t("message_placeholder")} onChange={(event) => setMessage(event.target.value)} className="w-full rounded-sm border border-border-strong bg-bg-surface p-3 text-sm" />
+              <textarea id="invite-message" value={message} rows={3} placeholder={t("message_placeholder")} onChange={(event) => setMessage(event.target.value)} className="w-full rounded-md border border-border-strong bg-bg-surface p-3 text-sm text-text-primary placeholder:text-text-secondary" />
               {message.trim().length > MESSAGE_MAX && errorFor("message")}
             </div>
             {state === "failed" && <p role="alert" className="text-sm text-status-error-text">{t("failed")}</p>}
             {state === "rate" && <p role="alert" className="text-sm text-status-error-text">{t("rate")}</p>}
-            <button type="submit" disabled={state === "pending"} className="inline-flex min-h-[44px] items-center rounded-sm bg-brand-primary px-5 text-sm font-semibold text-white disabled:opacity-60">
-              {state === "pending" ? t("submitting") : t("submit")}
+            <button type="submit" disabled={state === "pending"} className={`${tealButton} w-full sm:w-auto`}>
+              <SendIcon />{state === "pending" ? t("submitting") : t("submit")}
             </button>
           </form>
         )}
