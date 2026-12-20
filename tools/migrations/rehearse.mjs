@@ -37,6 +37,7 @@ const suitesAfter = {
   '025': ['supabase/tests/registration_username_check.sql'],
   '026': ['supabase/tests/player_profile_activity.sql'],
   '027': ['supabase/tests/player_interactions.sql'],
+  '028': ['supabase/tests/player_contact.sql'],
 };
 // Application functions that anonymous visitors may execute by design; anything else is a regression.
 const anonymousFunctions = [

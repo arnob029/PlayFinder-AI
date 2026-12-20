@@ -208,5 +208,29 @@
     "pending": "Pending",
     "cancelled": "Cancelled",
     "respond_failed": "The response could not be saved. Please try again."
+  },
+  "contact": {
+    "heading": "Contact",
+    "number": "Contact Number",
+    "whatsapp": "WhatsApp",
+    "whatsapp_cta": "Contact via WhatsApp",
+    "whatsapp_unavailable": "WhatsApp not available",
+    "not_shared": "Not shared",
+    "unavailable": "Contact details could not be loaded.",
+    "login_required": "Log in as a Player to see contact details.",
+    "login": "Log in",
+    "manage": "Manage your contact details",
+    "manage_heading": "Contact details",
+    "number_help": "Bangladesh numbers such as 01XXXXXXXXX are saved as +880 1XXX-XXXXXX. Each number can belong to one Player.",
+    "share_label": "Show my contact number to signed-in Players",
+    "whatsapp_consent_label": "I agree to be contacted on WhatsApp at this number",
+    "whatsapp_verified_state": "WhatsApp verified",
+    "whatsapp_unverified_state": "WhatsApp not verified yet. Verification is not enabled, so WhatsApp contact stays unavailable.",
+    "save": "Save contact details",
+    "saving": "Saving…",
+    "saved": "Contact details saved.",
+    "invalid": "Enter a valid mobile number, or leave it empty to remove it.",
+    "duplicate": "This number cannot be used. Please check it or use another number.",
+    "failed": "Contact details could not be saved. Please try again."
   }
 }

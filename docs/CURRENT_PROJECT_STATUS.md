@@ -1,10 +1,12 @@
 # PlayFinder AI — Current Project Status
 
-> **Last Updated:** 2026-12-15 (sports UI and authentication feedback)
+> **Last Updated:** 2026-12-20 (Player contact numbers and WhatsApp, migration 028 applied to staging)
 
 ---
 
 ## Current Phase
+
+**2026-12-20 Player contact numbers and WhatsApp · Migration 028 applied to staging.** Applied with owner approval to `buoijjanorijrzdrpkcc` only (SHA-256 `fa2962c8d8f61e2afccc2b1c16eef1e07b621a2ed3ee64f182b379c6c02e0a2c`); the ledger holds 001–028, each once. Postflight (RLS, grants, unique index, normalization, verification reset, privilege split) passed. Migration 027 regression on staging, using rolled-back transactions with in-transaction fixtures: **passed** — comments, invitations, notifications, booking context, community activity, authorization, privacy, and no contact leakage through 027 functions; **unverified** — comment/invitation rate limits (not covered by any test) and signed-in browser flows against staging (no usable staging account). `player_contacts` has zero rows; no contact numbers or verification records exist, so verified WhatsApp coverage remains 0 of 1,454 generated Players (gap to 60%: 873). Still pending: authorized contact data (via the offline validator and a reviewed load script) and a WhatsApp verification provider (e.g. Meta WhatsApp Cloud API or Twilio Verify) calling the service-role recorder. Production was not accessed. Code changes for the contact feature are uncommitted in the working tree.
 
 **2026-12-15 reference-inspired UI increment.** Combined the supplied dashboard, athlete identity and sports booking references using the existing forest/lime branding. Auth forms, Player Overview, separate Bookings/Notifications/Settings/Matches/Profile screens, connected discovery cards and profiles now share the sports visual treatment. Overview no longer embeds account settings. Fixture ratings can drive an accessible radar; connected ratings and XP explicitly remain unavailable because the existing projection does not expose them. No scoring rules were invented. Registration retains its email status; successful sign-in now emits a persistent localized notice. The callback verifies the provider response and confirmed user, signs out locally and returns to Login with short-lived server-created feedback; return destinations are validated. New local callback, destination, dashboard isolation and bilingual password feedback tests pass. The default test suite now excludes archived release copies under `dist`.
 

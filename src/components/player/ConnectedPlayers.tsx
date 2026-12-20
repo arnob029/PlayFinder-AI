@@ -20,6 +20,8 @@ import { getBookingInvitationContext, listPlayerComments, listSupportedSports } 
 import { isUuid } from "@/lib/data/services/player-interactions-parse";
 import { PlayerComments } from "./PlayerComments";
 import { SendInvitation } from "./SendInvitation";
+import { getCommunityPlayerContact } from "@/lib/data/services/player-contact";
+import { PlayerContact } from "./PlayerContact";
 
 const districts = BANGLADESH_DIVISIONS.flatMap((entry) => entry.districts);
 const sportKeys = ["football", "cricket", "badminton", "basketball", "tennis"];
@@ -163,10 +165,11 @@ export async function ConnectedPlayerProfile({ locale, username, context }: { lo
   );
   if (!player) notFound();
   const bookingParam = typeof context?.booking === "string" ? context.booking : "";
-  const [session, avatars, activity, comments, sports, bookingContext] = await Promise.all([
+  const [session, avatars, activity, comments, sports, bookingContext, contact] = await Promise.all([
     getAccountSession(), getAvatarUrls([player.username]), getPlayerActivity(player.username).catch(() => null),
     listPlayerComments(player.username).catch(() => null), listSupportedSports().catch(() => []),
     isUuid(bookingParam) ? getBookingInvitationContext(bookingParam).catch(() => null) : Promise.resolve(null),
+    getCommunityPlayerContact(player.username).catch(() => null),
   ]);
   const isSelf = session.role === "player" && session.username === player.username;
   const viewer = !session.isAuthenticated || session.role !== "player" ? "guest" : isSelf ? "self" : "player";
@@ -202,6 +205,7 @@ export async function ConnectedPlayerProfile({ locale, username, context }: { lo
         </section>
         </div>
         {activity && <PlayerActivityHistory activity={activity} locale={locale} t={t} common={common} />}
+        <PlayerContact locale={locale} username={player.username} viewer={viewer} contact={viewer === "player" ? contact : null} t={t} />
         <PlayerComments username={player.username} locale={locale} viewer={viewer} initialComments={comments} />
         <p className="text-sm text-text-secondary">{t("privacy_notice")}</p>
     </main>

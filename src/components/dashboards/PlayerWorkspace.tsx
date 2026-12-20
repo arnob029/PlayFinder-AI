@@ -10,6 +10,8 @@ import type { AppLocale } from "@/lib/i18n/config";
 import { AccountBookingList } from "./AccountBookingList";
 import { PersonalAccountSettings } from "./PersonalAccountSettings";
 import { ConnectedPlayerPreferences } from "./ConnectedPlayerPreferences";
+import { PlayerContactForm } from "@/components/player/PlayerContactForm";
+import { getMyPlayerContact } from "@/lib/data/services/player-contact";
 import { ConnectedInvitations } from "./ConnectedInvitations";
 import { PlayerInvitationsInbox } from "./PlayerInvitationsInbox";
 import { ConnectedCommunityNotifications } from "./ConnectedCommunityNotifications";
@@ -65,6 +67,7 @@ export async function PlayerWorkspace({ locale, section = "overview" }: { locale
         {session.username && <Link className="mt-5 inline-flex min-h-11 items-center font-semibold text-brand-primary hover:underline" href={`/${locale}/players/${encodeURIComponent(session.username)}`}>{t("sidebar.my_profile")} ↗</Link>}
       </section>}
       {section === "matches" && <><PlayerInvitationsInbox locale={locale} /><ConnectedInvitations locale={locale} /><PlayerMatchCards locale={locale} /></>}
+      {section === "profile" && <section className="rounded-2xl border border-border-subtle bg-bg-surface p-6"><PlayerContactForm initial={await getMyPlayerContact().catch(() => null)} /></section>}
       {section === "favourites" && <p role="status">{t("design.favourites_unavailable")}</p>}
     </div>
   </DashboardLayout>;
