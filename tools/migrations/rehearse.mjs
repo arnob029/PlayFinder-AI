@@ -38,6 +38,12 @@ const suitesAfter = {
   '026': ['supabase/tests/player_profile_activity.sql'],
   '027': ['supabase/tests/player_interactions.sql'],
   '028': ['supabase/tests/player_contact.sql'],
+  '029': [
+    { label: 'player_contact_provisioning.sql (1,454 generated players)', parts: ['supabase/tests/player_contact_fixtures.sql', 'supabase/tests/player_contact_provisioning.sql'] },
+    { label: 'provision-generated-contacts.sql (first run, rehearsal report)', expectReport: true, parts: ['supabase/tests/player_contact_fixtures.sql', 'tools/player-contacts/provision-generated-contacts.sql'] },
+    { label: 'provision-generated-contacts.sql (re-run after an earlier provisioning)', expectReport: true, parts: ['supabase/tests/player_contact_fixtures.sql', { sql: 'SELECT app_private.provision_generated_player_contacts();' }, 'tools/player-contacts/provision-generated-contacts.sql'] },
+    { label: 'retire-generated-contacts.sql (after provisioning, rehearsal report)', expectReport: true, parts: ['supabase/tests/player_contact_fixtures.sql', { sql: 'SELECT app_private.provision_generated_player_contacts();' }, 'tools/player-contacts/retire-generated-contacts.sql'] },
+  ],
 };
 // Application functions that anonymous visitors may execute by design; anything else is a regression.
 const anonymousFunctions = [
@@ -98,10 +104,24 @@ function applyMigration(name) {
   record(true, `apply ${name}`);
   return true;
 }
-function runSuite(file) {
-  const outcome = psql(read(file));
-  record(outcome.ok, `suite ${path.basename(file)}`, outcome.ok ? '' : failureLine(outcome.output));
+function runSuite(entry) {
+  if (typeof entry === 'object') return runComposedSuite(entry);
+  const outcome = psql(read(entry));
+  record(outcome.ok, `suite ${path.basename(entry)}`, outcome.ok ? '' : failureLine(outcome.output));
   return outcome.ok;
+}
+
+// A composed suite runs shared fixtures (and optional inline setup) before a suite or data script, inside one
+// transaction that is always rolled back. A data script in rehearsal mode ends with a REHEARSAL_REPORT exception by
+// design (the hosted CLI only shows the last result or error), so that exact error is the expected, passing outcome
+// and its JSON report is printed. Any other error, including a failed assertion, fails the suite.
+function runComposedSuite({ label, parts, expectReport = false }) {
+  const body = parts.map((part) => (typeof part === 'string' ? read(part) : part.sql).replace(/^BEGIN;\r?$/m, '')).join('\n');
+  const outcome = psql(`BEGIN;\n${body}\nROLLBACK;`);
+  const report = /REHEARSAL_REPORT \(rolled back, nothing saved\): (\{.*\})/.exec(outcome.output);
+  const ok = expectReport ? !outcome.ok && Boolean(report) && !/assert|ASSERT/.test(outcome.output.replace(report[0], '')) : outcome.ok;
+  record(ok, `suite ${label}`, ok ? (report ? `report ${report[1].slice(0, 700)}` : '') : failureLine(outcome.output));
+  return ok;
 }
 
 // 018 publishes the 20 owner-supplied facilities, which a separate reviewed import creates in a real

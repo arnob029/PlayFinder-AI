@@ -47,15 +47,29 @@ export async function addPlayerComment(username: string, body: string): Promise<
   return { ok: true, comment };
 }
 
+/**
+ * Live turf search over the website's listed facilities (facility_catalog) only.
+ * Names starting with the text come first, then other names containing it. Failures throw so
+ * the form can show an error instead of an empty (or invented) list.
+ */
 export async function searchInvitationFacilities(query: string): Promise<FacilitySuggestion[]> {
-  const text = typeof query === "string" ? query.trim().slice(0, 60).replace(/[%_,()]/g, " ") : "";
-  if (text.length < 2) return [];
+  const text = typeof query === "string" ? query.trim().slice(0, 60).replace(/[%_,()\\]/g, " ").trim() : "";
+  if (text.length < 1) return [];
   const client = await createSupabaseServerClient();
-  if (!client) return [];
-  const { data, error } = await client.from("facility_catalog").select("id,slug,name,display_address").ilike("name", `%${text}%`).order("name").limit(8)
-    .overrideTypes<{ id: string; slug: string; name: string; display_address: string }[], { merge: false }>();
-  if (error || !Array.isArray(data)) return [];
-  return data.filter((row) => isUuid(row.id)).map((row) => ({ id: row.id, slug: row.slug, name: row.name, location: row.display_address }));
+  if (!client) throw new Error("facility search unavailable");
+  type Row = { id: string; slug: string; name: string; display_address: string };
+  const find = async (pattern: string) => {
+    const { data, error } = await client.from("facility_catalog").select("id,slug,name,display_address").ilike("name", pattern).order("name").limit(8)
+      .overrideTypes<Row[], { merge: false }>();
+    if (error || !Array.isArray(data)) throw new Error("facility search failed");
+    return data;
+  };
+  const [prefix, contains] = await Promise.all([find(`${text}%`), find(`%${text}%`)]);
+  const seen = new Set<string>();
+  return [...prefix, ...contains]
+    .filter((row) => isUuid(row.id) && !seen.has(row.id) && seen.add(row.id))
+    .slice(0, 8)
+    .map((row) => ({ id: row.id, slug: row.slug, name: row.name, location: row.display_address }));
 }
 
 /** The caller's own upcoming booking, resolved by the database; any other id yields null. */

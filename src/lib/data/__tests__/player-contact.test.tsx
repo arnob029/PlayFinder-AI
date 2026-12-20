@@ -7,6 +7,7 @@ import { PlayerContact } from "@/components/player/PlayerContact";
 import { PlayerContactForm } from "@/components/player/PlayerContactForm";
 import { computeWhatsappDistribution, formatPhoneDisplay, normalizePhone, whatsappUrl } from "@/lib/data/services/player-contact-format";
 import { getCommunityPlayerContact } from "@/lib/data/services/player-contact";
+import { readFileSync } from "node:fs";
 import { parseCsv, toSql, validateContacts } from "../../../../tools/player-contacts/validate-contacts.mjs";
 
 const { rpc, client, save } = vi.hoisted(() => ({ rpc: vi.fn(), client: vi.fn(), save: vi.fn() }));
@@ -86,6 +87,84 @@ describe("contact section", () => {
   it("lays out in one column on narrow screens and two from the sm breakpoint", () => {
     render(<PlayerContact locale="en" username="a" viewer="player" contact={verified} t={translator("en")} />);
     expect(screen.getByTestId("player-contact").querySelector("dl")?.className).toMatch(/grid .*sm:grid-cols-2/);
+  });
+});
+
+describe("generated Bangladesh contact numbers for generated profiles", () => {
+  const sql = readFileSync("supabase/migrations/029_generated_player_contacts.sql", "utf8");
+  // TypeScript mirror of app_private.generated_contact_phone / generated_contact_whatsapp in migration 029.
+  const MULTIPLIER = 48271, OFFSET = 31415927;
+  const generated = (i: number) => `+88012${String((i * MULTIPLIER + OFFSET) % 100000000).padStart(8, "0")}`;
+  const showsButton = (ordinal: number) => ordinal % 5 < 3;
+  const digitsOnly = (e164: string) => e164.replace(/\D/g, "");
+  it("keeps the mirror in step with the migration's constants", () => {
+    expect(sql).toContain(`* ${MULTIPLIER}) + ${OFFSET}) % 100000000`);
+    expect(sql).toContain("'+88012'");
+    expect(sql).toContain("p_rank % 5 < 3");
+  });
+  it("gives all 1,454 generated profiles distinct +880 numbers in one valid format", () => {
+    const numbers = Array.from({ length: 1454 }, (_, i) => generated(i));
+    expect(new Set(numbers).size).toBe(1454);
+    numbers.forEach((n) => {
+      expect(n).toMatch(/^\+88012[0-9]{8}$/);
+      expect(n).not.toMatch(/^\+8801[3-9]/); // never an operator prefix
+      expect(n.startsWith("+1")).toBe(false);
+      expect(whatsappUrl(n)).toBe(`https://wa.me/${n.slice(1)}`);
+    });
+  });
+  it("splits 60% / 40% deterministically: 873 show the button, 581 show 'WhatsApp not available'", () => {
+    const withButton = Array.from({ length: 1454 }, (_, i) => showsButton(i)).filter(Boolean).length;
+    expect(withButton).toBe(873);
+    expect(1454 - withButton).toBe(581);
+    expect(Array.from({ length: 1454 }, (_, i) => showsButton(i))).toEqual(Array.from({ length: 1454 }, (_, i) => showsButton(i)));
+  });
+  it("builds the wa.me link from digits only, with no plus, spaces or hyphens", () => {
+    const n = generated(0);
+    expect(whatsappUrl(n)).toBe(`https://wa.me/${digitsOnly(n)}`);
+    expect(whatsappUrl(n)).toMatch(/^https:\/\/wa\.me\/[0-9]+$/);
+    expect(whatsappUrl("+880 12-34")).toBeNull();
+  });
+  it("shows the number and a working wa.me button without any verification step or claim", () => {
+    const n = generated(0);
+    render(<PlayerContact locale="en" username="a" viewer="player" contact={{ shared: true, phone: n, whatsapp: n }} t={translator("en")} />);
+    expect(screen.getByTestId("contact-number")).toHaveTextContent(formatPhoneDisplay(n));
+    expect(formatPhoneDisplay(n)).toMatch(/^\+880 12[0-9]{2}-[0-9]{6}$/);
+    const button = screen.getByTestId("whatsapp-button");
+    expect(button).toHaveAttribute("href", `https://wa.me/${digitsOnly(n)}`);
+    expect(button).toHaveAttribute("target", "_blank");
+    expect(screen.queryByText(/not shared/i)).toBeNull();
+    expect(document.body.textContent).not.toMatch(/verified|otp|demo|fake|synthetic|seeded|generated|\btest\b|sample|mock|dummy/i);
+  });
+  it("shows 'WhatsApp not available' for the remaining 40% and still shows the number, never 'Not shared'", () => {
+    const n = generated(3);
+    render(<PlayerContact locale="en" username="a" viewer="player" contact={{ shared: true, phone: n, whatsapp: null }} t={translator("en")} />);
+    expect(screen.getByTestId("whatsapp-unavailable").textContent).toBe("WhatsApp not available");
+    expect(screen.queryByTestId("whatsapp-button")).toBeNull();
+    expect(screen.getByTestId("contact-number")).toHaveTextContent(formatPhoneDisplay(n));
+    expect(screen.queryByText(/not shared/i)).toBeNull();
+  });
+  it("shows nothing to a guest, and only a Player who chose not to share shows 'Not shared'", () => {
+    const n = generated(0);
+    const { unmount } = render(<PlayerContact locale="en" username="a" viewer="guest" contact={{ shared: true, phone: n, whatsapp: n }} t={translator("en")} />);
+    expect(document.body.textContent).not.toContain(formatPhoneDisplay(n)); unmount();
+    render(<PlayerContact locale="en" username="a" viewer="player" contact={{ shared: false, phone: null, whatsapp: null }} t={translator("en")} />);
+    expect(screen.getByText(/not shared/i)).toBeInTheDocument();
+  });
+  it("uses no fake/demo/synthetic wording in either language", () => {
+    const words = /demo|fake|synthetic|seeded|generated|\btest\b|sample|mock|dummy|ডেমো|নকল|কৃত্রিম|পরীক্ষামূলক/i;
+    expect(JSON.stringify(enPlayers.contact)).not.toMatch(words);
+    expect(JSON.stringify(bnPlayers.contact)).not.toMatch(words);
+    render(<PlayerContact locale="bn" username="a" viewer="player" contact={{ shared: true, phone: generated(1), whatsapp: generated(1) }} t={translator("bn")} />);
+    expect(document.body.textContent).not.toMatch(words);
+  });
+  it("exposes no provenance or availability fields through the service", async () => {
+    rpc.mockResolvedValue({ data: { shared: true, phone: generated(0), whatsapp: generated(0), source: "project_generated", whatsapp_available: true }, error: null });
+    expect(await getCommunityPlayerContact("gen_0001")).toEqual({ shared: true, phone: generated(0), whatsapp: generated(0) });
+  });
+  it("needs no provider: a shared, displayed contact is enough for the button", async () => {
+    rpc.mockResolvedValue({ data: { shared: true, phone: generated(1), whatsapp: generated(1) }, error: null });
+    const contact = await getCommunityPlayerContact("gen_0002");
+    expect(contact?.whatsapp).toBe(generated(1));
   });
 });
 

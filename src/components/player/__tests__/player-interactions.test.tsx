@@ -140,6 +140,7 @@ describe("send invitation form", () => {
     fireEvent.click(await screen.findByText("Green Turf", {}, { timeout: 2000 }));
     expect((byLabel("Location") as HTMLInputElement).value).toBe("Road 5, Dhanmondi");
     expect(screen.getByTestId("invite-facility")).toHaveTextContent("Green Turf");
+    expect(byLabel("Turf")).toHaveValue("Green Turf");
     fireEvent.click(submitButton());
     await waitFor(() => expect(actions.sendPlayerInvitation).toHaveBeenCalledWith(expect.objectContaining({ facilityId: "44444444-4444-4444-8444-444444444444", manualVenue: "" })));
   });
@@ -163,9 +164,147 @@ describe("send invitation form", () => {
     expect((byLabel("Playing time") as HTMLInputElement).value).toBe("18:00");
     expect((byLabel("Location") as HTMLInputElement).value).toBe("Road 5, Dhanmondi");
     expect(screen.getByTestId("invite-facility")).toHaveTextContent("Green Turf");
+    expect(byLabel("Turf")).toHaveValue("Green Turf");
+    expect(byLabel("Turf")).toHaveAttribute("readonly");
     expect(screen.getByText("Details filled in from your booking at Green Turf.")).toBeInTheDocument();
     fireEvent.click(submitButton());
     await waitFor(() => expect(actions.sendPlayerInvitation).toHaveBeenCalledWith(expect.objectContaining({ bookingId: booking.bookingId, facilityId: booking.facilityId, date: tomorrow, time: "18:00", sport: "football" })));
+  });
+
+  describe("live turf autocomplete", () => {
+    // Stands in for the website's facility catalog; the form must only ever show what the search returns.
+    const catalog = [
+      { id: "a1111111-1111-4111-8111-111111111111", slug: "aa-arena", name: "Aa Arena", location: "Road 1, Dhanmondi" },
+      { id: "a2222222-2222-4222-8222-222222222222", slug: "alpha", name: "Alpha Turf", location: "Road 2, Gulshan" },
+      { id: "b3333333-3333-4333-8333-333333333333", slug: "green-area", name: "Green Area", location: "Road 3, Uttara" },
+      { id: "c4444444-4444-4444-8444-444444444444", slug: "city", name: "City Ground", location: "Road 4, Banani" },
+    ];
+    const matching = async (q: string) => {
+      const text = q.trim().toLowerCase();
+      const starts = catalog.filter((item) => item.name.toLowerCase().startsWith(text));
+      return [...starts, ...catalog.filter((item) => !starts.includes(item) && item.name.toLowerCase().includes(text))];
+    };
+    const names = () => within(screen.getByTestId("turf-suggestions")).queryAllByRole("option").map((option) => option.querySelector("span.font-semibold")?.textContent);
+    const type = (value: string) => fireEvent.change(byLabel("Turf"), { target: { value } });
+    const setup = () => { actions.searchInvitationFacilities.mockImplementation(matching); render(wrap(<SendInvitation username="target" displayName="Target" locale="en" viewer="player" sports={sports} />)); open(); };
+
+    it("labels the field Turf without an optional marker and does not require it", async () => {
+      actions.sendPlayerInvitation.mockResolvedValue({ ok: true, id: "33333333-3333-4333-8333-333333333333" });
+      setup();
+      const label = document.querySelector('label[for="invite-turf"]') as HTMLElement;
+      expect(label.textContent).toBe("Turf");
+      expect(label.textContent).not.toMatch(/optional/i);
+      fill();
+      fireEvent.click(submitButton());
+      await waitFor(() => expect(actions.sendPlayerInvitation).toHaveBeenCalledWith(expect.objectContaining({ facilityId: null, manualVenue: "" })));
+    });
+
+    it("narrows only to listed facilities as characters are typed, case-insensitively, prefix matches first", async () => {
+      setup();
+      type("A");
+      await waitFor(() => expect(names()).toEqual(["Aa Arena", "Alpha Turf", "Green Area"]));
+      expect(names()).not.toContain("City Ground");
+      expect(actions.searchInvitationFacilities).toHaveBeenLastCalledWith("A");
+      type("aa");
+      await waitFor(() => expect(names()).toEqual(["Aa Arena"]));
+      type("Aa A");
+      await waitFor(() => expect(names()).toEqual(["Aa Arena"]));
+      type("area");
+      await waitFor(() => expect(names()).toEqual(["Green Area"]));
+    });
+
+    it("shows no unrelated facilities when nothing matches", async () => {
+      setup();
+      type("zzz");
+      expect(await screen.findByText("No listed turf matches.")).toBeInTheDocument();
+      expect(names()).toEqual([]);
+    });
+
+    it("shows loading, then an error without any fallback suggestions", async () => {
+      let reject: (error: Error) => void = () => undefined;
+      actions.searchInvitationFacilities.mockImplementation(() => new Promise((_, no) => { reject = no; }));
+      render(wrap(<SendInvitation username="target" displayName="Target" locale="en" viewer="player" sports={sports} />));
+      open();
+      type("Gr");
+      expect(await screen.findByText("Searching listed turfs…")).toBeInTheDocument();
+      await waitFor(() => expect(actions.searchInvitationFacilities).toHaveBeenCalled());
+      reject(new Error("boom"));
+      expect(await screen.findByText(/Turf search is unavailable/)).toBeInTheDocument();
+      expect(names()).toEqual([]);
+    });
+
+    it("ignores a slow earlier response that arrives after a newer search", async () => {
+      const slow: { resolve: (rows: typeof catalog) => void } = { resolve: () => undefined };
+      actions.searchInvitationFacilities.mockImplementationOnce(() => new Promise((resolve) => { slow.resolve = resolve; })).mockImplementation(matching);
+      render(wrap(<SendInvitation username="target" displayName="Target" locale="en" viewer="player" sports={sports} />));
+      open();
+      type("A");
+      await waitFor(() => expect(actions.searchInvitationFacilities).toHaveBeenCalledTimes(1));
+      type("Aa");
+      await waitFor(() => expect(names()).toEqual(["Aa Arena"]));
+      slow.resolve(catalog);
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(names()).toEqual(["Aa Arena"]);
+    });
+
+    it("selecting a suggestion fills the exact name and location and keeps the facility id", async () => {
+      actions.sendPlayerInvitation.mockResolvedValue({ ok: true, id: "33333333-3333-4333-8333-333333333333" });
+      setup();
+      fill();
+      type("al");
+      fireEvent.click(await screen.findByRole("option", { name: /Alpha Turf/ }));
+      expect(byLabel("Turf")).toHaveValue("Alpha Turf");
+      expect(byLabel("Location")).toHaveValue("Road 2, Gulshan");
+      expect(screen.queryByTestId("turf-suggestions")).toBeNull();
+      fireEvent.click(submitButton());
+      await waitFor(() => expect(actions.sendPlayerInvitation).toHaveBeenCalledWith(expect.objectContaining({ facilityId: "a2222222-2222-4222-8222-222222222222", manualVenue: "" })));
+    });
+
+    it("editing the text after a selection invalidates the facility and falls back to a manual venue", async () => {
+      actions.sendPlayerInvitation.mockResolvedValue({ ok: true, id: "33333333-3333-4333-8333-333333333333" });
+      setup();
+      fill();
+      type("Aa");
+      fireEvent.click(await screen.findByRole("option", { name: /Aa Arena/ }));
+      expect(screen.getByTestId("invite-facility")).toBeInTheDocument();
+      type("Aa Arena 2");
+      expect(screen.queryByTestId("invite-facility")).toBeNull();
+      fireEvent.click(submitButton());
+      await waitFor(() => expect(actions.sendPlayerInvitation).toHaveBeenCalledWith(expect.objectContaining({ facilityId: null, manualVenue: "Aa Arena 2" })));
+    });
+
+    it("supports Arrow keys, Enter and Escape without closing the dialog", async () => {
+      setup();
+      type("A");
+      await waitFor(() => expect(names()).toHaveLength(3));
+      const input = byLabel("Turf");
+      expect(input).toHaveAttribute("role", "combobox");
+      expect(input).toHaveAttribute("aria-expanded", "true");
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      expect(input).toHaveAttribute("aria-activedescendant", "invite-turf-option-1");
+      expect(within(screen.getByTestId("turf-suggestions")).getAllByRole("option")[1]).toHaveAttribute("aria-selected", "true");
+      fireEvent.keyDown(input, { key: "ArrowUp" });
+      expect(input).toHaveAttribute("aria-activedescendant", "invite-turf-option-0");
+      fireEvent.keyDown(input, { key: "Escape" });
+      expect(screen.queryByTestId("turf-suggestions")).toBeNull();
+      expect(input).toHaveAttribute("aria-expanded", "false");
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      expect(screen.getByTestId("turf-suggestions")).toBeInTheDocument();
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      fireEvent.keyDown(input, { key: "Enter" });
+      expect(input).toHaveValue("Alpha Turf");
+      expect(screen.getByTestId("invite-facility")).toHaveTextContent("Alpha Turf");
+    });
+
+    it("closes the list when clicking outside", async () => {
+      setup();
+      type("A");
+      await waitFor(() => expect(names()).toHaveLength(3));
+      fireEvent.mouseDown(byLabel("Message"));
+      expect(screen.queryByTestId("turf-suggestions")).toBeNull();
+    });
   });
 
   it("starts empty without a booking and hides the form for one's own profile", () => {

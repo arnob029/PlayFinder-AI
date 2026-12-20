@@ -15,13 +15,13 @@ export function normalizePhone(input: string | null | undefined): string | null 
 
 /** Readable international format. Bangladesh mobiles: +880 1XXX-XXXXXX; other numbers: grouped by country code. */
 export function formatPhoneDisplay(e164: string): string {
-  const bd = /^\+880(1[3-9]\d{2})(\d{6})$/.exec(e164);
+  const bd = /^\+880(1[0-9]\d{2})(\d{6})$/.exec(e164);
   if (bd) return `+880 ${bd[1]}-${bd[2]}`;
   const other = /^\+(\d{1,3})(\d+)$/.exec(e164);
   return other ? `+${other[1]} ${other[2]}` : e164;
 }
 
-/** Direct chat link for a verified number. Returns null for anything that is not a normalised international number. */
+/** Direct chat link for a number offered for WhatsApp (provider-verified, or shown by the project's display setting; this is not proof that a WhatsApp account exists). Returns null for anything that is not a normalised international number. */
 export function whatsappUrl(e164: string | null | undefined): string | null {
   return e164 && /^\+[1-9][0-9]{7,14}$/.test(e164) ? `https://wa.me/${e164.slice(1)}` : null;
 }

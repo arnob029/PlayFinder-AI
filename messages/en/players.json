@@ -166,6 +166,8 @@
     "turf_manual": "Venue name (not listed)",
     "turf_selected": "Listed turf: {name}",
     "turf_clear": "Clear turf",
+    "turf_loading": "Searching listed turfs…",
+    "turf_error": "Turf search is unavailable right now. You can still type a venue name.",
     "turf_none": "No listed turf matches.",
     "booking_notice": "Details filled in from your booking at {name}.",
     "message": "Message (optional)",

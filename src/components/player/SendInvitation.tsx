@@ -33,13 +33,29 @@ export function SendInvitation({ username, displayName, locale, viewer, sports, 
   const [time, setTime] = React.useState(booking?.playTime ?? "");
   const [location, setLocation] = React.useState(booking?.location ?? "");
   const [facility, setFacility] = React.useState<{ id: string; name: string } | null>(booking ? { id: booking.facilityId, name: booking.facilityName } : null);
-  const [venueText, setVenueText] = React.useState("");
+  const [venueText, setVenueText] = React.useState(booking?.facilityName ?? "");
   const [suggestions, setSuggestions] = React.useState<FacilitySuggestion[] | null>(null);
+  const [listOpen, setListOpen] = React.useState(false);
+  const [searching, setSearching] = React.useState(false);
+  const [searchFailed, setSearchFailed] = React.useState(false);
+  const [active, setActive] = React.useState(-1);
+  const turfBox = React.useRef<HTMLDivElement | null>(null);
+  const searchId = React.useRef(0);
   const [message, setMessage] = React.useState("");
   const [state, setState] = React.useState<"idle" | "pending" | "sent" | "failed" | "rate">("idle");
   const [fieldError, setFieldError] = React.useState<InvitationField | null>(null);
   const submitting = React.useRef(false);
   const search = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Clicking anywhere outside the turf field closes the suggestion list.
+  React.useEffect(() => {
+    function onPointerDown(event: MouseEvent | TouchEvent) {
+      if (turfBox.current && !turfBox.current.contains(event.target as Node)) setListOpen(false);
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("touchstart", onPointerDown);
+    return () => { document.removeEventListener("mousedown", onPointerDown); document.removeEventListener("touchstart", onPointerDown); if (search.current) clearTimeout(search.current); };
+  }, []);
 
   if (viewer === "self") return null;
   if (viewer === "guest") return (
@@ -54,16 +70,52 @@ export function SendInvitation({ username, displayName, locale, viewer, sports, 
 
   function onVenueInput(value: string) {
     setVenueText(value);
+    // Editing the text drops any earlier selection: the typed text is then a manual venue until a suggestion is chosen.
+    if (facility && !locked) setFacility(null);
+    setFieldError(null);
+    setActive(-1);
     if (search.current) clearTimeout(search.current);
-    if (value.trim().length < 2) { setSuggestions(null); return; }
-    search.current = setTimeout(() => { searchInvitationFacilities(value).then(setSuggestions).catch(() => setSuggestions([])); }, 250);
+    const id = ++searchId.current;
+    if (value.trim().length < 1) { setSuggestions(null); setSearching(false); setSearchFailed(false); setListOpen(false); return; }
+    setListOpen(true);
+    setSearching(true);
+    setSearchFailed(false);
+    search.current = setTimeout(() => {
+      searchInvitationFacilities(value)
+        .then((rows) => { if (id === searchId.current) { setSuggestions(rows); setSearching(false); } })
+        .catch(() => { if (id === searchId.current) { setSuggestions(null); setSearching(false); setSearchFailed(true); } });
+    }, 150);
   }
 
   function chooseFacility(item: FacilitySuggestion) {
+    searchId.current += 1;
+    if (search.current) clearTimeout(search.current);
     setFacility({ id: item.id, name: item.name });
     setLocation(item.location);
-    setVenueText("");
+    setVenueText(item.name);
     setSuggestions(null);
+    setSearching(false);
+    setListOpen(false);
+    setActive(-1);
+  }
+
+  function onVenueKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    const count = suggestions?.length ?? 0;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      if (!count) return;
+      event.preventDefault();
+      setListOpen(true);
+      setActive((current) => event.key === "ArrowDown" ? (current + 1) % count : (current <= 0 ? count - 1 : current - 1));
+    } else if (event.key === "Enter" && listOpen && suggestions && active >= 0 && suggestions[active]) {
+      event.preventDefault();
+      chooseFacility(suggestions[active]);
+    } else if (event.key === "Escape" && listOpen) {
+      // Close only the suggestions; the dialog itself stays open.
+      event.preventDefault();
+      event.stopPropagation();
+      setListOpen(false);
+      setActive(-1);
+    }
   }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -126,24 +178,33 @@ export function SendInvitation({ username, displayName, locale, viewer, sports, 
               {errorFor("location")}
             </div>
             <div>
-              <label htmlFor="invite-turf" className="mb-1.5 block text-sm font-medium">{t("turf")} <span className="font-normal text-text-secondary">({t("optional")})</span></label>
-              {facility ? (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-border-strong p-3 text-sm" data-testid="invite-facility">
-                  <span>{t("turf_selected", { name: facility.name })}</span>
-                  {!locked && <button type="button" onClick={() => setFacility(null)} className="font-semibold text-brand-primary hover:underline">{t("turf_clear")}</button>}
-                </div>
-              ) : (
-                <>
-                  <input id="invite-turf" type="search" value={venueText} maxLength={120} placeholder={t("turf_search")} onChange={(event) => onVenueInput(event.target.value)} className={fieldClass} autoComplete="off" />
-                  <p className="mt-1 text-xs text-text-secondary">{t("turf_hint")}</p>
-                  {suggestions && (suggestions.length === 0
-                    ? <p className="mt-1 text-sm text-text-secondary">{t("turf_none")}</p>
-                    : <ul className="mt-1 divide-y divide-border-subtle rounded-sm border border-border-subtle">{suggestions.map((item) => (
-                        <li key={item.id}><button type="button" onClick={() => chooseFacility(item)} className="w-full px-3 py-2 text-left text-sm hover:bg-bg-canvas"><span className="font-semibold">{item.name}</span> <span className="text-text-secondary">· {item.location}</span></button></li>
-                      ))}</ul>)}
-                  {errorFor("venue")}
-                </>
-              )}
+              <label htmlFor="invite-turf" className="mb-1.5 block text-sm font-medium">{t("turf")}</label>
+              <div ref={turfBox} className="relative">
+                <input id="invite-turf" type="text" role="combobox" aria-autocomplete="list" aria-expanded={listOpen} aria-controls="invite-turf-list"
+                  aria-activedescendant={listOpen && active >= 0 ? `invite-turf-option-${active}` : undefined}
+                  value={venueText} maxLength={120} placeholder={t("turf_search")} readOnly={locked}
+                  onChange={(event) => onVenueInput(event.target.value)} onKeyDown={onVenueKeyDown}
+                  onFocus={() => { if (suggestions && venueText.trim() && !facility) setListOpen(true); }}
+                  className={fieldClass} autoComplete="off" />
+                {listOpen && !locked && (
+                  <div id="invite-turf-list" role="listbox" aria-label={t("turf_search")} className="mt-1 max-h-60 overflow-auto rounded-md border border-border-subtle bg-bg-surface shadow-md" data-testid="turf-suggestions">
+                    {searching && <p role="status" className="px-3 py-2 text-sm text-text-secondary">{t("turf_loading")}</p>}
+                    {!searching && searchFailed && <p role="status" className="px-3 py-2 text-sm text-status-error-text">{t("turf_error")}</p>}
+                    {!searching && !searchFailed && suggestions && suggestions.length === 0 && <p role="status" className="px-3 py-2 text-sm text-text-secondary">{t("turf_none")}</p>}
+                    {!searching && !searchFailed && suggestions?.map((item, index) => (
+                      <div key={item.id} id={`invite-turf-option-${index}`} role="option" aria-selected={index === active} data-facility-id={item.id}
+                        onMouseDown={(event) => event.preventDefault()} onClick={() => chooseFacility(item)} onMouseEnter={() => setActive(index)}
+                        className={`cursor-pointer px-3 py-2 text-sm ${index === active ? "bg-brand-primary-subtle" : "hover:bg-bg-canvas"}`}>
+                        <span className="font-semibold">{item.name}</span> <span className="text-text-secondary">· {item.location}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {facility
+                ? <p className="mt-1 text-xs font-medium text-brand-primary" data-testid="invite-facility">{t("turf_selected", { name: facility.name })}</p>
+                : <p className="mt-1 text-xs text-text-secondary">{t("turf_hint")}</p>}
+              {errorFor("venue")}
             </div>
             <div>
               <label htmlFor="invite-message" className="mb-1.5 block text-sm font-medium">{t("message")}</label>
