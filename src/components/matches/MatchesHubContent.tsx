@@ -200,10 +200,10 @@ export function MatchesHubContent() {
               role="tab"
               aria-selected={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex min-h-[40px] items-center gap-2 rounded-sm px-4 text-sm font-medium transition-colors ${
+              className={`inline-flex min-h-[40px] items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors ${
                 activeTab === tab.id
-                  ? "bg-brand-primary text-white"
-                  : "bg-bg-surface text-text-primary hover:bg-bg-surface-muted"
+                  ? "bg-brand-primary text-white shadow-xs"
+                  : "border border-border-subtle bg-bg-surface text-text-primary hover:bg-bg-surface-muted"
               }`}
             >
               <span>{tab.label}</span>

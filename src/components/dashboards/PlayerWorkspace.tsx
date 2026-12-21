@@ -3,6 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { DashboardLayout } from "@/components/navigation/DashboardLayout";
 import { SportsHero } from "@/components/ui/SportsHero";
+import { SiteImage } from "@/components/ui/SiteImage";
+import { SITE_IMAGES } from "@/lib/assets/site-images";
 import { getAccountSession } from "@/lib/auth/account-session";
 import { getAccountBookings } from "@/lib/data/services/account-bookings";
 import { isFixtureMode } from "@/lib/supabase/config";
@@ -33,9 +35,9 @@ export async function PlayerWorkspace({ locale, section = "overview" }: { locale
   const label = section === "profile" ? "my_profile" : section;
   return <DashboardLayout connected>
     <div className="space-y-6">
-      <SportsHero eyebrow={`PlayFinder AI / ${t(`sidebar.${label}`)}`} title={section === "overview" ? t("design.welcome", { name: session.displayName ?? "" }) : t(`sidebar.${label}`)}
+      <SportsHero image={section === "overview" ? SITE_IMAGES.playerWelcome : undefined} eyebrow={`PlayFinder AI / ${t(`sidebar.${label}`)}`} title={section === "overview" ? t("design.welcome", { name: session.displayName ?? "" }) : t(`sidebar.${label}`)}
         description={t(section === "overview" ? "design.subtitle" : "design.section_subtitle")}>
-        <Link className="sports-action" href={`/${locale}/discover`}>{t("design.find_venue")} <span className="ml-3" aria-hidden="true">↗</span></Link>
+        <Link className="sports-action" href={`/${locale}/discover`}>{t("design.find_venue")} <span className="ml-3" aria-hidden="true">↗︎</span></Link>
         {section === "overview" && <Link className="inline-flex min-h-11 items-center rounded-lg border border-white/30 px-4 text-sm font-semibold text-white hover:bg-white/10" href={`/${locale}/dashboard/profile`}>{t("design.edit_sports")}</Link>}
       </SportsHero>
       {section === "overview" && <>
@@ -43,7 +45,7 @@ export async function PlayerWorkspace({ locale, section = "overview" }: { locale
           {[{ label: "bookings", value: bookings?.length }, { label: "matches", value: undefined }, { label: "notifications", value: undefined }].map((item) =>
             <Link key={item.label} href={`/${locale}/dashboard/${item.label}`} className="rounded-2xl border border-border-subtle bg-bg-surface p-5 hover:border-brand-primary">
               <span className="text-sm text-text-secondary">{t(`sidebar.${item.label}`)}</span>
-              <p className="mt-3 text-3xl font-bold tabular-nums text-brand-primary">{item.value === undefined ? "↗" : new Intl.NumberFormat(locale).format(item.value)}</p>
+              <p className="mt-3 text-3xl font-bold tabular-nums text-brand-primary">{item.value === undefined ? "↗︎" : new Intl.NumberFormat(locale).format(item.value)}</p>
               <p className="mt-2 text-sm text-text-secondary">{t("design.open_section")}</p>
             </Link>)}
         </div>
@@ -64,11 +66,17 @@ export async function PlayerWorkspace({ locale, section = "overview" }: { locale
       {section === "notifications" && <ConnectedCommunityNotifications locale={locale} />}
       {section === "settings" && <PersonalAccountSettings name={session.displayName ?? ""} avatarUrl={avatarUrl} username={session.username} />}
       {section === "profile" && <section className="rounded-2xl border border-border-subtle bg-bg-surface p-6"><h2 className="text-h2">{t("sections.profile")}</h2><ConnectedPlayerPreferences locale={locale} />
-        {session.username && <Link className="mt-5 inline-flex min-h-11 items-center font-semibold text-brand-primary hover:underline" href={`/${locale}/players/${encodeURIComponent(session.username)}`}>{t("sidebar.my_profile")} ↗</Link>}
+        {session.username && <Link className="mt-5 inline-flex min-h-11 items-center font-semibold text-brand-primary hover:underline" href={`/${locale}/players/${encodeURIComponent(session.username)}`}>{t("sidebar.my_profile")} ↗︎</Link>}
       </section>}
       {section === "matches" && <><PlayerInvitationsInbox locale={locale} /><ConnectedInvitations locale={locale} /><PlayerMatchCards locale={locale} /></>}
       {section === "profile" && <section className="rounded-2xl border border-border-subtle bg-bg-surface p-6"><PlayerContactForm initial={await getMyPlayerContact().catch(() => null)} /></section>}
-      {section === "favourites" && <p role="status">{t("design.favourites_unavailable")}</p>}
+      {section === "favourites" && <section className="flex flex-col items-center gap-4 rounded-2xl border border-border-subtle bg-bg-surface p-10 text-center shadow-sm">
+        <span aria-hidden="true" className="relative block size-40 overflow-hidden rounded-2xl bg-brand-accent-subtle">
+          <SiteImage src={SITE_IMAGES.favourites} sizes="160px" />
+        </span>
+        <p role="status" className="max-w-md text-text-secondary">{t("design.favourites_unavailable")}</p>
+        <Link className="sports-action rounded-full" href={`/${locale}/discover`}>{t("design.find_venue")}</Link>
+      </section>}
     </div>
   </DashboardLayout>;
 }

@@ -8,6 +8,8 @@ import { formatDateTime, formatBdtFromPaisa } from "@/lib/i18n/formatters";
 import type { AccountBooking } from "@/lib/data/services/account-bookings";
 import { changeAccountBookingStatus } from "@/lib/data/services/booking-actions";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { SiteImage } from "@/components/ui/SiteImage";
+import { GENERIC_TURF_IMAGES, pickGeneric } from "@/lib/assets/site-images";
 
 function BookingActions({ booking, role }: { booking: AccountBooking; role: "player" | "owner" | "super_admin" }) {
   const t = useTranslations("facility.booking");
@@ -45,7 +47,10 @@ export function AccountBookingList({ rows, role }: {
     <ul className="mt-4 divide-y divide-border-subtle">
       {rows.map((booking) => (
         <li key={booking.bookingId} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-          <div>
+          <span className="relative hidden size-14 shrink-0 overflow-hidden rounded-lg sm:block" title={t("illustrative_image")}>
+            <SiteImage src={pickGeneric(GENERIC_TURF_IMAGES, booking.facilitySlug ?? booking.bookingId)} sizes="56px" />
+          </span>
+          <div className="min-w-0 flex-1">
             {booking.facilitySlug ? (
               <Link href={`/${locale}/facilities/${encodeURIComponent(booking.facilitySlug)}`} className="font-semibold text-text-primary hover:underline">
                 {booking.facilityName}

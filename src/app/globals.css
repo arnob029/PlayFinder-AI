@@ -284,14 +284,16 @@ h6 {
   color: #174c3c; font-size: 1.15rem; font-weight: 800; border: 3px solid white;
 }
 .player-initials-large { width: 96px; height: 96px; border-radius: 28px; font-size: 2rem; }
-.athlete-card { border-radius: 1rem; overflow: hidden; box-shadow: 0 4px 16px #174c3c08; }
+.athlete-card { border-radius: 1.25rem; overflow: hidden; box-shadow: 0 4px 16px #174c3c08; }
 .athlete-card::before { content: ""; display: block; height: 5px; background: #b7d86a; margin: -1rem -1rem 1.25rem; }
 .athlete-card:hover { border-color: #8fa98b; }
 .auth-story { background: #ebf0e7; border-radius: 1.25rem 1.25rem 0 0; }
 .auth-story .sports-hero { min-height: 260px; }
+@media (min-width: 1024px) { .auth-story { display: flex; flex-direction: column; } .auth-story .sports-hero { flex: 1; } }
 .auth-form-panel { padding: clamp(1.5rem, 4vw, 3rem); background: white; border: 1px solid #dce1da; border-radius: 0 0 1.25rem 1.25rem; }
 .auth-form-panel input { min-height: 48px; border-radius: .65rem; background: #fafbf8; }
-.auth-form-panel button[type=submit] { border-radius: .65rem; min-height: 48px; }
+.auth-form-panel button[type=submit] { border-radius: 9999px; min-height: 48px; background: #b7d86a; color: #174c3c; font-weight: 700; }
+.auth-form-panel button[type=submit]:hover:not(:disabled) { background: #c9e895; }
 .auth-form-panel button:disabled { cursor: wait; opacity: .6; }
 .sports-dashboard { max-width: 1600px; margin-inline: auto; }
 .sports-dashboard main > div > section { border-radius: 1rem; }
@@ -305,3 +307,23 @@ h6 {
   .auth-story .sports-hero { min-height: 400px; border-radius: 1.25rem 0 0 0; }
   .auth-form-panel { border-radius: 0 1.25rem 1.25rem 0; }
 }
+
+/* Reference redesign: dashboard form controls (visual only; no behavior). */
+.sports-dashboard main input:not([type=checkbox]):not([type=radio]):not([type=range]),
+.sports-dashboard main select,
+.sports-dashboard main textarea { border-radius: .65rem; background-color: #fafbf8; }
+.sports-dashboard main form button[type=submit]:not([class*="status-error"]):not([class*="red"]):not([class*="border-"]) {
+  border-radius: 9999px; background: #b7d86a; color: #174c3c; font-weight: 700;
+}
+.sports-dashboard main form button[type=submit]:not([class*="status-error"]):not([class*="red"]):not([class*="border-"]):hover:not(:disabled) { background: #c9e895; }
+
+/* Opt-in lime pill primary action for redesigned forms and cards. */
+.lime-submit button[type=submit]:not([class*="status-error"]):not([class*="red"]) { border-radius: 9999px; background: #b7d86a; color: #174c3c; font-weight: 700; }
+.lime-submit button[type=submit]:hover:not(:disabled) { background: #c9e895; }
+.lime-submit input:not([type=checkbox]):not([type=radio]), .lime-submit select, .lime-submit textarea { border-radius: .65rem; background-color: #fafbf8; }
+
+/* Auth state screens (verify, verified, reset): centered card on a soft pitch backdrop. */
+.auth-state-bg { display: block; min-height: 60vh; background: linear-gradient(rgba(247, 248, 245, .86), rgba(247, 248, 245, .92)), url("/images/auth/auth-blurred-turf-background.jpg") center / cover no-repeat, #eef3ea; }
+.auth-state-card h1 { text-align: center; }
+.auth-state-card button[type=submit], .auth-state-card form button:not([type]), .auth-state-card a[class*="bg-brand-primary"] { border-radius: 9999px; background: #b7d86a; color: #174c3c; font-weight: 700; min-height: 48px; }
+.auth-state-card input { min-height: 48px; border-radius: .65rem; background: #fafbf8; }

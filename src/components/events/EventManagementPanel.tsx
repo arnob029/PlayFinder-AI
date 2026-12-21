@@ -2,6 +2,8 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { SiteImage, IllustrativeBadge } from "@/components/ui/SiteImage";
+import { GENERIC_EVENT_IMAGES, pickGeneric } from "@/lib/assets/site-images";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
@@ -46,9 +48,14 @@ function OwnerEventForm({ facilities, locale }: { facilities: FacilityOption[]; 
 
 function ManageEvent({ event, locale, admin }: { event: ManagedEvent; locale: AppLocale; admin: boolean }) {
   const t = useTranslations("matches.event_management");
+  const tCommon = useTranslations("common");
   const [status, submit, pending] = useActionState(manageCommunityEvent.bind(null, locale), "idle");
   return (
-    <li className="space-y-2 break-words rounded-md border border-border-subtle p-4">
+    <li className="space-y-2 overflow-hidden break-words rounded-xl border border-border-subtle p-4">
+      <div className="relative -mx-4 -mt-4 mb-2 h-32 overflow-hidden">
+        <SiteImage src={pickGeneric(GENERIC_EVENT_IMAGES, event.id)} sizes="(min-width: 768px) 50vw, 100vw" />
+        <IllustrativeBadge label={tCommon("illustrative_image")} />
+      </div>
       <h3 className="text-h3">{event.title}</h3>
       <p className="whitespace-pre-wrap">{event.description}</p>
       <p>{event.facility_name} · {t(event.status === "Pending" ? "pending" : "active")}</p>

@@ -18,7 +18,7 @@ export interface ButtonProps
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-brand-primary text-text-inverse hover:bg-brand-primary-hover border border-transparent",
+    "bg-brand-accent text-brand-primary font-semibold hover:brightness-95 border border-transparent",
   secondary:
     "bg-bg-surface text-brand-primary border border-brand-primary hover:bg-brand-primary-subtle",
   accent:
@@ -52,7 +52,7 @@ export function Button({
       type={type}
       disabled={isDisabled}
       aria-busy={isLoading || undefined}
-      className={`inline-flex items-center justify-center gap-2 rounded-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`.trim()}
+      className={`inline-flex items-center justify-center gap-2 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 rounded-full ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`.trim()}
       {...props}
     >
       {isLoading ? (

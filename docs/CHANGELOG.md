@@ -5,6 +5,12 @@ All meaningful project changes are recorded here in reverse chronological order.
 **Format:**
 
 ```
+## 2026-12-22 — Pre-commit regression and integrity audit (no code changes)
+- **What changed:** Audit only. Verified no changes to `services/`, `supabase/`, `src/app/api`, `src/lib/supabase`, data services or package files (only `mock-session.ts` display name changed). Model artifacts byte-identical to HEAD; model service smoke test (health, key rejection, two predictions) passed; tsc, eslint, 612 Vitest tests and `next build` passed; fixture-mode sweep of 21 routes x EN/BN x 3 viewports found no overflow, broken images, console errors or banned wording.
+- **Why:** Required before commit approval.
+- **Affected documents/modules:** None in code; docs only.
+- **Status:** Pending commit approval.
+
 ## [Date] — Change Summary
 - **What changed:** Description of the change.
 - **Why:** Reason for the change.
@@ -13,6 +19,31 @@ All meaningful project changes are recorded here in reverse chronological order.
 ```
 
 ---
+
+## 2026-12-22 — Wording cleanup, fixture-mode tests, image delivery check
+- **What changed:** user-facing Preview/Demo/Mock/Synthetic wording removed from EN/BN messages and from fixture data (organizer, player, owner, facility names, descriptions, venue text); new catalog test fails if such wording returns. Register/Login hero fills the panel height. New fixture-mode tests cover Mark all read, single mark-read, Match Details join request, confirmed-participant view, guest view and organizer controls.
+- **Checked:** `.env.local` Supabase URL identifies the staging project (not production); `next/image` already serves the images as responsive WebP (about 80-90% smaller than the 23 MB sources), so the source files were left unchanged.
+- **Status:** Pending owner review; nothing committed or pushed.
+
+## 2026-12-21 — High-resolution image package integrated; fixture Match Details restyled; Bengali terminology pass
+- **What changed:** `playfinder-assets.zip` (38 standalone images, all dimensions/sizes/SHA-256 matched to its `asset-manifest.csv`; no avatar images) copied unchanged to `public/images/`. Used for: home hero and community banner, About, Login/Register panels, auth-state backdrop, 404 illustration, player profile and match covers, player dashboard welcome, Favourites illustration, Events cards, owner facility/event cards. Facilities, events and bookings without their own photo show generic turf imagery with a visible "Illustrative image" badge (EN/BN); real uploaded photos still take precedence; avatar logic untouched. Fixture-mode Match Details restyled to match the connected page. 26 restored Bengali strings harmonised (ফ্যাসিলিটি, উপলব্ধতা, লগ ইন).
+- **Verified (local disposable stack):** real recommendation scoring through the existing model service (8 eligible players scored and ranked); notification individual mark-read persisted after refresh (player, owner, admin); bulk mark-all-read exists only in fixture mode and was not browser-reachable. tsc, ESLint (0 errors), Vitest, build pass.
+- **Status:** Pending owner review; nothing committed or pushed.
+
+## 2026-12-21 — UI redesign pass 3 (Match Details, Matches list, Player Directory) and local workflow verification
+- **What changed:** Matches list: hero heading, rounded filter card, status/skill chips and a View Match button per card. Match Details: hero (sport, status, location, time window), detail tiles, rounded venue / invitation / join-request cards. Player Directory: rounded filter card, pill pagination, hover state on cards. Class/markup changes only; no routes, data calls or translation keys added.
+- **Verification (disposable local Docker stack, never staging/production):** screenshots of Verify Email, Email Verified, Reset Password, Error boundary, Favourites, Facility Details, Create Match, Matches, Match Details, Players (EN/BN, desktop/mobile) with no overflow or JS errors; email verification suite 57/57; password reset end-to-end (request, emailed link, new password, login, link reuse refused); owner booking confirm/reject; owner business-profile and personal-details saves; admin suspend/reactivate; notifications page; recommendations form and empty-result path. tsc, ESLint (0 errors), Vitest 593/593 and `next build` pass.
+- **Not verified / limits:** the Frontend Design plugin is not installed in this environment (only listed in the plugin directory cache) so it could not be invoked; recommendation scoring and notification read-state were not exercised (no availability / notification data seeded); fixture-mode Match Details (`MatchDetailPageContent`) not restyled; Bengali strings need native-speaker review.
+- **Status:** Pending owner review; nothing committed or pushed.
+
+## 2026-12-21 — Migration 029 applied to staging; generated-player contacts provisioned; UI redesign started (shell only)
+- **What changed:** (1) Migration 029 (SHA-256 54608eb2…08f8) applied to staging `buoijjanorijrzdrpkcc` (ledger 001–029) and the committed provisioning script run in commit mode: 1,454 generated-player contact rows, 873 with the WhatsApp button and 581 without, all distinct `+88012…` numbers; re-run was a no-op; lookup RPC exposes only shared/phone/whatsapp. Production untouched. (2) UI redesign step 1: global header, language switcher and footer restyled to the dark-forest/lime reference direction (class changes only, behavior unchanged).
+- **Why:** Owner-approved staging rollout; owner-supplied UI references.
+- **Redesign step 2 (visual only):** footer preview notice removed (and its translation keys); home hero search form (submits to the existing Discover `search` parameter); Discover results as photo-top cards in a 3-column grid; pill Matches tabs; lime pill auth and dashboard submit buttons; rounded dashboard fields; text-presentation arrow glyphs. Verified: tsc, ESLint (0 errors), 568 tests, production build, and a local-stack browser sweep (198 authenticated page loads across Player/Owner/Admin, EN+BN, desktop/tablet/mobile: no overflow, scrolling works, no JS errors).
+- **Redesign step 3 (visual only, plus translation repair):** Player Profile banner (avatar beside name via `SportsHero` `media` slot), Facility Details (rounded cards, pill duration chips, lime booking button), Create Match and Events (hero + card styling), Favourites empty-state card, centered icon cards for Verify Email / Email Verified / Reset Password (`AuthStateFrame`), redesigned 404 (also for unmatched URLs via root `not-found`) and Error pages, shared `Button` primary = lime pill. **Bengali defect fixed:** 170 Bengali strings in `admin`, `auth`, `common`, `dashboard`, `discover`, `owner`, `players` catalogs were literal `?` characters since the first commit (live site showed them); restored from the English source, plus two corrupted English ellipses; `<html lang>` now follows the locale. New regression tests: catalog key parity and no-placeholder check, `AuthStateFrame`, `HtmlLangSync`. Verified on a disposable local Supabase stack: home search, Discover filters, facility navigation, booking, directory/profile, contact/WhatsApp link, contact validation and save, match creation, invitation modal with turf autocomplete, auth validation, language switching, owner facility submission and slot publishing, admin inquiry status, facility activation and event publishing, and event enrollment.
+- **Blocker recorded:** `playfinder-source-crops.zip` contains tiny screenshot crops, not the production images listed in `playfinder-asset-manifest.csv`; `playfinder-assets.zip` was not found. No images were imported.
+- **Affected documents/modules:** `GlobalHeader.tsx`, `LanguageSwitcher.tsx`, `Footer.tsx`, staging database (029 + data).
+- **Status:** Approved (rollout); redesign in progress.
 
 ## 2026-12-21 — Generated Player contacts and WhatsApp display setting (migration 029 prepared, NOT applied)
 

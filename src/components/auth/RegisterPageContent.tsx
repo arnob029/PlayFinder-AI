@@ -10,6 +10,7 @@ import { checkRegistrationUsername, registerAccount, type RegistrationUsernameCh
 import { rememberPendingVerification } from "@/lib/auth/pending-verification";
 import { useMockAuth } from "@/lib/auth/MockAuthContext";
 import { AuthFrame } from "./AuthFrame";
+import { SITE_IMAGES } from "@/lib/assets/site-images";
 import { PasswordStrength } from "./PasswordStrength";
 import { announceAuthSuccess } from "./AuthNotice";
 import { safeReturnPath } from "@/lib/auth/return-path";
@@ -103,7 +104,7 @@ export function RegisterPageContent() {
   }
 
   return (
-    <AuthFrame>
+    <AuthFrame image={SITE_IMAGES.registerPanel}>
       <div className="mx-auto w-full max-w-md">
         <h1 className="text-h1 text-text-primary">
           {t("register.page_title")}

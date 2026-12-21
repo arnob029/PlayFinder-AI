@@ -6,13 +6,15 @@
     "badge": "বাংলাদেশের স্পোর্টস কমিউনিটি",
     "hero_title": "আপনার খেলা, আপনার মাঠ, আপনার কমিউনিটি",
     "hero_description": "বাংলাদেশজুড়ে কাছের স্পোর্টস ফ্যাসিলিটি খুঁজুন, টার্ফ স্লট বুক করুন এবং উপযুক্ত খেলার সাথী খুঁজে নিন।",
+    "search_label": "ফ্যাসিলিটি খুঁজুন",
+    "search_placeholder": "টার্ফ, এলাকা বা খেলা দিয়ে খুঁজুন",
+    "search_button": "মাঠ খুঁজুন",
     "find_turf_cta": "টার্ফ খুঁজুন",
     "find_player_cta": "খেলোয়াড় খুঁজুন",
     "search_sport": "খেলার ধরন",
     "search_all_sports": "সব খেলা",
     "search_location": "এলাকা বা জেলা",
     "search_location_placeholder": "ধানমন্ডি, মিরপুর, ঢাকা...",
-    "search_button": "মাঠ খুঁজুন",
     "hero_card_title": "একসাথে খেলুন",
     "hero_card_subtitle": "খুঁজুন · বুক করুন · খেলুন",
     "hero_panel_badge": "স্মার্ট ম্যাচ ও টার্ফ প্ল্যাটফর্ম",
@@ -78,15 +80,15 @@
     "contact_role": "আপনার ভূমিকা",
     "contact_message": "বার্তা",
     "contact_submit": "বার্তা পাঠান",
-    "contact_success": "????? ?????? ??????? ???? ???? ??????? ??? ???????",
+    "contact_success": "আপনার বার্তা প্রশাসন দলের জন্য সংরক্ষিত হয়েছে।",
     "final_cta_title": "মাঠে নামতে প্রস্তুত?",
     "final_cta_desc": "বাংলাদেশজুড়ে উপলব্ধ টার্ফ খুঁজুন অথবা আপনার পরবর্তী ম্যাচের জন্য খেলোয়াড়দের সাথে যুক্ত হোন।",
-    "demo_label": "প্রিভিউ",
+    "demo_label": "তালিকাভুক্ত",
     "sport_basketball_desc": "ইনডোর ও আউটডোর বাস্কেটবল কোর্ট খুঁজুন।",
     "contact_error": "বার্তাটি পাঠানো যায়নি। পরে আবার চেষ্টা করুন।",
     "contact_sending": "পাঠানো হচ্ছে…",
-    "contact_subject": "?????",
-    "contact_phone": "??? (??????)"
+    "contact_subject": "বিষয়",
+    "contact_phone": "ফোন (ঐচ্ছিক)"
   },
   "about": {
     "badge": "আমাদের গল্প",
@@ -192,8 +194,7 @@
   "footer": {
     "tagline": "বাংলাদেশে খেলার মাঠ খুঁজুন, টার্ফ স্লট বুক করুন এবং খেলার সাথী পান।",
     "navigation_heading": "অন্বেষণ করুন",
-    "copyright": "PlayFinder AI — স্পোর্টস ফ্যাসিলিটি ও কমিউনিটি প্ল্যাটফর্ম",
-    "demo_notice": "প্রিভিউ সেশন। তথ্য শুধু এই ট্যাবে থাকে।"
+    "copyright": "PlayFinder AI — স্পোর্টস ফ্যাসিলিটি ও কমিউনিটি প্ল্যাটফর্ম"
   },
   "breadcrumb": {
     "home": "হোম",
@@ -227,5 +228,6 @@
   "section_unavailable": "এই বিভাগটি বর্তমানে উপলভ্য নয়।",
   "error_generic": "কিছু একটা সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
   "empty_generic": "কোনো ফলাফল পাওয়া যায়নি।",
-  "shell_placeholder_subtitle": "দ্বিভাষিক ভিত্তি (ইংরেজি ও বাংলা)"
+  "shell_placeholder_subtitle": "দ্বিভাষিক ভিত্তি (ইংরেজি ও বাংলা)",
+  "illustrative_image": "প্রতীকী ছবি"
 }

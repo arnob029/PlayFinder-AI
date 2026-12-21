@@ -680,13 +680,12 @@ describe("Breadcrumbs & Footer", () => {
     expect(current.getAttribute("aria-current")).toBe("page");
   });
 
-  it("renders Footer with brand, nav links, and demo notice in en and bn", () => {
+  it("renders Footer with brand and nav links, and no preview/demo notice, in en and bn", () => {
     const { unmount } = renderWithAuth(<Footer />, { locale: "en" });
     expect(screen.getByRole("contentinfo")).toBeTruthy();
     expect(screen.getByText("PlayFinder AI")).toBeTruthy();
-    expect(
-      screen.getByText("UI-only mock session & synthetic data demonstration."),
-    ).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Discover" })).toBeTruthy();
+    expect(screen.queryByText(/demonstration|preview session|mock/i)).toBeNull();
     unmount();
 
     renderWithAuth(<Footer />, { locale: "bn" });

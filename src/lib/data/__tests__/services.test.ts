@@ -297,7 +297,7 @@ describe("M4 Match Discovery & Tiered Privacy / Review Eligibility", () => {
       role: "player",
       userId: "mock-user-player-2",
       username: "mock_player_two",
-      displayName: "Mock Player Two",
+      displayName: "Player Two",
       isMockSession: true,
     };
     const tier2Joined = await mockMatchService.getMatchDetail(
@@ -332,7 +332,7 @@ describe("M4 Match Discovery & Tiered Privacy / Review Eligibility", () => {
       role: "player",
       userId: "mock-user-organizer-1",
       username: "mock_organizer",
-      displayName: "Mock Organizer",
+      displayName: "Match Organizer",
       isMockSession: true,
     };
     const tier3Organizer = await mockMatchService.getMatchDetail(

@@ -12,10 +12,10 @@ export default function LocaleErrorPage({
   const tCommon = useTranslations("common");
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-lg flex-col items-center justify-center p-6 text-center">
+    <main className="auth-state-bg flex items-center justify-center px-4 py-16 text-center">
       <div
         role="alert"
-        className="rounded-md border border-status-error-border bg-status-error-bg p-6 text-status-error-text"
+        className="mx-auto w-full max-w-lg rounded-3xl border border-status-error-border bg-status-error-bg p-8 text-status-error-text shadow-md"
       >
         <h1 className="text-h2 text-status-error-text">
           {tErrors("server_error_title")}
@@ -24,7 +24,7 @@ export default function LocaleErrorPage({
         <button
           type="button"
           onClick={reset}
-          className="mt-4 rounded-sm bg-brand-primary px-4 py-2 text-sm font-medium text-text-inverse"
+          className="mt-6 inline-flex min-h-12 items-center rounded-full bg-brand-accent px-8 text-sm font-bold text-brand-primary transition hover:brightness-95"
         >
           {tCommon("button.try_again")}
         </button>

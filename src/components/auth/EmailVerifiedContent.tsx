@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { AuthFrame } from "./AuthFrame";
+import { AuthStateFrame } from "./AuthStateFrame";
 import { ResendVerificationForm } from "./ResendVerificationForm";
 import { safeReturnPath } from "@/lib/auth/return-path";
 
@@ -25,7 +25,7 @@ export function EmailVerifiedContent({ outcome, next }: { outcome: VerificationO
   const ok = shown === "success";
 
   return (
-    <AuthFrame>
+    <AuthStateFrame icon={ok ? "check" : "alert"}>
       <div className="mx-auto w-full max-w-md text-center">
         <h1 className="text-h1 text-text-primary">{t(`verified.${shown}_title`)}</h1>
         <p role={ok ? "status" : "alert"} className="mt-3 text-base text-text-secondary">{t(`verified.${shown}_body`)}</p>
@@ -40,6 +40,6 @@ export function EmailVerifiedContent({ outcome, next }: { outcome: VerificationO
           </section>
         )}
       </div>
-    </AuthFrame>
+    </AuthStateFrame>
   );
 }

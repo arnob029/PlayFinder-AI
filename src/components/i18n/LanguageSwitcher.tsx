@@ -36,17 +36,17 @@ export function LanguageSwitcher() {
     <div
       role="group"
       aria-label={t("aria.language_switcher")}
-      className="inline-flex items-center gap-1 rounded-sm border border-border-subtle bg-bg-surface p-1"
+      className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 p-1"
     >
       <button
         type="button"
         onClick={() => handleSwitch("en")}
         aria-pressed={locale === "en"}
         aria-label={t("language.switch_to_en")}
-        className={`min-h-[36px] rounded-xs px-2.5 text-sm font-medium transition-colors ${
+        className={`min-h-[36px] rounded-full px-2.5 text-sm font-medium transition-colors ${
           locale === "en"
-            ? "bg-brand-primary text-text-inverse"
-            : "text-text-primary hover:bg-bg-surface-muted"
+            ? "bg-brand-accent text-brand-primary"
+            : "text-text-inverse hover:bg-white/10"
         }`}
       >
         {t("language.en")}
@@ -56,10 +56,10 @@ export function LanguageSwitcher() {
         onClick={() => handleSwitch("bn")}
         aria-pressed={locale === "bn"}
         aria-label={t("language.switch_to_bn")}
-        className={`min-h-[36px] rounded-xs px-2.5 text-sm font-medium transition-colors ${
+        className={`min-h-[36px] rounded-full px-2.5 text-sm font-medium transition-colors ${
           locale === "bn"
-            ? "bg-brand-primary text-text-inverse"
-            : "text-text-primary hover:bg-bg-surface-muted"
+            ? "bg-brand-accent text-brand-primary"
+            : "text-text-inverse hover:bg-white/10"
         }`}
       >
         {t("language.bn")}

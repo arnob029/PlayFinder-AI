@@ -1,3 +1,5 @@
+import { SportsHero } from "@/components/ui/SportsHero";
+import { SITE_IMAGES } from "@/lib/assets/site-images";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -46,11 +48,10 @@ export async function ConnectedMatchDirectory({ locale, searchParams }: {
   }
   return (
     <main className="mx-auto max-w-5xl space-y-5 px-4 py-8">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-h1">{t("discovery.page_title")}</h1>
-        <Link href={`${listUrl}/create`} className="font-semibold text-brand-primary hover:underline">{t("create.page_title")}</Link>
-      </header>
-      <form method="get" action={listUrl} className="grid items-end gap-4 rounded-md border border-border-subtle bg-bg-surface p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]">
+      <SportsHero eyebrow="PlayFinder AI" title={t("discovery.page_title")}>
+        <Link href={`${listUrl}/create`} className="sports-action">{t("create.page_title")}</Link>
+      </SportsHero>
+      <form method="get" action={listUrl} className="grid items-end gap-4 rounded-2xl border border-border-subtle bg-bg-surface p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]">
         <Select label={t("create.sport_label")} name="sport" defaultValue={sport} options={[
           { value: "", label: t("discovery.all_sports") },
           ...sports.map(({ slug }) => ({ value: slug, label: sportLabel(slug, common) })),
@@ -63,17 +64,21 @@ export async function ConnectedMatchDirectory({ locale, searchParams }: {
         <Button type="submit">{common("button.submit")}</Button>
       </form>
       {matches.length === 0 ? <EmptyState title={t("discovery.empty")} /> : (
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {matches.map((match) => (
-            <li key={match.matchId} className="min-w-0 break-words rounded-md border border-border-subtle bg-bg-surface p-4">
-              <h2 className="font-semibold">
+            <li key={match.matchId} className="athlete-card flex min-w-0 flex-col break-words border border-border-subtle bg-bg-surface p-5">
+              <div className="mb-4 flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-brand-accent px-3 py-1 text-xs font-semibold text-brand-primary">{common(`status.match_${match.status.toLowerCase()}`)}</span>
+                <span className="rounded-full bg-bg-surface-muted px-3 py-1 text-xs font-medium text-text-secondary">{common(`skill_level.${match.skillLevel}`)}</span>
+              </div>
+              <h2 className="text-lg font-semibold">
                 <Link href={`${listUrl}/${match.matchId}`} className="text-brand-primary hover:underline">
                   {match.sport ? sportLabel(match.sport.slug, common) : t("discovery.view_match")}
                 </Link>
               </h2>
-              <time dateTime={match.startsAt} className="text-sm">{formatDateTime(match.startsAt, locale)}</time>
+              <time dateTime={match.startsAt} className="mt-1 text-sm">{formatDateTime(match.startsAt, locale)}</time>
               <p className="text-sm text-text-secondary">{match.generalLocation}</p>
-              <p className="mt-2 text-sm">{common(`status.match_${match.status.toLowerCase()}`)} · {common(`skill_level.${match.skillLevel}`)}</p>
+              <Link href={`${listUrl}/${match.matchId}`} className="mt-5 flex min-h-11 items-center justify-between rounded-lg bg-brand-primary-subtle px-4 text-sm font-semibold text-brand-primary hover:bg-brand-accent-subtle">{t("discovery.view_match")} <span aria-hidden="true">↗︎</span></Link>
             </li>
           ))}
         </ul>
@@ -103,32 +108,31 @@ export async function ConnectedMatchDetails({ locale, matchId }: { locale: AppLo
   return (
     <main className="mx-auto max-w-3xl space-y-5 px-4 py-8">
       <Link href={`/${locale}/matches`} className="font-semibold text-brand-primary hover:underline">{t("detail.back_to_matches")}</Link>
-      <section className="space-y-3 break-words rounded-md border border-border-subtle bg-bg-surface p-5">
-        <h1 className="text-h1">{match.sport ? sportLabel(match.sport.slug, common) : t("discovery.view_match")}</h1>
-        <p>{common(`status.match_${match.status.toLowerCase().replaceAll(" ", "_")}`)}</p>
-        <p>{match.generalLocation}</p>
-        <p>
+      <SportsHero image={SITE_IMAGES.profileCover} eyebrow={common(`status.match_${match.status.toLowerCase().replaceAll(" ", "_")}`)} title={match.sport ? sportLabel(match.sport.slug, common) : t("discovery.view_match")} description={match.generalLocation}>
+        <span className="sports-action">
           <time dateTime={match.startsAt}>{formatDateTime(match.startsAt, locale)}</time>
           {" – "}
           <time dateTime={match.endsAt}>{formatDateTime(match.endsAt, locale)}</time>
-        </p>
-        <dl className="grid grid-cols-2 gap-2">
-          <dt>{t("create.skill_label")}</dt><dd>{common(`skill_level.${match.skillLevel}`)}</dd>
-          <dt>{t("create.players_label")}</dt><dd>{formatNumber(match.requiredPlayers, locale)}</dd>
-          {match.accessTier !== 1 && match.participantStatus && <>
-            <dt>{t("connected.participation")}</dt>
-            <dd>{t(`participant_status.${match.participantStatus.toLowerCase()}`)}</dd>
-          </>}
+        </span>
+      </SportsHero>
+      <section className="break-words rounded-2xl border border-border-subtle bg-bg-surface p-5 shadow-sm sm:p-6">
+        <dl className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl bg-bg-canvas p-4"><dt className="text-sm text-text-secondary">{t("create.skill_label")}</dt><dd className="mt-1 font-semibold text-brand-primary">{common(`skill_level.${match.skillLevel}`)}</dd></div>
+          <div className="rounded-xl bg-bg-canvas p-4"><dt className="text-sm text-text-secondary">{t("create.players_label")}</dt><dd className="mt-1 font-semibold text-brand-primary">{formatNumber(match.requiredPlayers, locale)}</dd></div>
+          {match.accessTier !== 1 && match.participantStatus && (
+            <div className="rounded-xl bg-bg-canvas p-4"><dt className="text-sm text-text-secondary">{t("connected.participation")}</dt>
+            <dd className="mt-1 font-semibold text-brand-primary">{t(`participant_status.${match.participantStatus.toLowerCase()}`)}</dd></div>
+          )}
         </dl>
       </section>
       {match.accessTier === 3 ? (
-        <section className="space-y-3 break-words rounded-md border border-border-subtle bg-bg-surface p-5">
+        <section className="space-y-3 break-words rounded-2xl border border-border-subtle bg-bg-surface p-5 shadow-sm sm:p-6">
           <h2 className="text-h3">{t("connected.venue")}</h2>
           <p className="whitespace-pre-wrap">{match.exactVenueDetails ?? t("connected.venue_not_provided")}</p>
           {match.meetingInstructions && <p className="whitespace-pre-wrap">{match.meetingInstructions}</p>}
         </section>
       ) : (
-        <p className="text-sm text-text-secondary">
+        <p className="rounded-2xl border border-border-subtle bg-bg-surface p-4 text-sm text-text-secondary">
           {t(match.accessTier === 2 && match.venueUnavailable ? "connected.venue_unavailable" : "connected.venue_restricted")}
         </p>
       )}
@@ -139,7 +143,7 @@ export async function ConnectedMatchDetails({ locale, matchId }: { locale: AppLo
       {match.accessTier === 3 && match.editUnavailable && <ErrorBanner message={t("edit.unavailable")} />}
       {match.accessTier === 3 && match.requestListUnavailable && <ErrorBanner message={t("connected.requests_unavailable")} />}
       {match.accessTier === 3 && match.joinRequests && match.canConfirm && (
-          <section className="space-y-3 rounded-md border border-border-subtle bg-bg-surface p-5">
+          <section className="space-y-3 rounded-2xl border border-border-subtle bg-bg-surface p-5 shadow-sm sm:p-6">
             <h2 className="text-h3">{t("connected.join_requests")}</h2>
             {match.joinRequests.length ? (
               <ul className="space-y-3">
@@ -164,7 +168,7 @@ export async function ConnectedMatchCreation({ locale }: { locale: AppLocale }) 
   return (
     <main className="mx-auto max-w-3xl space-y-5 px-4 py-8">
       <Link href={`/${locale}/matches`} className="font-semibold text-brand-primary hover:underline">{t("detail.back_to_matches")}</Link>
-      <h1 className="text-h1">{t("create.page_title")}</h1>
+      <SportsHero eyebrow="PlayFinder AI" title={t("create.page_title")} />
       {signedInPlayer ? (
         sports?.length ? (
           <ConnectedMatchForm locale={locale} sports={sports.map((sport) => ({

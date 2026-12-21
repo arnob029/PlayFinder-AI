@@ -8,6 +8,8 @@ import type { AppLocale } from "@/lib/i18n/config";
 import { formatBdtFromPaisa } from "@/lib/i18n/formatters";
 import { submitContactRequest } from "@/app/[locale]/contact-actions";
 import { addMockContactInquiry } from "@/lib/data/services/mock-contact-inquiries";
+import { SiteImage, IllustrativeBadge } from "@/components/ui/SiteImage";
+import { SITE_IMAGES, GENERIC_TURF_IMAGES, pickGeneric } from "@/lib/assets/site-images";
 
 interface LocaleHomeContentProps {
   featuredFacilities: FacilitySummary[];
@@ -83,8 +85,10 @@ export function LocaleHomeContent({
   return (
     <div className="overflow-x-hidden">
       {/* 1. Hero Section */}
-      <section className="relative bg-[#15201C] px-4 py-14 text-white sm:px-6 sm:py-20 lg:px-8">
-        <div className="mx-auto max-w-7xl">
+      <section className="relative overflow-hidden bg-[#15201C] bg-[radial-gradient(ellipse_at_85%_90%,#2f6a4f_0,transparent_60%),repeating-linear-gradient(90deg,#174c3c_0_64px,#15473a_64px_128px)] px-4 py-14 text-white sm:px-6 sm:py-20 lg:px-8">
+        <SiteImage src={SITE_IMAGES.homeHero} priority sizes="100vw" className="opacity-40" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#0f1d18] via-[#0f1d18]/80 to-[#174C3C]/40" />
+        <div className="relative mx-auto max-w-7xl">
           <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">
               <span className="inline-flex items-center rounded-full border border-[#B7D86A]/40 bg-[#174C3C] px-4 py-1.5 text-xs font-semibold tracking-wide text-[#B7D86A]">
@@ -99,8 +103,33 @@ export function LocaleHomeContent({
                 {t("home.hero_description")}
               </p>
 
+              {/* Hero search: submits to the existing Discover search parameter. */}
+              <form
+                method="get"
+                action={`/${locale}/discover`}
+                role="search"
+                className="mt-7 flex max-w-xl items-center gap-2 rounded-full bg-white p-1.5 shadow-md"
+              >
+                <label htmlFor="home-hero-search" className="sr-only">
+                  {t("home.search_label")}
+                </label>
+                <input
+                  id="home-hero-search"
+                  name="search"
+                  type="search"
+                  placeholder={t("home.search_placeholder")}
+                  className="min-h-[44px] min-w-0 flex-1 rounded-full bg-transparent px-4 text-sm text-text-primary outline-none placeholder:text-text-muted"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full bg-[#B7D86A] px-6 text-sm font-bold text-[#174C3C] transition-colors hover:bg-[#cbe685]"
+                >
+                  {t("home.search_button")}
+                </button>
+              </form>
+
               {/* Primary Hero CTAs */}
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+              <div className="mt-5 flex flex-wrap items-center gap-3">
                 <Link
                   href={`/${locale}/discover`}
                   className="inline-flex min-h-[48px] items-center justify-center rounded-md bg-[#B7D86A] px-6 py-3 text-sm font-bold text-[#174C3C] no-underline transition-colors hover:bg-[#cbe685]"
@@ -281,8 +310,11 @@ export function LocaleHomeContent({
                   key={facility.facilityId}
                   className="flex flex-col overflow-hidden rounded-md border border-border-subtle bg-bg-surface shadow-xs transition-shadow hover:shadow-sm"
                 >
-                  <div className="flex h-44 items-center justify-between bg-[#1D2D27] p-5 text-white">
-                    <div>
+                  <div className="relative flex h-44 items-center justify-between overflow-hidden bg-[#1D2D27] p-5 text-white">
+                    <SiteImage src={pickGeneric(GENERIC_TURF_IMAGES, facility.slug)} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
+                    <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
+                    <IllustrativeBadge label={t("illustrative_image")} />
+                    <div className="relative z-10 mt-auto">
                       {fixtureMode && (
                         <span className="inline-flex rounded-xs bg-[#B7D86A] px-2.5 py-1 text-xs font-bold text-[#174C3C]">
                           {t("home.demo_label")}
@@ -439,8 +471,10 @@ export function LocaleHomeContent({
 
       {/* 7. Community Section */}
       <section className="bg-bg-canvas px-4 py-14 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl rounded-lg bg-brand-primary px-6 py-12 text-white sm:px-10">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-lg bg-brand-primary px-6 py-12 text-white sm:px-10">
+          <SiteImage src={SITE_IMAGES.homeCommunity} sizes="(min-width: 1280px) 1280px, 100vw" className="opacity-35" />
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-brand-primary via-brand-primary/85 to-transparent" />
+          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl">
               <h2 className="text-h1 text-white">
                 {t("home.community_title")}

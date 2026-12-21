@@ -21,6 +21,8 @@ import { parseDiscoverPriceRange } from "@/lib/data/discover-price-range";
 import { sortByRating } from "@/lib/data/facility-sorting";
 import { formatBdtFromPaisa } from "@/lib/i18n/formatters";
 import { DiscoverFilterPanel } from "./DiscoverFilterPanel";
+import { SiteImage, IllustrativeBadge } from "@/components/ui/SiteImage";
+import { GENERIC_TURF_IMAGES, pickGeneric } from "@/lib/assets/site-images";
 import { facilityLocationHref } from "@/lib/data/facility-location";
 import { isValidCoordinates, type MapMarker } from "@/components/map/types";
 
@@ -490,9 +492,9 @@ export function DiscoverPageContent({
         )}
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {filteredFacilities.length === 0 ? (
-            <div role="status" className="rounded-md border border-border-subtle bg-bg-surface p-10 text-center lg:col-span-2">
+            <div role="status" className="rounded-xl border border-border-subtle bg-bg-surface p-10 text-center sm:col-span-2 xl:col-span-3">
               <h3 className="text-base font-semibold text-text-primary">
                 {msg.no_match.title}
               </h3>
@@ -514,10 +516,10 @@ export function DiscoverPageContent({
               return (
               <article
                 key={facility.facilityId}
-                className="overflow-hidden rounded-md border border-border-subtle bg-bg-surface"
+                className="overflow-hidden rounded-xl border border-border-subtle bg-bg-surface shadow-sm transition-shadow hover:shadow-md"
               >
-                <div className="flex flex-col sm:flex-row">
-                  <div className="flex h-36 w-full shrink-0 items-center justify-center bg-[#1D2D27] px-4 text-center text-xs font-semibold text-[#D2DCD6] sm:h-auto sm:w-40">
+                <div className="flex h-full flex-col">
+                  <div className="relative flex aspect-[4/3] w-full shrink-0 items-center justify-center overflow-hidden bg-[#1D2D27] px-4 text-center text-xs font-semibold text-[#D2DCD6]">
                     {facility.imageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -526,7 +528,10 @@ export function DiscoverPageContent({
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <span>{msg.results.no_image}</span>
+                      <>
+                        <SiteImage src={pickGeneric(GENERIC_TURF_IMAGES, facility.facilityId)} sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw" />
+                        <IllustrativeBadge label={msg.results.illustrative_image} />
+                      </>
                     )}
                   </div>
 
@@ -585,7 +590,7 @@ export function DiscoverPageContent({
                     <div className="mt-4 flex flex-wrap gap-2">
                       <Link
                         href={`/${locale}/facilities/${encodeURIComponent(facility.slug)}`}
-                        className="inline-flex min-h-[40px] items-center justify-center rounded-sm bg-brand-primary px-2.5 text-center text-xs font-semibold text-white no-underline transition hover:bg-brand-primary-hover sm:text-sm"
+                        className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-brand-primary px-4 text-center text-xs font-semibold text-white no-underline transition hover:bg-brand-primary-hover sm:text-sm"
                       >
                         {msg.results.view_details}
                       </Link>
@@ -595,7 +600,7 @@ export function DiscoverPageContent({
                         href={locationHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[40px] items-center justify-center rounded-sm border border-brand-primary px-2.5 text-center text-xs font-medium text-brand-primary no-underline transition hover:bg-brand-primary-subtle sm:text-sm"
+                        className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-brand-primary px-4 text-center text-xs font-medium text-brand-primary no-underline transition hover:bg-brand-primary-subtle sm:text-sm"
                       >
                         {msg.results.show_on_map}
                       </a>

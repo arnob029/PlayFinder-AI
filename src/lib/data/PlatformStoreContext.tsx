@@ -249,11 +249,11 @@ const INITIAL_BOOKINGS: BookingRecord[] = [
     bookingId: "mock-bk-1",
     facilityId: "mock-fac-1",
     facilitySlug: "mock-turf-arena-alpha",
-    facilityName: "Mock Turf Arena Alpha",
+    facilityName: "Turf Arena Alpha",
     facilityArea: "Dhanmondi",
     facilityDistrict: "Dhaka",
     playerUserId: "mock-user-player-1",
-    playerDisplayName: "Mock Player One",
+    playerDisplayName: "Player One",
     startsAt: "2026-12-15T11:00:00.000Z",
     endsAt: "2026-12-15T12:00:00.000Z",
     durationMin: 60,
@@ -268,11 +268,11 @@ const INITIAL_BOOKINGS: BookingRecord[] = [
     bookingId: "mock-bk-2",
     facilityId: "mock-fac-1",
     facilitySlug: "mock-turf-arena-alpha",
-    facilityName: "Mock Turf Arena Alpha",
+    facilityName: "Turf Arena Alpha",
     facilityArea: "Dhanmondi",
     facilityDistrict: "Dhaka",
     playerUserId: "mock-user-player-2",
-    playerDisplayName: "Mock Player Two",
+    playerDisplayName: "Player Two",
     startsAt: "2026-12-16T12:00:00.000Z",
     endsAt: "2026-12-16T13:30:00.000Z",
     durationMin: 90,
@@ -293,10 +293,10 @@ const INITIAL_INVITATIONS: PlatformInvitationItem[] = [
     matchTitle: "Evening 5v5 Turf Friendly",
     startsAt: "2026-12-20T12:00:00.000Z",
     generalLocation: "Dhanmondi, Dhaka",
-    organizerDisplayName: "Mock Organizer",
+    organizerDisplayName: "Match Organizer",
     organizerUsername: "mock_organizer",
     inviteeUsername: "mock_player_three",
-    inviteeDisplayName: "Mock Player Three",
+    inviteeDisplayName: "Player Three",
     status: "Pending",
     createdAt: "2026-12-10T10:00:00.000Z",
   },
@@ -306,7 +306,7 @@ const INITIAL_ADMIN_USERS: PlatformAdminUserRow[] = [
   {
     userId: "mock-user-player-1",
     username: "mock_player_one",
-    displayName: "Mock Player One",
+    displayName: "Player One",
     role: "player",
     status: "active",
     district: "Dhaka",
@@ -314,7 +314,7 @@ const INITIAL_ADMIN_USERS: PlatformAdminUserRow[] = [
   {
     userId: "mock-user-player-2",
     username: "mock_player_two",
-    displayName: "Mock Player Two",
+    displayName: "Player Two",
     role: "player",
     status: "active",
     district: "Dhaka",
@@ -322,7 +322,7 @@ const INITIAL_ADMIN_USERS: PlatformAdminUserRow[] = [
   {
     userId: "mock-user-owner-1",
     username: "mock_owner_one",
-    displayName: "Mock Turf Owner",
+    displayName: "Turf Owner",
     role: "owner",
     status: "active",
     district: "Dhaka",
@@ -354,7 +354,7 @@ export function PlatformStoreProvider({
       {
         facilityId: "mock-fac-pending-1",
         slug: "mock-pending-turf-delta",
-        name: "Mock Pending Turf Delta",
+        name: "Pending Turf Delta",
         ownerId: "mock-user-owner-1",
         verifiedType: "commercial_turf",
         groundType: "outdoor_turf",
@@ -368,7 +368,7 @@ export function PlatformStoreProvider({
           division: "Dhaka",
           lat: 23.7937,
           lng: 90.4066,
-          displayAddress: "Mock Road 4, Banani, Dhaka",
+          displayAddress: "Road 4, Banani, Dhaka",
           timeZone: "Asia/Dhaka",
         },
         priceInfo: [{ slotDurationMin: 60, pricePerSlot: 160000, currency: "BDT" }],
@@ -592,7 +592,7 @@ export function PlatformStoreProvider({
         facilityArea: facility?.location.area ?? "Dhaka",
         facilityDistrict: facility?.location.district ?? "Dhaka",
         playerUserId: session.userId ?? "mock-user-player-1",
-        playerDisplayName: session.displayName ?? "Mock Player One",
+        playerDisplayName: session.displayName ?? "Player One",
         startsAt: `${payload.date}T${payload.startTime}:00+06:00`,
         endsAt: `${payload.date}T${payload.endTime}:00+06:00`,
         durationMin: payload.durationMin,
@@ -687,7 +687,7 @@ export function PlatformStoreProvider({
     (payload: CreateMatchPayload): InternalMockMatchRecord => {
       const organizerId = session.userId ?? "mock-user-player-1";
       const organizerUsername = session.username ?? "mock_player_one";
-      const organizerDisplay = session.displayName ?? "Mock Player One";
+      const organizerDisplay = session.displayName ?? "Player One";
 
       const linkedBooking = payload.bookingId
         ? bookings.find((b) => b.bookingId === payload.bookingId)

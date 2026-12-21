@@ -38,7 +38,7 @@ export const MOCK_SESSIONS: Record<AuthSessionRole, MockSession> = {
     role: "player",
     userId: "mock-user-player-1",
     username: "mock_player_one",
-    displayName: "Mock Player One",
+    displayName: "Player One",
     isMockSession: true,
   },
   owner: {
@@ -46,7 +46,7 @@ export const MOCK_SESSIONS: Record<AuthSessionRole, MockSession> = {
     role: "owner",
     userId: "mock-user-owner-1",
     username: "mock_owner_one",
-    displayName: "Mock Turf Owner",
+    displayName: "Turf Owner",
     isMockSession: true,
   },
   super_admin: {
@@ -54,7 +54,7 @@ export const MOCK_SESSIONS: Record<AuthSessionRole, MockSession> = {
     role: "super_admin",
     userId: "mock-user-admin-1",
     username: "mock_super_admin",
-    displayName: "Mock Super Admin",
+    displayName: "Super Admin",
     isMockSession: true,
   },
 };

@@ -9,7 +9,7 @@ export const MOCK_DASHBOARD_DATA_ORIGIN = "SYNTHETIC_MOCK_DATA_ONLY" as const;
 
 export const MOCK_PLAYER_DASHBOARD: PlayerDashboardData = {
   player: {
-    displayName: "Mock Player One",
+    displayName: "Player One",
     username: "mock_player_one",
     avatarUrl: null,
   },
@@ -26,7 +26,7 @@ export const MOCK_PLAYER_DASHBOARD: PlayerDashboardData = {
   recentBookings: [
     {
       bookingId: "mock-bk-1",
-      facilityName: "Mock Turf Arena Alpha",
+      facilityName: "Turf Arena Alpha",
       facilitySlug: "mock-turf-arena-alpha",
       startsAt: "2026-12-15T11:00:00.000Z",
       endsAt: "2026-12-15T12:00:00.000Z",
@@ -41,7 +41,7 @@ export const MOCK_PLAYER_DASHBOARD: PlayerDashboardData = {
     {
       id: "mock-notif-1",
       type: "booking_confirmed",
-      message: "Your mock booking at Mock Turf Arena Alpha is confirmed.",
+      message: "Your booking at Turf Arena Alpha is confirmed.",
       relatedEntityType: "booking",
       relatedEntityId: "mock-bk-1",
       isRead: false,
@@ -53,8 +53,8 @@ export const MOCK_PLAYER_DASHBOARD: PlayerDashboardData = {
 export const MOCK_OWNER_DASHBOARD_BY_FACILITY: Record<string, OwnerDashboardData> = {
   "mock-fac-1": {
     owner: {
-      displayName: "Mock Turf Owner",
-      businessName: "Mock Sports Ventures",
+      displayName: "Turf Owner",
+      businessName: "Sports Ventures",
     },
     facilities: [MOCK_FACILITIES[0], MOCK_FACILITIES[2]],
     activeFacilityId: "mock-fac-1",
@@ -66,7 +66,7 @@ export const MOCK_OWNER_DASHBOARD_BY_FACILITY: Record<string, OwnerDashboardData
     recentBookings: [
       {
         bookingId: "mock-bk-1",
-        playerDisplayName: "Mock Player One",
+        playerDisplayName: "Player One",
         startsAt: "2026-12-15T11:00:00.000Z",
         endsAt: "2026-12-15T12:00:00.000Z",
         bookingMode: "request",
@@ -79,8 +79,8 @@ export const MOCK_OWNER_DASHBOARD_BY_FACILITY: Record<string, OwnerDashboardData
   },
   "mock-fac-3": {
     owner: {
-      displayName: "Mock Turf Owner",
-      businessName: "Mock Sports Ventures",
+      displayName: "Turf Owner",
+      businessName: "Sports Ventures",
     },
     facilities: [MOCK_FACILITIES[0], MOCK_FACILITIES[2]],
     activeFacilityId: "mock-fac-3",
@@ -104,8 +104,8 @@ export const MOCK_ADMIN_DASHBOARD: AdminDashboardData = {
   facilityQueue: [
     {
       facilityId: "mock-fac-pending-1",
-      name: "Mock Pending Turf Delta",
-      ownerDisplayName: "Mock Turf Owner",
+      name: "Pending Turf Delta",
+      ownerDisplayName: "Turf Owner",
       submittedAt: "2026-11-26T10:00:00.000Z",
       status: "pending_verification",
     },
@@ -128,7 +128,7 @@ export const MOCK_ADMIN_DASHBOARD: AdminDashboardData = {
       action: "facility_verified",
       targetEntityType: "facility",
       targetEntityId: "mock-fac-1",
-      reason: "Initial mock verification",
+      reason: "Initial verification",
       newState: "active",
       timestamp: "2026-11-24T08:00:00.000Z",
     },

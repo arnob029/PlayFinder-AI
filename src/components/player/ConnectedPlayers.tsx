@@ -9,6 +9,7 @@ import { getConnectedPlayer, listConnectedPlayers, PLAYER_SKILLS, type Connected
 import { BANGLADESH_DIVISIONS, findDistrictBySlugOrName, SPORT_POSITIONS_BY_SPORT } from "@/lib/data/bangladesh-locations";
 import type { AppLocale } from "@/lib/i18n/config";
 import { CompatibilityEstimator } from "./CompatibilityEstimator";
+import { SITE_IMAGES } from "@/lib/assets/site-images";
 import { SportsHero, PlayerInitials } from "@/components/ui/SportsHero";
 import { getAccountSession } from "@/lib/auth/account-session";
 import { getAvatarUrls } from "@/lib/auth/avatars";
@@ -103,7 +104,7 @@ export async function ConnectedPlayerDirectory({ locale, searchParams }: {
   return (
     <main className="mx-auto max-w-5xl space-y-5 px-4 py-8">
       <SportsHero eyebrow="PlayFinder AI" title={t("discovery.page_title")} description={t("discovery.subtitle")} />
-      <PlayerRecommendations locale={locale} booking={booking} manual={<><form method="get" action={`/${locale}/players`} className="grid items-end gap-4 rounded-md border border-border-subtle bg-bg-surface p-4 sm:grid-cols-2 lg:grid-cols-3">
+      <PlayerRecommendations locale={locale} booking={booking} manual={<><form method="get" action={`/${locale}/players`} className="grid items-end gap-4 rounded-2xl border border-border-subtle bg-bg-surface p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-3">
         {booking && <input type="hidden" name="booking" value={booking} />}
         <Input name="search" type="search" maxLength={100} label={t("discovery.search_label")} defaultValue={search} />
         <Select name="skillLevel" label={t("discovery.skill_label")} defaultValue={skill} options={[
@@ -130,7 +131,7 @@ export async function ConnectedPlayerDirectory({ locale, searchParams }: {
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {players.map((player) => (
-            <li key={player.username} className="athlete-card min-w-0 break-words border border-border-subtle bg-bg-surface p-4">
+            <li key={player.username} className="athlete-card min-w-0 break-words border border-border-subtle bg-bg-surface p-5 transition-shadow hover:shadow-md">
               <div className="mb-5 flex items-center justify-between gap-3"><PlayerInitials name={player.displayName} avatarUrl={avatars.get(player.username)} /><span className="rounded-full bg-bg-surface-muted px-3 py-2 text-sm font-medium text-text-secondary">{formatRatingBadge(ratings.get(player.username)) ?? t("design.rating_unavailable")}</span></div>
               <h2 className="font-semibold">
                 <Link href={profileHref(player.username)} className="text-brand-primary hover:underline">{player.displayName}</Link>
@@ -138,14 +139,14 @@ export async function ConnectedPlayerDirectory({ locale, searchParams }: {
               <p className="text-sm text-text-secondary">@{player.username}</p>
               <p className="mt-2 text-sm">{common(`skill_level.${player.skillLevel}`)}</p>
               <PlayerSports player={player} locale={locale} t={t} common={common} />
-              <Link href={profileHref(player.username)} className="mt-5 flex min-h-11 items-center justify-between rounded-lg bg-brand-primary-subtle px-4 text-sm font-semibold text-brand-primary hover:bg-brand-accent-subtle">{t("discovery.view_profile")} <span aria-hidden="true">↗</span></Link>
+              <Link href={profileHref(player.username)} className="mt-5 flex min-h-11 items-center justify-between rounded-lg bg-brand-primary-subtle px-4 text-sm font-semibold text-brand-primary hover:bg-brand-accent-subtle">{t("discovery.view_profile")} <span aria-hidden="true">↗︎</span></Link>
             </li>
           ))}
         </ul>
       )}
-      <nav className="flex flex-wrap gap-4" aria-label={t("connected.pagination")}>
-        {after && <Link href={pageUrl()} className="font-semibold text-brand-primary hover:underline">{t("connected.first_page")}</Link>}
-        {nextCursor && <Link href={pageUrl(nextCursor)} className="font-semibold text-brand-primary hover:underline">{t("connected.next_page")}</Link>}
+      <nav className="flex flex-wrap gap-3" aria-label={t("connected.pagination")}>
+        {after && <Link href={pageUrl()} className="rounded-full bg-brand-primary-subtle px-5 py-2.5 text-sm font-semibold text-brand-primary hover:bg-brand-accent-subtle">{t("connected.first_page")}</Link>}
+        {nextCursor && <Link href={pageUrl(nextCursor)} className="rounded-full bg-brand-accent px-5 py-2.5 text-sm font-semibold text-brand-primary hover:brightness-95">{t("connected.next_page")}</Link>}
       </nav>
       </>} />
       <CompatibilityEstimator locale={locale} />
@@ -180,8 +181,7 @@ export async function ConnectedPlayerProfile({ locale, username, context }: { lo
       <Link href={`/${locale}/players`} className="text-sm font-semibold text-brand-primary hover:underline">
         {t("profile.back_to_players")}
       </Link>
-        <SportsHero eyebrow={t("design.player_identity")} title={player.displayName} description={`@${player.username}`}>
-          <PlayerInitials name={player.displayName} avatarUrl={avatarUrl} large />
+        <SportsHero image={SITE_IMAGES.profileCover} eyebrow={t("design.player_identity")} title={player.displayName} description={`@${player.username}`} media={<PlayerInitials name={player.displayName} avatarUrl={avatarUrl} large />}>
           {isSelf && <Link href={`/${locale}/dashboard/profile`} className="sports-action">{t("design.edit_profile")}</Link>}
           <SendInvitation username={player.username} displayName={player.displayName} locale={locale} viewer={viewer} sports={sports} defaultSport={sportParam} booking={bookingContext} />
         </SportsHero>

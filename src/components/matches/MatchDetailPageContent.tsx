@@ -10,6 +10,8 @@ import { formatDateTime } from "@/lib/i18n/formatters";
 import { useMockAuth } from "@/lib/auth/MockAuthContext";
 import { useOptionalPlatformStore } from "@/lib/data/PlatformStoreContext";
 import { MOCK_PLAYER_PROFILES } from "@/lib/data/mocks/players.mock";
+import { SportsHero } from "@/components/ui/SportsHero";
+import { SITE_IMAGES } from "@/lib/assets/site-images";
 import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 
@@ -62,7 +64,7 @@ export function MatchDetailPageContent({
           </h1>
           <Link
             href={`/${locale}/matches`}
-            className="mt-4 inline-flex min-h-[44px] items-center rounded-sm bg-brand-primary px-5 text-sm font-semibold text-white no-underline"
+            className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-brand-accent px-5 text-sm font-semibold text-brand-primary no-underline"
           >
             {t("detail.back_to_matches")}
           </Link>
@@ -120,51 +122,55 @@ export function MatchDetailPageContent({
         </div>
 
         {/* Tier 1 Public Summary */}
-        <section className="mt-4 rounded-md border border-border-subtle bg-bg-surface p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge tone="info">{match.status}</StatusBadge>
-              <StatusBadge tone="neutral">
-                Tier {match.accessTier}
-              </StatusBadge>
-            </div>
-            <span className="text-sm font-semibold text-brand-primary tabular-nums">
-              {t("discovery.confirmed_roster_count", {
-                confirmed: match.confirmedPlayers,
-                required: match.requiredPlayers,
-              })}
-            </span>
-          </div>
-
-          <h1 className="text-h1 mt-4 text-text-primary">
-            {tCommon(`sport.${match.sport}`)} · {match.generalLocation}
-          </h1>
-
-          <p className="mt-2 text-sm text-text-secondary">
+        <SportsHero
+          image={SITE_IMAGES.profileCover}
+          eyebrow={match.status}
+          title={`${tCommon(`sport.${match.sport}`)} · ${match.generalLocation}`}
+        >
+          <span className="sports-action">
             {formatDateTime(match.startsAt, locale, {
               timeZone: match.timeZone,
             })}
-          </p>
+          </span>
+        </SportsHero>
 
-          <div className="mt-4 flex flex-wrap gap-6 text-sm">
-            <span>
-              <strong>{t("detail.organizer_label")}:</strong>{" "}
-              {organizerHasProfile ? (
-                <Link
-                  href={`/${locale}/players/${encodeURIComponent(match.organizer.username)}`}
-                  className="font-semibold text-brand-primary hover:underline"
-                >
-                  {match.organizer.displayName}
-                </Link>
-              ) : (
-                <span className="font-semibold">{match.organizer.displayName}</span>
-              )}
-            </span>
-            <span>
-              <strong>{t("create.skill_label")}:</strong>{" "}
-              {tCommon(`skill_level.${match.skillLevel}`)}
-            </span>
+        <section className="mt-4 rounded-2xl border border-border-subtle bg-bg-surface p-5 shadow-sm sm:p-6">
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge tone="info">{match.status}</StatusBadge>
+            <StatusBadge tone="neutral">
+              Tier {match.accessTier}
+            </StatusBadge>
           </div>
+          <dl className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-xl bg-bg-canvas p-4 text-sm">
+              <dt className="text-text-secondary">{t("detail.organizer_label")}</dt>
+              <dd className="mt-1 font-semibold">
+                {organizerHasProfile ? (
+                  <Link
+                    href={`/${locale}/players/${encodeURIComponent(match.organizer.username)}`}
+                    className="text-brand-primary hover:underline"
+                  >
+                    {match.organizer.displayName}
+                  </Link>
+                ) : (
+                  <span>{match.organizer.displayName}</span>
+                )}
+              </dd>
+            </div>
+            <div className="rounded-xl bg-bg-canvas p-4 text-sm">
+              <dt className="text-text-secondary">{t("create.skill_label")}</dt>
+              <dd className="mt-1 font-semibold text-brand-primary">{tCommon(`skill_level.${match.skillLevel}`)}</dd>
+            </div>
+            <div className="rounded-xl bg-bg-canvas p-4 text-sm">
+              <dt className="text-text-secondary">{t("create.players_label")}</dt>
+              <dd className="mt-1 font-semibold tabular-nums text-brand-primary">
+                {t("discovery.confirmed_roster_count", {
+                  confirmed: match.confirmedPlayers,
+                  required: match.requiredPlayers,
+                })}
+              </dd>
+            </div>
+          </dl>
 
           {match.description && (
             <p className="mt-4 text-sm leading-relaxed text-text-secondary">
@@ -175,7 +181,7 @@ export function MatchDetailPageContent({
 
         {/* Tier 1 / Tier 2 Privacy Notice & Join Action */}
         {match.accessTier !== 3 && (
-          <section className="mt-6 rounded-md border border-border-subtle bg-bg-surface p-6">
+          <section className="mt-6 rounded-2xl border border-border-subtle bg-bg-surface p-6 shadow-sm">
             <p className="text-sm text-text-secondary">
               {t("detail.privacy_locked_notice")}
             </p>
@@ -183,7 +189,7 @@ export function MatchDetailPageContent({
             {match.accessTier === 1 ? (
               <Link
                 href={`/${locale}/login?next=${encodeURIComponent(`/matches/${match.matchId}`)}`}
-                className="mt-4 inline-flex min-h-[44px] items-center rounded-sm bg-brand-primary px-5 text-sm font-semibold text-white no-underline hover:bg-brand-primary-hover"
+                className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-brand-accent px-5 text-sm font-semibold text-brand-primary no-underline hover:brightness-95"
               >
                 {t("detail.login_to_join")}
               </Link>
@@ -201,7 +207,7 @@ export function MatchDetailPageContent({
                   <button
                     type="button"
                     onClick={() => store?.requestJoinMatch(match.matchId)}
-                    className="inline-flex min-h-[44px] items-center rounded-sm bg-brand-primary px-5 text-sm font-semibold text-white hover:bg-brand-primary-hover"
+                    className="inline-flex min-h-[44px] items-center rounded-full bg-brand-accent px-5 text-sm font-semibold text-brand-primary hover:brightness-95"
                   >
                     {t("detail.join_cta")}
                   </button>
@@ -215,7 +221,7 @@ export function MatchDetailPageContent({
         {match.accessTier === 3 && (
           <div className="mt-6 space-y-6">
             {/* Private Venue & Linked Booking (Source of Truth) */}
-            <section className="rounded-md border border-brand-accent bg-brand-accent-subtle p-6">
+            <section className="rounded-2xl border border-brand-accent bg-brand-accent-subtle p-6 shadow-sm">
               <h2 className="text-h3 text-brand-primary">
                 {t("detail.venue_label")}
               </h2>
@@ -256,7 +262,7 @@ export function MatchDetailPageContent({
             </section>
 
             {/* Confirmed Roster Only */}
-            <section className="rounded-md border border-border-subtle bg-bg-surface p-6">
+            <section className="rounded-2xl border border-border-subtle bg-bg-surface p-6 shadow-sm">
               <h2 className="text-h3 text-text-primary">
                 {t("detail.participants_label")} ({match.participants.length}/
                 {match.requiredPlayers})
@@ -318,7 +324,7 @@ export function MatchDetailPageContent({
 
             {/* Organizer Controls */}
             {match.viewerIsOrganizer && store && (
-              <section className="space-y-5 rounded-md border border-border-subtle bg-bg-surface p-6">
+              <section className="space-y-5 rounded-2xl border border-border-subtle bg-bg-surface p-6 shadow-sm">
                 <h2 className="text-h3 text-text-primary">
                   {t("detail.organizer_controls")}
                 </h2>
@@ -353,7 +359,7 @@ export function MatchDetailPageContent({
                                   "Team A",
                                 )
                               }
-                              className="rounded-sm bg-brand-primary px-3 py-1 text-xs font-semibold text-white"
+                              className="rounded-full bg-brand-accent px-3 py-1 text-xs font-semibold text-brand-primary"
                             >
                               {t("detail.confirm_player")}
                             </button>
@@ -407,7 +413,7 @@ export function MatchDetailPageContent({
                       );
                       setInviteUsername("");
                     }}
-                    className="min-h-[40px] rounded-sm bg-brand-primary px-4 text-sm font-semibold text-white"
+                    className="min-h-[40px] rounded-full bg-brand-accent px-4 text-sm font-semibold text-brand-primary"
                   >
                     {t("detail.invite_player_cta")}
                   </button>
@@ -484,7 +490,7 @@ export function MatchDetailPageContent({
                     onClick={() =>
                       store.updateMatchStatus(match.matchId, nextStatus)
                     }
-                    className="min-h-[40px] rounded-sm bg-brand-primary px-4 text-sm font-semibold text-white"
+                    className="min-h-[40px] rounded-full bg-brand-accent px-4 text-sm font-semibold text-brand-primary"
                   >
                     {t("detail.update_status")}
                   </button>
@@ -493,7 +499,7 @@ export function MatchDetailPageContent({
             )}
 
             {/* Verified-Only Post-Match Review Section */}
-            <section className="rounded-md border border-border-subtle bg-bg-surface p-6">
+            <section className="rounded-2xl border border-border-subtle bg-bg-surface p-6 shadow-sm">
               <h2 className="text-h3 text-text-primary">
                 {t("detail.review_cta")}
               </h2>
@@ -548,7 +554,7 @@ export function MatchDetailPageContent({
 
                   <button
                     type="submit"
-                    className="min-h-[42px] rounded-sm bg-brand-primary px-5 text-sm font-semibold text-white"
+                    className="min-h-[42px] rounded-full bg-brand-accent px-5 text-sm font-semibold text-brand-primary"
                   >
                     {t("detail.review_cta")}
                   </button>

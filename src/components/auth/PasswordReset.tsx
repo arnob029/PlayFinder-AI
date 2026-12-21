@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { requestPasswordRecovery, finishPasswordRecovery } from "@/lib/auth/recovery-actions";
-import { AuthFrame } from "./AuthFrame";
+import { AuthStateFrame } from "./AuthStateFrame";
 import { PasswordStrength } from "./PasswordStrength";
 
 export function ResetRequestForm({ email = "" }: { email?: string }) {
@@ -40,7 +40,7 @@ export function PasswordResetPage({ verified }: { verified: boolean }) {
     return () => clearTimeout(timer);
   }, [status, locale, router]);
   const expired = !verified || status === "expired";
-  return <AuthFrame><div className="mx-auto w-full max-w-md">
+  return <AuthStateFrame icon="lock"><div className="mx-auto w-full max-w-md">
     <h1 className="text-h1">{t("heading")}</h1>
     {expired ? <><p role="alert" className="mt-4 text-sm">{t("expired")}</p><ResetRequestForm /></> : status === "saved" ? <p role="status" className="mt-5 rounded-lg bg-status-success-bg p-4 text-status-success-text">{t("saved")}</p> : <form action={submit} className="mt-6 space-y-5">
       <label className="block text-sm font-medium">{t("password")}<input name="newPassword" type="password" autoComplete="new-password" required minLength={8} maxLength={1024} value={password} onChange={(event) => setPassword(event.target.value)} aria-describedby="registration-password-guidance" className="mt-2 w-full border border-border-strong px-3" /></label>
@@ -51,5 +51,5 @@ export function PasswordResetPage({ verified }: { verified: boolean }) {
       {status !== "idle" && <p role="alert" className="text-sm">{t(status)}</p>}
     </form>}
     <Link className="mt-6 inline-flex min-h-11 items-center font-semibold text-brand-primary hover:underline" href={`/${locale}/login`}>{t("back_login")}</Link>
-  </div></AuthFrame>;
+  </div></AuthStateFrame>;
 }

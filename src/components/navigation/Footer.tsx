@@ -15,33 +15,30 @@ export function Footer() {
   return (
     <footer
       role="contentinfo"
-      className="border-t border-border-subtle bg-bg-surface text-text-primary"
+      className="border-t border-white/10 bg-brand-primary text-text-inverse"
     >
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 lg:flex-row lg:items-start lg:justify-between lg:px-6">
         <div className="max-w-sm">
           <Link
             href={localePath("/")}
-            className="text-h3 font-bold text-brand-primary no-underline"
+            className="text-h3 font-bold text-text-inverse no-underline"
           >
             {t("brand_name")}
           </Link>
-          <p className="mt-2 text-sm text-text-secondary">
+          <p className="mt-2 text-sm text-text-inverse/80">
             {t("footer.tagline")}
-          </p>
-          <p className="mt-2 text-xs text-text-secondary">
-            {t("footer.demo_notice")}
           </p>
         </div>
 
         <nav aria-label={t("aria.footer_navigation")}>
-          <h2 className="text-sm font-semibold text-text-primary">
+          <h2 className="text-sm font-semibold text-brand-accent!">
             {t("footer.navigation_heading")}
           </h2>
           <ul className="mt-2 flex flex-wrap gap-4 lg:flex-col lg:gap-1.5">
             <li>
               <Link
                 href={localePath("/discover")}
-                className="inline-flex min-h-[36px] items-center text-sm text-text-secondary no-underline transition-colors hover:text-brand-primary"
+                className="inline-flex min-h-[36px] items-center text-sm text-text-inverse/80 no-underline transition-colors hover:text-brand-accent"
               >
                 {t("nav.discover")}
               </Link>
@@ -49,7 +46,7 @@ export function Footer() {
             <li>
               <Link
                 href={localePath("/players")}
-                className="inline-flex min-h-[36px] items-center text-sm text-text-secondary no-underline transition-colors hover:text-brand-primary"
+                className="inline-flex min-h-[36px] items-center text-sm text-text-inverse/80 no-underline transition-colors hover:text-brand-accent"
               >
                 {t("nav.players")}
               </Link>
@@ -57,7 +54,7 @@ export function Footer() {
             <li>
               <Link
                 href={localePath("/matches")}
-                className="inline-flex min-h-[36px] items-center text-sm text-text-secondary no-underline transition-colors hover:text-brand-primary"
+                className="inline-flex min-h-[36px] items-center text-sm text-text-inverse/80 no-underline transition-colors hover:text-brand-accent"
               >
                 {t("nav.matches")}
               </Link>
@@ -65,7 +62,7 @@ export function Footer() {
             <li>
               <Link
                 href={localePath("/about")}
-                className="inline-flex min-h-[36px] items-center text-sm text-text-secondary no-underline transition-colors hover:text-brand-primary"
+                className="inline-flex min-h-[36px] items-center text-sm text-text-inverse/80 no-underline transition-colors hover:text-brand-accent"
               >
                 {t("nav.about")}
               </Link>
@@ -74,7 +71,7 @@ export function Footer() {
         </nav>
 
         <div className="flex flex-col items-start gap-2">
-          <p className="text-xs text-text-secondary">
+          <p className="text-xs text-text-inverse/70">
             {t("footer.copyright")}
           </p>
         </div>

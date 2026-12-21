@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { AuthFrame } from "./AuthFrame";
+import { AuthStateFrame } from "./AuthStateFrame";
 import { ResendVerificationForm } from "./ResendVerificationForm";
 import { pendingVerificationSnapshot, readPendingVerification } from "@/lib/auth/pending-verification";
 import { safeReturnPath } from "@/lib/auth/return-path";
@@ -27,7 +27,7 @@ export function VerifyEmailPendingContent() {
 
   if (!pending) return null;
   return (
-    <AuthFrame>
+    <AuthStateFrame icon="mail">
       <div className="mx-auto w-full max-w-md text-center">
         <h1 className="text-h1 text-text-primary">{t("heading")}</h1>
         <p className="mt-3 text-lg font-medium text-text-primary">{t("lead")}</p>
@@ -43,6 +43,6 @@ export function VerifyEmailPendingContent() {
           <Link href={`/${locale}/register`} className="font-semibold text-brand-primary hover:underline">{t("sign_up_again")}</Link>
         </p>
       </div>
-    </AuthFrame>
+    </AuthStateFrame>
   );
 }

@@ -6,13 +6,15 @@
     "badge": "Bangladesh Sports Community",
     "hero_title": "Your Game, Your Ground, Your Community",
     "hero_description": "Discover nearby sports facilities, book turf slots and find compatible teammates across Bangladesh.",
+    "search_label": "Search facilities",
+    "search_placeholder": "Search by turf, area or sport",
+    "search_button": "Find Facilities",
     "find_turf_cta": "Find Turf",
     "find_player_cta": "Find Player",
     "search_sport": "Sport",
     "search_all_sports": "All Sports",
     "search_location": "Location or Area",
     "search_location_placeholder": "Dhanmondi, Mirpur, Dhaka...",
-    "search_button": "Find Facilities",
     "hero_card_title": "Play Together",
     "hero_card_subtitle": "Discover · Book · Compete",
     "hero_panel_badge": "Smart Match & Turf Platform",
@@ -59,7 +61,7 @@
     "community_description": "Join the player community, browse sport-specific profiles, and build or join matches near you.",
     "explore_players": "Find Players",
     "explore_matches": "Browse Matches",
-    "gallery_title": "Ground & Matchday Preview",
+    "gallery_title": "Grounds & Matchdays",
     "gallery_subtitle": "Illustrative turf environments supported on PlayFinder AI.",
     "gallery_1_title": "Floodlit Outdoor 7v7 Turf",
     "gallery_1_tag": "Outdoor Turf · Football",
@@ -81,7 +83,7 @@
     "contact_success": "Your message has been saved for the administration team.",
     "final_cta_title": "Ready to Step onto the Pitch?",
     "final_cta_desc": "Discover available turfs across Bangladesh or connect with players for your next match.",
-    "demo_label": "Preview",
+    "demo_label": "Listed",
     "sport_basketball_desc": "Find indoor and outdoor basketball courts.",
     "contact_error": "Your message could not be sent. Please try again later.",
     "contact_sending": "Sending…",
@@ -192,8 +194,7 @@
   "footer": {
     "tagline": "Discover sports facilities, book turf slots, and find players in Bangladesh.",
     "navigation_heading": "Explore",
-    "copyright": "PlayFinder AI — Sports Facility & Community Platform",
-    "demo_notice": "Preview session. Data is kept in this tab only."
+    "copyright": "PlayFinder AI — Sports Facility & Community Platform"
   },
   "breadcrumb": {
     "home": "Home",
@@ -227,5 +228,6 @@
   "section_unavailable": "This section is currently unavailable.",
   "error_generic": "Something went wrong. Please try again.",
   "empty_generic": "No results found.",
-  "shell_placeholder_subtitle": "Bilingual foundation (English & Bangla)"
+  "shell_placeholder_subtitle": "Bilingual foundation (English & Bangla)",
+  "illustrative_image": "Illustrative image"
 }

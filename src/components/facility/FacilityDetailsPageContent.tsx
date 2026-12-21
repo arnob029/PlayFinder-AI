@@ -16,6 +16,8 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { FacilityMap } from "@/components/map/FacilityMap";
 import { isValidCoordinates } from "@/components/map/types";
 import { facilityLocationHref } from "@/lib/data/facility-location";
+import { SiteImage, IllustrativeBadge } from "@/components/ui/SiteImage";
+import { GENERIC_FACILITY_GALLERY, pickGeneric } from "@/lib/assets/site-images";
 
 interface FacilityDetailsPageContentProps {
   facility: FacilityDetailData;
@@ -249,8 +251,16 @@ export function FacilityDetailsPageContent({
                 ))}
               </div>
             ) : (
-              <div className="text-center">
-                <p className="text-sm font-medium text-[#D2DCD6]">
+              <div className="w-full">
+                <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
+                  {[0, 1].map((offset) => (
+                    <div key={offset} className={`relative h-60 overflow-hidden rounded-md ${offset ? "hidden sm:block" : ""}`}>
+                      <SiteImage src={GENERIC_FACILITY_GALLERY[(pickGeneric([0, 1, 2, 3], facility.slug) + offset) % GENERIC_FACILITY_GALLERY.length]} sizes="(min-width: 640px) 50vw, 100vw" />
+                      <IllustrativeBadge label={tCommon("illustrative_image")} />
+                    </div>
+                  ))}
+                </div>
+                <p className="mt-3 text-center text-sm font-medium text-[#D2DCD6]">
                   {t("no_images")}
                 </p>
               </div>
@@ -309,7 +319,7 @@ export function FacilityDetailsPageContent({
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
           {/* Left: Facility Information */}
           <div className="space-y-6 lg:col-span-7">
-            <section className="rounded-md border border-border-subtle bg-bg-surface p-5 sm:p-6">
+            <section className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm sm:p-6">
               <h2 className="text-h3 text-text-primary">{t("tabs.about")}</h2>
               <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-text-secondary">
                 {facility.description}
@@ -321,7 +331,7 @@ export function FacilityDetailsPageContent({
               )}
             </section>
 
-            <section className="rounded-md border border-border-subtle bg-bg-surface p-5 sm:p-6">
+            <section className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm sm:p-6">
               <h2 className="text-h3 text-text-primary">{t("tabs.sports")}</h2>
               <div className="mt-4 flex flex-wrap gap-2">
                 {facility.sports.map((sport) => (
@@ -335,7 +345,7 @@ export function FacilityDetailsPageContent({
               </div>
             </section>
 
-            <section className="rounded-md border border-border-subtle bg-bg-surface p-5 sm:p-6">
+            <section className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm sm:p-6">
               <h2 className="text-h3 text-text-primary">
                 {t("tabs.amenities")}
               </h2>
@@ -357,7 +367,7 @@ export function FacilityDetailsPageContent({
               )}
             </section>
 
-            <section className="rounded-md border border-border-subtle bg-bg-surface p-5 sm:p-6">
+            <section className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm sm:p-6">
               <h2 className="text-h3 text-text-primary">{t("tabs.pricing")}</h2>
               {facility.priceInfo.length > 0 ? (
                 <div className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -382,7 +392,7 @@ export function FacilityDetailsPageContent({
               )}
             </section>
 
-            <section className="rounded-md border border-border-subtle bg-bg-surface p-5 sm:p-6">
+            <section className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm sm:p-6">
               <h2 className="text-h3 text-text-primary">{t("tabs.hours")}</h2>
               {facility.openingHours.length > 0 ? (
                 <div className="mt-4 divide-y divide-border-subtle">
@@ -409,7 +419,7 @@ export function FacilityDetailsPageContent({
               )}
             </section>
 
-            <section className="rounded-md border border-border-subtle bg-bg-surface p-5 sm:p-6">
+            <section className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm sm:p-6">
               <h2 className="text-h3 text-text-primary">
                 {t("tabs.location")}
               </h2>
@@ -444,7 +454,7 @@ export function FacilityDetailsPageContent({
             </section>
 
             {(facility.contact.phone || facility.contact.email) && (
-              <section className="rounded-md border border-border-subtle bg-bg-surface p-5 sm:p-6">
+              <section className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm sm:p-6">
                 <h2 className="text-h3 text-text-primary">
                   {t("tabs.contact")}
                 </h2>
@@ -472,7 +482,7 @@ export function FacilityDetailsPageContent({
             )}
 
             {/* Facility Reviews */}
-            <section className="rounded-md border border-border-subtle bg-bg-surface p-5 sm:p-6">
+            <section className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm sm:p-6">
               <h2 className="text-h3 text-text-primary">{t("tabs.reviews")}</h2>
               {facility.reviews && facility.reviews.length > 0 ? (
                 <div className="mt-4 space-y-3">
@@ -509,7 +519,7 @@ export function FacilityDetailsPageContent({
           {/* Right: Sticky Booking Panel */}
           <aside className="lg:col-span-5">
             <div className="sticky top-20 space-y-6">
-              <section className="rounded-md border border-border-subtle bg-bg-surface p-5 sm:p-6">
+              <section className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm sm:p-6">
                 <h2 className="text-h2 text-text-primary">
                   {t("booking.calendar_title")}
                 </h2>
@@ -558,7 +568,7 @@ export function FacilityDetailsPageContent({
                               setSelectedSlotId(null);
                             }}
                             aria-pressed={durationMode === String(dur)}
-                            className={`min-h-[36px] rounded-sm border px-3 text-xs font-semibold ${
+                            className={`min-h-[36px] rounded-full border px-4 text-xs font-semibold ${
                               durationMode === String(dur)
                                 ? "border-brand-primary bg-brand-primary text-white"
                                 : "border-border-strong bg-bg-surface text-text-primary"
@@ -574,7 +584,7 @@ export function FacilityDetailsPageContent({
                             setSelectedSlotId(null);
                           }}
                           aria-pressed={durationMode === "custom"}
-                          className={`min-h-[36px] rounded-sm border px-3 text-xs font-semibold ${
+                          className={`min-h-[36px] rounded-full border px-4 text-xs font-semibold ${
                             durationMode === "custom"
                               ? "border-brand-primary bg-brand-primary text-white"
                               : "border-border-strong bg-bg-surface text-text-primary"
@@ -693,7 +703,7 @@ export function FacilityDetailsPageContent({
                       <button
                         type="submit"
                         disabled={!selectedSlot || session.role !== "player" || bookingPending}
-                        className="inline-flex min-h-[44px] w-full items-center justify-center rounded-sm bg-brand-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-brand-accent px-4 text-sm font-bold text-brand-primary transition-colors hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {facility.bookingMode === "instant"
                           ? t("booking.book_cta")

@@ -193,7 +193,7 @@ describe("Unified Booking, Draft Match & Invitation Roster Semantics", () => {
       const bk = result.current.store.createBooking({
         facilityId: "mock-fac-2",
         facilitySlug: "mock-public-ground-beta",
-        facilityName: "Mock Public Ground Beta",
+        facilityName: "Public Ground Beta",
         date: "2026-12-18",
         startTime: "16:00",
         endTime: "17:00",

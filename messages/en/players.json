@@ -29,7 +29,7 @@
   "discovery": {
     "page_title": "Find Players",
     "subtitle": "Discover teammates by sport, sport-specific position, skill level, and district.",
-    "demo_banner": "Player previews on this page are not live accounts.",
+    "demo_banner": "Profiles on this page are for browsing only and are not linked to live accounts.",
     "search_label": "Search players",
     "search_placeholder": "Search by name, username, position, or area",
     "filters_title": "Filters",
@@ -49,7 +49,7 @@
     "empty": "No players found matching these filters.",
     "clear_filters": "Clear filters",
     "error": "Couldn't load players. Try again.",
-    "demo_badge": "Preview",
+    "demo_badge": "Community",
     "preferred_sports": "Preferred sports",
     "playing_positions": "Sport-specific positions",
     "preferred_location": "Preferred location",

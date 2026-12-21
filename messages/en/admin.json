@@ -59,7 +59,7 @@
     "saved": "Facility status updated.",
     "error": "The facility status could not be updated.",
     "pending": "Verification Pending",
-    "sports_unavailable": "Sport preview data is unavailable until the approved preview service is activated.",
+    "sports_unavailable": "Sport details are unavailable until the facility catalog service is activated.",
     "search": "Search facilities",
     "district": "District",
     "sport": "Sport",

@@ -10,6 +10,7 @@ import { signIn } from "@/lib/auth/actions";
 import { useMockAuth } from "@/lib/auth/MockAuthContext";
 import { ResetRequestForm } from "./PasswordReset";
 import { AuthFrame } from "./AuthFrame";
+import { SITE_IMAGES } from "@/lib/assets/site-images";
 import { announceAuthSuccess } from "./AuthNotice";
 import { safeReturnPath } from "@/lib/auth/return-path";
 
@@ -66,7 +67,7 @@ export function LoginPageContent() {
   }
 
   return (
-    <AuthFrame>
+    <AuthFrame image={SITE_IMAGES.loginPanel}>
       <div className="mx-auto w-full max-w-md">
         <h1 className="text-h1 text-text-primary">{t("login.page_title")}</h1>
         <p className="mt-2 text-sm text-text-secondary">

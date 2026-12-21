@@ -25,7 +25,7 @@ const TEST_LABELS: MapLabels = {
 const SAMPLE_MARKERS: MapMarker[] = [
   {
     id: "mock-fac-1",
-    title: "Mock Turf Arena Alpha",
+    title: "Turf Arena Alpha",
     subtitle: "Dhanmondi, Dhaka",
     coordinates: { lat: 23.7461, lng: 90.3742 },
     facilityType: "commercial_turf",
@@ -48,7 +48,7 @@ describe("M5 Map Abstraction & Fallback States", () => {
     expect(screen.getByText(OSM_REQUIRED_ATTRIBUTION)).toBeInTheDocument();
 
     const markerBtn = screen.getByRole("button", {
-      name: /Mock Turf Arena Alpha/,
+      name: /Turf Arena Alpha/,
     });
     expect(markerBtn).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(markerBtn);
@@ -91,7 +91,7 @@ describe("M5 Map Abstraction & Fallback States", () => {
     );
 
     expect(screen.queryByText("Broken Facility")).not.toBeInTheDocument();
-    expect(screen.getByText("Mock Turf Arena Alpha")).toBeInTheDocument();
+    expect(screen.getByText("Turf Arena Alpha")).toBeInTheDocument();
   });
 
   it("passes OSM attribution to Leaflet tileLayer, handles tileerror, and cleans up on unmount", () => {

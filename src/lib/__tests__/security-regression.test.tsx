@@ -57,7 +57,7 @@ vi.mock("@/components/map/FacilityMap", () => ({
 const PENDING_FACILITY_FIXTURE: FacilityDetailData = {
   facilityId: "mock-fac-pending-1",
   slug: "mock-pending-turf-delta",
-  name: "Mock Pending Turf Delta",
+  name: "Pending Turf Delta",
   ownerId: "mock-user-owner-1",
   verifiedType: "commercial_turf",
   groundType: "outdoor_turf",
@@ -71,7 +71,7 @@ const PENDING_FACILITY_FIXTURE: FacilityDetailData = {
     division: "Dhaka",
     lat: 23.7937,
     lng: 90.4066,
-    displayAddress: "Mock Road 4, Banani, Dhaka",
+    displayAddress: "Road 4, Banani, Dhaka",
     timeZone: "Asia/Dhaka",
   },
   priceInfo: [{ slotDurationMin: 60, pricePerSlot: 160000, currency: "BDT" }],
@@ -138,7 +138,7 @@ describe("Security Regression: Facility Visibility & Pending Route Authorization
     const publicSummary: FacilitySummary = {
       facilityId: "mock-fac-1",
       slug: "mock-turf-arena-alpha",
-      name: "Mock Turf Arena Alpha",
+      name: "Turf Arena Alpha",
       ownerId: "mock-user-owner-1",
       area: "Dhanmondi",
       district: "Dhaka",
@@ -155,7 +155,7 @@ describe("Security Regression: Facility Visibility & Pending Route Authorization
     const pendingSummary: FacilitySummary = {
       facilityId: "mock-fac-pending-1",
       slug: "mock-pending-turf-delta",
-      name: "Mock Pending Turf Delta",
+      name: "Pending Turf Delta",
       ownerId: "mock-user-owner-1",
       area: "Banani",
       district: "Dhaka",
@@ -178,7 +178,7 @@ describe("Security Regression: Facility Visibility & Pending Route Authorization
           markers={[
             {
               id: "mock-fac-1",
-              title: "Mock Turf Arena Alpha",
+              title: "Turf Arena Alpha",
               subtitle: "Dhanmondi, Dhaka",
               coordinates: { lat: 23.747, lng: 90.375 },
               facilityType: "commercial_turf",
@@ -188,8 +188,8 @@ describe("Security Regression: Facility Visibility & Pending Route Authorization
       </AuthAndStoreWrapper>,
     );
 
-    expect(screen.getByText("Mock Turf Arena Alpha")).toBeInTheDocument();
-    expect(screen.queryByText("Mock Pending Turf Delta")).not.toBeInTheDocument();
+    expect(screen.getByText("Turf Arena Alpha")).toBeInTheDocument();
+    expect(screen.queryByText("Pending Turf Delta")).not.toBeInTheDocument();
   });
 
   it("blocks unauthenticated guests and unrelated players from viewing unapproved facility details while allowing owner and Super Admin", () => {
@@ -233,7 +233,7 @@ describe("Security Regression: Facility Visibility & Pending Route Authorization
     );
 
     expect(
-      screen.getByRole("heading", { name: "Mock Pending Turf Delta" }),
+      screen.getByRole("heading", { name: "Pending Turf Delta" }),
     ).toBeInTheDocument();
 
     rerender(
@@ -243,7 +243,7 @@ describe("Security Regression: Facility Visibility & Pending Route Authorization
     );
 
     expect(
-      screen.getByRole("heading", { name: "Mock Pending Turf Delta" }),
+      screen.getByRole("heading", { name: "Pending Turf Delta" }),
     ).toBeInTheDocument();
   });
 });
@@ -430,7 +430,7 @@ describe("Security Regression: Tier 1 / Tier 2 / Tier 3 Venue Privacy & Pending 
       role: "player",
       userId: "mock-user-player-3",
       username: "mock_player_three",
-      displayName: "Mock Player Three",
+      displayName: "Player Three",
       isMockSession: true,
     };
     const tier2Invited = await mockMatchService.getMatchDetail(
@@ -451,7 +451,7 @@ describe("Security Regression: Tier 1 / Tier 2 / Tier 3 Venue Privacy & Pending 
       role: "player",
       userId: "mock-user-player-2",
       username: "mock_player_two",
-      displayName: "Mock Player Two",
+      displayName: "Player Two",
       isMockSession: true,
     };
     const tier2Joined = await mockMatchService.getMatchDetail(
@@ -472,7 +472,7 @@ describe("Security Regression: Tier 1 / Tier 2 / Tier 3 Venue Privacy & Pending 
     );
     expect(tier3Confirmed?.accessTier).toBe(3);
     if (tier3Confirmed?.accessTier === 3) {
-      expect(tier3Confirmed.exactVenueDetails).toContain("PRIVATE MOCK VENUE");
+      expect(tier3Confirmed.exactVenueDetails).toContain("Private venue");
       expect(tier3Confirmed.meetingInstructions).toContain("Gate B");
       expect(tier3Confirmed.participants.every((p) => p.status === "Confirmed")).toBe(
         true,

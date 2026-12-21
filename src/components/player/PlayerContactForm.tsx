@@ -41,7 +41,7 @@ export function PlayerContactForm({ initial }: { initial: MyPlayerContact | null
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} className="mt-1" />{t("share_label")}</label>
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1" />{t("whatsapp_consent_label")}</label>
         {saved && <p className="text-sm text-text-secondary" data-testid="whatsapp-state">{saved.whatsappVerified ? t("whatsapp_verified_state") : t("whatsapp_unverified_state")} · {formatPhoneDisplay(saved.phone)}</p>}
-        <button type="submit" disabled={state === "pending"} className="inline-flex min-h-11 items-center rounded-full border-2 border-[#72E6C2] bg-[#123D38] px-5 text-sm font-semibold text-white hover:bg-[#194C45] disabled:opacity-60">{state === "pending" ? t("saving") : t("save")}</button>
+        <button type="submit" disabled={state === "pending"} className="inline-flex min-h-11 items-center rounded-full border border-transparent bg-brand-accent px-5 text-sm font-bold text-brand-primary hover:brightness-95 disabled:opacity-60">{state === "pending" ? t("saving") : t("save")}</button>
         {state === "saved" && <p role="status" className="text-sm text-status-success-text">{t("saved")}</p>}
         {state === "invalid" && <p role="alert" className="text-sm text-status-error-text">{t("invalid")}</p>}
         {state === "duplicate" && <p role="alert" className="text-sm text-status-error-text">{t("duplicate")}</p>}

@@ -50,6 +50,7 @@
     "view_list": "List",
     "view_map": "Map View",
     "no_image": "No photo yet",
+    "illustrative_image": "Illustrative image",
     "not_rated": "Not rated",
     "price_unavailable": "Free / Price N/A",
     "show_on_map": "Location",
@@ -103,7 +104,7 @@
   "location": {
     "heading": "Facility location",
     "open": "Location",
-    "loading": "Locating facility?",
+    "loading": "Locating facility…",
     "unavailable": "A reliable location is unavailable. Use the recorded address for Google Maps Directions.",
     "not_verified": "No verified map pin is recorded. Location can check the configured geocoding provider.",
     "retry": "Try again",

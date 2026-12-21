@@ -1,17 +1,27 @@
 import type { ReactNode } from "react";
+import { SiteImage } from "@/components/ui/SiteImage";
 
 /** A sports identity surface; the court illustration is decorative, never player data. */
-export function SportsHero({ eyebrow, title, description, children }: {
-  eyebrow: string; title: string; description?: string; children?: ReactNode;
+export function SportsHero({ eyebrow, title, description, children, media, image }: {
+  eyebrow: string; title: string; description?: string; children?: ReactNode; media?: ReactNode;
+  /** Optional non-personal cover picture (public path), shown beneath a dark overlay. */
+  image?: string;
 }) {
   return (
     <header className="sports-hero">
+      {image && <>
+        <SiteImage src={image} sizes="(min-width: 1152px) 1152px, 100vw" className="-z-10 opacity-50" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0c231c] via-[#0c231c]/70 to-transparent" />
+      </>}
       <div className="sports-court" aria-hidden="true"><span /><i /></div>
-      <div className="relative z-10 max-w-2xl">
+      <div className={media ? "relative z-10 flex flex-col gap-5 sm:flex-row sm:items-center" : "relative z-10 max-w-2xl"}>
+        {media}
+        <div className="min-w-0 max-w-2xl">
         <p className="sports-eyebrow">{eyebrow}</p>
         <h1 className="mt-4 break-words font-heading text-3xl font-bold leading-tight sm:text-4xl">{title}</h1>
         {description && <p className="mt-3 max-w-lg text-base leading-relaxed text-white/80">{description}</p>}
         {children && <div className="mt-6 flex flex-wrap gap-3">{children}</div>}
+        </div>
       </div>
     </header>
   );

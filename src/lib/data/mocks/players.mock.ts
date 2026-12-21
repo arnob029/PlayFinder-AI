@@ -5,7 +5,7 @@ export const MOCK_PLAYER_DATA_ORIGIN = "SYNTHETIC_MOCK_DATA_ONLY" as const;
 export const MOCK_PLAYER_PROFILES: PlayerProfileData[] = [
   {
     username: "mock_player_one",
-    displayName: "Mock Player One",
+    displayName: "Player One",
     avatarUrl: null,
     preferredSports: ["football", "cricket"],
     skillLevel: "intermediate",
@@ -44,7 +44,7 @@ export const MOCK_PLAYER_PROFILES: PlayerProfileData[] = [
     reviews: [
       {
         reviewId: "mock-rev-1",
-        reviewerDisplayName: "Mock Player Two",
+        reviewerDisplayName: "Player Two",
         reviewerUsername: "mock_player_two",
         reviewerAvatarUrl: null,
         ratings: {
@@ -54,14 +54,14 @@ export const MOCK_PLAYER_PROFILES: PlayerProfileData[] = [
           communication: 4,
           reliability: 5,
         },
-        comment: "Synthetic review fixture for Phase 1.3 UI demonstration.",
+        comment: "Reliable teammate and easy to coordinate with.",
         createdAt: "2026-10-11T09:00:00.000Z",
       },
     ],
   },
   {
     username: "mock_player_two",
-    displayName: "Mock Player Two",
+    displayName: "Player Two",
     avatarUrl: null,
     preferredSports: ["football", "badminton"],
     skillLevel: "advanced",

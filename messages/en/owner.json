@@ -30,8 +30,8 @@
     "invalid": "Check the required fields, location, sport and contact details.",
     "denied": "You do not have access to save this facility.",
     "unavailable": "Facility management is unavailable. Please try again later.",
-    "image_preview": "Image preview",
-    "image_local": "Images are previewed on this device only. They are not saved or sent with the facility.",
+    "image_preview": "Selected images",
+    "image_local": "Images are shown on this device only. They are not saved or sent with the facility.",
     "select_images": "Select images",
     "remove_image": "Remove image",
     "status": {

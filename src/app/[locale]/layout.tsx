@@ -23,6 +23,7 @@ import { GlobalHeader } from "@/components/navigation/GlobalHeader";
 import { PageBackButton } from "@/components/navigation/PageBackButton";
 import { Footer } from "@/components/navigation/Footer";
 import { AuthNotice } from "@/components/auth/AuthNotice";
+import { HtmlLangSync } from "@/components/i18n/HtmlLangSync";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -85,7 +86,7 @@ export default async function LocaleLayout({
   const avatarUrl = accountSession?.isAuthenticated && accountSession.username
     ? (await getAvatarUrls([accountSession.username])).get(accountSession.username) ?? null : null;
 
-  const page = <GuestAccessBoundary><GlobalHeader /><PageBackButton />{children}<Footer /><AuthNotice /></GuestAccessBoundary>;
+  const page = <GuestAccessBoundary><HtmlLangSync locale={locale} /><GlobalHeader /><PageBackButton />{children}<Footer /><AuthNotice /></GuestAccessBoundary>;
 
   return (
     <div

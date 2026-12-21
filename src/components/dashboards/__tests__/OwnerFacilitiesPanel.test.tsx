@@ -31,7 +31,7 @@ it("loads the saved facility, displays approval status, and reports a failed edi
   expect(screen.getByLabelText("Area or upazila")).toHaveValue("mirpur");
   expect(screen.getByText("Approved")).toBeVisible();
   expect(screen.getByRole("checkbox", { name: "Football" })).toBeChecked();
-  expect(screen.getByText(/Images are previewed on this device only/)).toBeVisible();
+  expect(screen.getByText(/Images are shown on this device only/)).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Facility management is unavailable");
 });

@@ -17,7 +17,7 @@ export function ConnectedMatchForm({ locale, sports }: { locale: AppLocale; spor
   const common = useTranslations("common");
   const [status, action, pending] = useActionState(createCommunityMatch.bind(null, locale), "idle");
   return (
-    <form action={action} className="grid gap-4 rounded-md border border-border-subtle bg-bg-surface p-5 sm:grid-cols-2">
+    <form action={action} className="lime-submit grid gap-4 rounded-2xl border border-border-subtle bg-bg-surface p-5 shadow-sm sm:p-6 sm:grid-cols-2">
       <Select name="sport" label={t("create.sport_label")} options={sports} required />
       <Select name="district" label={t("create.district_label")} required options={BANGLADESH_DIVISIONS.flatMap((division) =>
         division.districts.map((district) => ({ value: district.slug, label: district[locale] })),
