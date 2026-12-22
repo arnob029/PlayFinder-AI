@@ -24,9 +24,9 @@ describe("account booking response contract", () => {
     result.mockResolvedValueOnce({ data: [booking, { ...booking, facilities: null }], error: null });
     expect(await getAccountBookings(account)).toEqual([
       { bookingId: booking.id, startsAt: booking.starts_at, bookedPrice: 10000, status: "Pending",
-        facilityName: "Synthetic facility", facilitySlug: "synthetic-facility" },
+        facilityName: "Synthetic facility", facilitySlug: "synthetic-facility", paymentStatus: null, paymentReference: null, paymentProvider: null },
       { bookingId: booking.id, startsAt: booking.starts_at, bookedPrice: 10000, status: "Pending",
-        facilityName: "", facilitySlug: "" },
+        facilityName: "", facilitySlug: "", paymentStatus: null, paymentReference: null, paymentProvider: null },
     ]);
     result.mockResolvedValueOnce({ data: [], error: null });
     expect(await getAccountBookings(account)).toEqual([]);

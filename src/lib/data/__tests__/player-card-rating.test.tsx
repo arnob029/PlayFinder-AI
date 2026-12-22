@@ -5,6 +5,7 @@ import { formatRatingBadge } from "@/lib/data/services/player-activity-format";
 import { getPlayerRatingSummaries } from "@/lib/data/services/player-activity";
 
 const { rpc, client, session } = vi.hoisted(() => ({ rpc: vi.fn(), client: vi.fn(), session: vi.fn() }));
+vi.mock("next/navigation", async (importOriginal) => ({ ...(await importOriginal<typeof import("next/navigation")>()), useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: client }));
 vi.mock("@/lib/auth/avatars", () => ({ getAvatarUrls: async () => new Map() }));
 vi.mock("@/lib/auth/account-session", () => ({ getAccountSession: session, readAccountSession: session }));

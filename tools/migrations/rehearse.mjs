@@ -38,6 +38,7 @@ const suitesAfter = {
   '026': ['supabase/tests/player_profile_activity.sql'],
   '027': ['supabase/tests/player_interactions.sql'],
   '028': ['supabase/tests/player_contact.sql'],
+  '030': ['supabase/tests/booking_payments.sql'],
   '029': [
     { label: 'player_contact_provisioning.sql (1,454 generated players)', parts: ['supabase/tests/player_contact_fixtures.sql', 'supabase/tests/player_contact_provisioning.sql'] },
     { label: 'provision-generated-contacts.sql (first run, rehearsal report)', expectReport: true, parts: ['supabase/tests/player_contact_fixtures.sql', 'tools/player-contacts/provision-generated-contacts.sql'] },

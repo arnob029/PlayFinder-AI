@@ -14,6 +14,7 @@ import { routing } from "@/lib/i18n/routing";
 import { buildLocaleAlternates, NOINDEX_ROBOTS } from "@/lib/seo/metadata";
 import { getPublicFacilityBySlug } from "@/lib/data/services/public-facilities";
 import { isFixtureMode } from "@/lib/supabase/config";
+import { getPaymentOptions } from "@/lib/payments/config";
 
 interface FacilityDetailsPageProps {
   params: Promise<{
@@ -79,6 +80,6 @@ export default async function FacilityDetailsPage({
   }
 
   return (
-    <FacilityDetailsPageContent facility={facility} useFixtureStore={isFixtureMode()} />
+    <FacilityDetailsPageContent facility={facility} useFixtureStore={isFixtureMode()} paymentOptions={getPaymentOptions()} />
   );
 }

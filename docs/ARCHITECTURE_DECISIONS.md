@@ -20,6 +20,7 @@ This document records all confirmed and proposed architectural decisions for Pla
 | **Reason** | Reduces MVP complexity while ensuring future payment integration requires minimal schema changes. |
 | **Status** | Confirmed |
 | **Phase** | Phase 2 (schema design), Phase 4 (no payment implementation) |
+| **Update 2026-12-23** | Scoped exception requested by the project owner: a university-project booking/payment demonstration (migration 030, local only, not applied to any hosted project). Default provider is a clearly labelled simulation; a ShurjoPay sandbox provider is optional and unverified against the live sandbox. Production payment processing remains out of scope. |
 
 ---
 

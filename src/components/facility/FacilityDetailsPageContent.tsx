@@ -5,7 +5,10 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 
 import type { BookingRecord, BookingSlot, FacilityDetailData } from "@/lib/data/contracts";
-import { listPublishedSlots, reservePublishedSlot } from "@/lib/data/services/booking-actions";
+import { listPublishedSlots } from "@/lib/data/services/booking-actions";
+import { startBookingCheckout } from "@/lib/payments/actions";
+import { CheckoutPanel } from "@/components/payments/CheckoutPanel";
+import type { PaymentOptions } from "@/lib/payments/types";
 import type { AppLocale } from "@/lib/i18n/config";
 import { formatBdtFromPaisa, formatDate } from "@/lib/i18n/formatters";
 import { useMockAuth } from "@/lib/auth/MockAuthContext";
@@ -22,6 +25,8 @@ import { GENERIC_FACILITY_GALLERY, pickGeneric } from "@/lib/assets/site-images"
 interface FacilityDetailsPageContentProps {
   facility: FacilityDetailData;
   useFixtureStore?: boolean;
+  /** Server-decided payment providers for connected mode; carries no credentials. */
+  paymentOptions?: PaymentOptions;
 }
 
 const PRESET_DURATIONS = [30, 60, 90] as const;
@@ -29,11 +34,13 @@ const PRESET_DURATIONS = [30, 60, 90] as const;
 export function FacilityDetailsPageContent({
   facility: propFacility,
   useFixtureStore = true,
+  paymentOptions = { providers: ["demo_simulated"], defaultProvider: "demo_simulated" },
 }: FacilityDetailsPageContentProps) {
   const locale = useLocale() as AppLocale;
   const t = useTranslations("facility");
   const tCommon = useTranslations("common");
   const tPlayers = useTranslations("players");
+  const tPay = useTranslations("payments");
   const tDiscover = useTranslations("discover");
 
   const { session } = useMockAuth();
@@ -52,7 +59,6 @@ export function FacilityDetailsPageContent({
   const [bookingNotes, setBookingNotes] = React.useState("");
   const [slotResult, setSlotResult] = React.useState<{ query: string; slots: BookingSlot[] | null }>();
   const [bookingFailed, setBookingFailed] = React.useState(false);
-  const [bookingPending, setBookingPending] = React.useState(false);
   const [slotRefresh, setSlotRefresh] = React.useState(0);
   const [lastCreatedBooking, setLastCreatedBooking] =
     React.useState<Pick<BookingRecord, "bookingId" | "status"> | null>(null);
@@ -111,22 +117,8 @@ export function FacilityDetailsPageContent({
     if (!selectedSlot || selectedSlot.status !== "available" || session.role !== "player") return;
     setBookingFailed(false);
     setLastCreatedBooking(null);
-    if (!useFixtureStore) {
-      setBookingPending(true);
-      try {
-        const result = await reservePublishedSlot(selectedSlot.slotId, bookingNotes);
-        setLastCreatedBooking(result);
-        setBookingFailed(!result);
-        if (result) setBookingNotes("");
-      } catch {
-        setBookingFailed(true);
-      } finally {
-        setSelectedSlotId(null);
-        setBookingPending(false);
-        setSlotRefresh((version) => version + 1);
-      }
-      return;
-    }
+    // Connected bookings are created by the payment checkout below, never by a direct reservation.
+    if (!useFixtureStore) return;
     if (!store || !selectedSlot || selectedSlot.status !== "available") return;
     const created = store.createBooking({
       facilityId: facility.facilityId,
@@ -292,6 +284,7 @@ export function FacilityDetailsPageContent({
             </div>
 
             <h1 className="text-h1 mt-4 text-text-primary">{facility.name}</h1>
+            <a href="#booking-panel" data-testid="book-this-turf" className="mt-4 inline-flex min-h-[48px] items-center rounded-full bg-brand-accent px-6 text-sm font-bold text-brand-primary no-underline hover:brightness-95">{t("booking.book_this_turf")}</a>
 
             <p className="mt-2 text-sm text-text-secondary">
               {facility.location.displayAddress}
@@ -517,16 +510,16 @@ export function FacilityDetailsPageContent({
           </div>
 
           {/* Right: Sticky Booking Panel */}
-          <aside className="lg:col-span-5">
+          <aside id="booking-panel" className="scroll-mt-24 lg:col-span-5">
             <div className="sticky top-20 space-y-6">
               <section className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm sm:p-6">
                 <h2 className="text-h2 text-text-primary">
                   {t("booking.calendar_title")}
                 </h2>
                 <p className="mt-1 text-xs font-medium text-brand-primary">
-                  {facility.bookingMode === "instant"
-                    ? t("booking.mode_instant")
-                    : t("booking.mode_request")}
+                  {useFixtureStore
+                    ? (facility.bookingMode === "instant" ? t("booking.mode_instant") : t("booking.mode_request"))
+                    : (facility.bookingMode === "instant" ? tPay("mode_instant") : tPay("mode_request"))}
                 </p>
 
                 {!isBookable ? (
@@ -683,9 +676,9 @@ export function FacilityDetailsPageContent({
                       </div>
                     )}
 
-                    <p className="text-xs text-text-secondary">
+                    {useFixtureStore && <p className="text-xs text-text-secondary">
                       {t("booking.payment_mvp_note")}
-                    </p>
+                    </p>}
 
                     {!session.isAuthenticated ? (
                       <div className="rounded-sm border border-border-subtle bg-bg-canvas p-4">
@@ -699,17 +692,33 @@ export function FacilityDetailsPageContent({
                           {t("booking.login_cta")}
                         </Link>
                       </div>
-                    ) : (
+                    ) : useFixtureStore ? (
                       <button
                         type="submit"
-                        disabled={!selectedSlot || session.role !== "player" || bookingPending}
+                        disabled={!selectedSlot || session.role !== "player"}
                         className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-brand-accent px-4 text-sm font-bold text-brand-primary transition-colors hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {facility.bookingMode === "instant"
                           ? t("booking.book_cta")
                           : t("booking.request_cta")}
                       </button>
-                    )}
+                    ) : selectedSlot && session.role === "player" ? (
+                      <div className="space-y-4 rounded-xl border border-border-subtle bg-bg-canvas p-4" data-testid="booking-summary">
+                        <h3 className="text-h3">{tPay("review_title")}</h3>
+                        <dl className="divide-y divide-border-subtle text-sm">
+                          {[[tPay("summary.facility"), facility.name], [tPay("summary.address"), facility.location.displayAddress],
+                            [tPay("summary.date"), formatDate(`${selectedSlot.date}T12:00:00+06:00`, locale)],
+                            [tPay("summary.start"), selectedSlot.startTime], [tPay("summary.end"), selectedSlot.endTime],
+                            [tPay("summary.duration"), tPay("summary.minutes", { count: selectedSlot.durationMin ?? activeDuration })],
+                            [tPay("summary.price"), formatBdtFromPaisa(selectedSlot.pricePerSlot, locale)]].map(([label, value]) => (
+                            <div key={label} className="flex flex-wrap justify-between gap-2 py-1.5"><dt className="text-text-secondary">{label}</dt><dd className="text-right font-medium">{value}</dd></div>
+                          ))}
+                          <div className="flex justify-between gap-2 py-2 text-base font-bold"><dt>{tPay("summary.total")}</dt><dd data-testid="total-payable">{formatBdtFromPaisa(selectedSlot.pricePerSlot, locale)}</dd></div>
+                        </dl>
+                        <CheckoutPanel options={paymentOptions} submitLabel={tPay("pay_cta")} disabled={selectedSlot.status !== "available"}
+                          onSubmit={(provider, method) => startBookingCheckout({ slotId: selectedSlot.slotId, notes: bookingNotes, provider, method, locale })} />
+                      </div>
+                    ) : null}
                   </form>
                 )}
 

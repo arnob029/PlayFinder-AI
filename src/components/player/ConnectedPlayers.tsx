@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { Button } from "@/components/ui/Button";
 import { EmptyState, ErrorBanner } from "@/components/ui/FeedbackStates";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
@@ -17,6 +16,7 @@ import { SportsHero, PlayerInitials } from "@/components/ui/SportsHero";
 import { getAccountSession } from "@/lib/auth/account-session";
 import { getAvatarUrls } from "@/lib/auth/avatars";
 import {PlayerRecommendations} from "./PlayerRecommendations";
+import { ManualPlayerSearch } from "./ManualPlayerSearch";
 import { PlayerActivityHistory, PlayerActivityStats } from "./PlayerActivity";
 import { getPlayerActivity, getPlayerRatingSummaries } from "@/lib/data/services/player-activity";
 import { formatRatingBadge } from "@/lib/data/services/player-activity-format";
@@ -109,11 +109,12 @@ export async function ConnectedPlayerDirectory({ locale, searchParams }: {
     if (cursor) params.set("after", cursor);
     return `/${locale}/players${params.size ? `?${params}` : ""}`;
   };
+  const searchKey = JSON.stringify([search, skill, sport, position?.value ?? "", district, booking]);
   return (
     <main className="mx-auto max-w-5xl space-y-5 px-4 py-8">
       <SportsHero eyebrow="PlayFinder AI" title={t("discovery.page_title")} description={t("discovery.subtitle")} />
       <CompatibilityProvider>
-      <PlayerRecommendations locale={locale} booking={booking} manual={<><form method="get" action={`/${locale}/players`} className="grid items-end gap-4 rounded-2xl border border-border-subtle bg-bg-surface p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-3">
+      <PlayerRecommendations locale={locale} booking={booking} manual={<ManualPlayerSearch action={`/${locale}/players`} stateKey={searchKey} submitLabel={common("button.submit")} loadingLabel={t("discovery.searching")} fields={<>
         {booking && <input type="hidden" name="booking" value={booking} />}
         <Input name="search" type="search" maxLength={100} label={t("discovery.search_label")} defaultValue={search} />
         <Select name="skillLevel" label={t("discovery.skill_label")} defaultValue={skill} options={[
@@ -131,8 +132,7 @@ export async function ConnectedPlayerDirectory({ locale, searchParams }: {
           { value: "", label: t("discovery.all_districts") },
           ...districts.map((entry) => ({ value: entry.slug, label: entry[locale] })),
         ]} />
-        <Button type="submit">{common("button.submit")}</Button>
-      </form>
+      </>}>
       {players.length === 0 ? (
         <EmptyState title={t(!search && !skill && !sport && !district && !position && !after ? "design.no_eligible" : "discovery.empty")} action={(search || skill || sport || district || after) && (
           <Link href={`/${locale}/players`} className="font-semibold text-brand-primary hover:underline">{t("discovery.clear_filters")}</Link>
@@ -148,7 +148,7 @@ export async function ConnectedPlayerDirectory({ locale, searchParams }: {
               <p className="text-sm text-text-secondary">@{player.username}</p>
               <p className="mt-2 text-sm">{common(`skill_level.${player.skillLevel}`)}</p>
               <PlayerSports player={player} locale={locale} t={t} common={common} />
-              <Link href={profileHref(player.username)} className="mt-5 flex min-h-11 items-center justify-between rounded-lg bg-brand-primary-subtle px-4 text-sm font-semibold text-brand-primary hover:bg-brand-accent-subtle">{t("discovery.view_profile")} <span aria-hidden="true">↗︎</span></Link>
+              <Link href={profileHref(player.username)} className="mt-5 flex min-h-11 items-center justify-between rounded-lg bg-brand-primary-subtle px-4 text-sm font-semibold text-brand-primary transition-colors duration-200 hover:bg-brand-primary-subtle/60">{t("discovery.view_profile")} <span aria-hidden="true">↗︎</span></Link>
             </li>
           ))}
         </ul>
@@ -157,7 +157,7 @@ export async function ConnectedPlayerDirectory({ locale, searchParams }: {
         {after && <Link href={pageUrl()} className="rounded-full bg-brand-primary-subtle px-5 py-2.5 text-sm font-semibold text-brand-primary hover:bg-brand-accent-subtle">{t("connected.first_page")}</Link>}
         {nextCursor && <Link href={pageUrl(nextCursor)} className="rounded-full bg-brand-accent px-5 py-2.5 text-sm font-semibold text-brand-primary hover:brightness-95">{t("connected.next_page")}</Link>}
       </nav>
-      </>} />
+      </ManualPlayerSearch>} />
       <CompatibilityEstimator locale={locale} viewer={viewer} />
       </CompatibilityProvider>
     </main>

@@ -44,6 +44,7 @@
       "Completed": "Completed"
     },
     "slot_unavailable": "This slot could not be reserved. Check the latest availability and try again.",
+    "book_this_turf": "Book This Turf",
     "calendar_title": "Book a Slot",
     "mode_request": "Request Booking — owner approval required",
     "mode_instant": "Instant Booking — confirmed automatically",

@@ -12,6 +12,7 @@ const { from, rpc, client, session } = vi.hoisted(() => ({
 vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: client }));
 vi.mock("@/lib/auth/avatars", () => ({ getAvatarUrls: async () => new Map() }));
 vi.mock("@/lib/auth/account-session", () => ({ getAccountSession: session, readAccountSession: session }));
+vi.mock("next/navigation", async (importOriginal) => ({ ...(await importOriginal<typeof import("next/navigation")>()), useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next-intl/server", () => ({ getTranslations: () => Object.assign((key: string) => key, { has: () => true }) }));
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));

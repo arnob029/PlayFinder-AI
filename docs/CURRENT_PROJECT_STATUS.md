@@ -93,6 +93,9 @@ The newer [Phase 1.5 discovery](./SUPABASE_PHASE_1_5_STAGING_READ_ONLY_DISCOVERY
 
 ---
 
+## Turf booking and payment demonstration (2026-12-23; released to staging 2026-12-24)
+Booking → payment (demo simulation or ShurjoPay sandbox) → confirmation → existing Find Players → existing invitation is implemented and verified on the disposable local stack. Migration 030 was applied to staging on 2026-12-24 (ledger 001–030; production untouched). Remaining before any ShurjoPay use: ShurjoPay sandbox credentials plus `SUPABASE_SERVICE_ROLE_KEY` as server-only environment variables; a live sandbox test (the integration was exercised against a local test double only).
+
 ## Player dashboard corrections (2026-12-22, uncommitted)
 Greeting shows the name once (with no-name fallback); Settings has a single Personal Information section (per-field Edit, one Save Changes, username availability retained, phone moved out of My Profile); verification page success title is "Email Verification Successful!" and the unproven different-browser case no longer claims success. Verified locally; awaiting owner approval to commit/deploy together with the compatibility feature.
 

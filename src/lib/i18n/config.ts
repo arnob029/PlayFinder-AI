@@ -18,6 +18,7 @@ export const I18N_NAMESPACES = [
   "players",
   "matches",
   "dashboard",
+  "payments",
   "owner",
   "admin",
   "errors",

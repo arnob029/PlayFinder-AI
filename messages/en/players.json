@@ -121,6 +121,7 @@
     "empty": "No players found matching these filters.",
     "clear_filters": "Clear filters",
     "error": "Couldn't load players. Try again.",
+    "searching": "Searching players…",
     "demo_badge": "Community",
     "preferred_sports": "Preferred sports",
     "playing_positions": "Sport-specific positions",

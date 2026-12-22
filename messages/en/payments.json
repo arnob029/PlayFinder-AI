@@ -1,0 +1,130 @@
+{
+  "review_title": "Review and pay",
+  "summary": {
+    "facility": "Turf",
+    "address": "Address",
+    "date": "Date",
+    "start": "Start time",
+    "end": "End time",
+    "duration": "Duration",
+    "minutes": "{count} minutes",
+    "price": "Booking price",
+    "total": "Total payable",
+    "method": "Payment method",
+    "notes": "Notes"
+  },
+  "methods": {
+    "bkash": "bKash",
+    "nagad": "Nagad",
+    "rocket": "Rocket",
+    "card": "Debit/Credit Card",
+    "gateway": "ShurjoPay checkout"
+  },
+  "choose_method": "Choose a payment method",
+  "choose_provider": "How do you want to pay?",
+  "providers": {
+    "demo_simulated": "Demo payment (university project)",
+    "shurjopay_sandbox": "ShurjoPay sandbox checkout"
+  },
+  "notice_demo": "Demo mode: this is a simulated university-project payment. No money moves and no bKash, Nagad, Rocket, card or gateway is contacted.",
+  "notice_gateway": "You will be taken to the ShurjoPay sandbox checkout. The payment methods shown there depend on the gateway's configuration. Sandbox payments do not move real money.",
+  "pay_cta": "Pay and book",
+  "paying": "Preparing payment…",
+  "errors": {
+    "invalid": "Choose a slot and a payment method, then try again.",
+    "unavailable_slot": "This slot is no longer available. Check the latest availability and choose another slot.",
+    "overlap": "You already have a booking at this time.",
+    "gateway_unavailable": "The payment gateway is unavailable right now. Your booking is held for a short time: open it from My Bookings to try again, or use the demo payment.",
+    "failed": "The payment could not be started. Please try again."
+  },
+  "page": {
+    "title": "Booking details",
+    "reference": "Booking reference",
+    "payment_status": "Payment status",
+    "booking_status": "Booking status",
+    "amount_paid": "Amount paid",
+    "amount_due": "Amount due",
+    "payment_method": "Payment method",
+    "transaction_ref": "Transaction reference",
+    "provider": "Payment type",
+    "paid_at": "Paid at",
+    "expires": "Pay before {time} or the slot is released.",
+    "back": "My Bookings",
+    "view_my_booking": "View My Booking",
+    "find_players": "Find Players",
+    "find_players_hint": "Search or use AI recommendations, then invite a Player to this booking.",
+    "not_found": "This booking could not be found.",
+    "unavailable": "Booking details are unavailable right now."
+  },
+  "pay_status": {
+    "pending": "Payment pending",
+    "successful": "Payment successful",
+    "failed": "Payment failed",
+    "cancelled": "Payment cancelled",
+    "none": "No payment recorded"
+  },
+  "booking_status": {
+    "Pending": "Awaiting payment",
+    "Confirmed": "Confirmed",
+    "Rejected": "Rejected",
+    "Cancelled": "Cancelled",
+    "Expired": "Expired",
+    "Completed": "Completed"
+  },
+  "state": {
+    "confirmed_title": "Booking confirmed",
+    "confirmed_body": "Your payment was received and your turf slot is confirmed.",
+    "awaiting_owner_title": "Payment received",
+    "awaiting_owner_body": "Your payment was recorded. This turf confirms bookings manually, so your booking stays pending until the owner confirms it.",
+    "pending_title": "Payment not completed",
+    "pending_body": "Your slot is held for a short time. Complete the payment to confirm it.",
+    "failed_title": "Payment failed",
+    "failed_body": "The payment was not completed, so the booking is not confirmed. You can try again while the slot is still held.",
+    "cancelled_title": "Payment cancelled",
+    "cancelled_body": "The payment was cancelled, so the booking is not confirmed. You can try again while the slot is still held.",
+    "expired_title": "Booking expired",
+    "expired_body": "The payment was not completed in time and the slot was released.",
+    "booking_cancelled_title": "Booking cancelled",
+    "booking_cancelled_body": "This booking was cancelled.",
+    "slot_lost_title": "Payment received but the slot is no longer available",
+    "slot_lost_body": "The slot was taken before the payment completed, so the booking could not be confirmed. Contact support; no refund has been processed automatically.",
+    "gateway_pending_title": "Waiting for the gateway",
+    "gateway_pending_body": "The gateway has not confirmed this payment yet. Check again in a moment.",
+    "mismatch_title": "Payment could not be verified",
+    "mismatch_body": "The gateway's details did not match this booking, so nothing was confirmed.",
+    "gateway_unavailable_title": "Gateway unavailable",
+    "gateway_unavailable_body": "We could not reach the payment gateway to verify the payment. Nothing was confirmed; try again shortly.",
+    "refund_note": "This booking was paid and then cancelled. No refund has been processed by PlayFinder AI; refunds are not automated in this demonstration."
+  },
+  "simulated_label": "Simulated university-project payment. Not processed by bKash, Nagad, Rocket, a card network or ShurjoPay.",
+  "gateway_label": "ShurjoPay sandbox payment (test environment, no real money).",
+  "demo": {
+    "title": "Demo payment",
+    "banner": "Demo mode — simulated payment",
+    "body": "This screen simulates a payment for the university project. Choose an outcome below. Never enter real wallet PINs, OTPs, card numbers or bank credentials here; none are requested.",
+    "selected_method": "Selected method: {method}",
+    "success": "Simulate successful payment",
+    "fail": "Simulate failed payment",
+    "cancel": "Cancel payment",
+    "working": "Applying result…",
+    "error": "The result could not be applied. Please try again.",
+    "not_available": "This booking has no pending demo payment."
+  },
+  "continue": {
+    "title": "Continue payment",
+    "cta": "Continue to payment",
+    "try_again": "Try payment again",
+    "cancel_booking": "Cancel booking"
+  },
+  "list": {
+    "payment": "Payment",
+    "reference": "Ref {ref}",
+    "view_details": "View details",
+    "continue_payment": "Continue payment",
+    "upcoming": "Upcoming bookings",
+    "past": "Past bookings",
+    "empty": "You have no bookings yet."
+  },
+  "mode_instant": "Instant booking — confirmed as soon as your payment succeeds",
+  "mode_request": "Request booking — pay now, then the turf owner confirms"
+}
