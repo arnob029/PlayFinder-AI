@@ -60,6 +60,22 @@ export function FacilityDetailsPageContent({
   const [slotResult, setSlotResult] = React.useState<{ query: string; slots: BookingSlot[] | null }>();
   const [bookingFailed, setBookingFailed] = React.useState(false);
   const [slotRefresh, setSlotRefresh] = React.useState(0);
+  const [panelFlash, setPanelFlash] = React.useState(false);
+  React.useEffect(() => {
+    if (!panelFlash) return;
+    const timer = window.setTimeout(() => setPanelFlash(false), 1800);
+    return () => window.clearTimeout(timer);
+  }, [panelFlash]);
+  // The booking panel can already be partly in view, so scrolling alone may show nothing: also move focus into it and highlight it.
+  function goToBooking(event: React.MouseEvent<HTMLAnchorElement>) {
+    const panel = document.getElementById("booking-panel");
+    if (!panel) return;
+    event.preventDefault();
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    panel.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    (document.getElementById("booking-date") ?? panel).focus({ preventScroll: true });
+    setPanelFlash(true);
+  }
   const [lastCreatedBooking, setLastCreatedBooking] =
     React.useState<Pick<BookingRecord, "bookingId" | "status"> | null>(null);
 
@@ -284,7 +300,7 @@ export function FacilityDetailsPageContent({
             </div>
 
             <h1 className="text-h1 mt-4 text-text-primary">{facility.name}</h1>
-            <a href="#booking-panel" data-testid="book-this-turf" className="mt-4 inline-flex min-h-[48px] items-center rounded-full bg-brand-accent px-6 text-sm font-bold text-brand-primary no-underline hover:brightness-95">{t("booking.book_this_turf")}</a>
+            <a href="#booking-panel" onClick={goToBooking} data-testid="book-this-turf" className="mt-4 inline-flex min-h-[48px] items-center rounded-full bg-brand-accent px-6 text-sm font-bold text-brand-primary no-underline hover:brightness-95">{t("booking.book_this_turf")}</a>
 
             <p className="mt-2 text-sm text-text-secondary">
               {facility.location.displayAddress}
@@ -510,9 +526,9 @@ export function FacilityDetailsPageContent({
           </div>
 
           {/* Right: Sticky Booking Panel */}
-          <aside id="booking-panel" className="scroll-mt-24 lg:col-span-5">
+          <aside id="booking-panel" tabIndex={-1} className="scroll-mt-24 outline-none lg:col-span-5">
             <div className="sticky top-20 space-y-6">
-              <section className="rounded-xl border border-border-subtle bg-bg-surface p-5 shadow-sm sm:p-6">
+              <section className={`rounded-xl border bg-bg-surface p-5 shadow-sm transition-shadow duration-300 sm:p-6 ${panelFlash ? "border-brand-primary ring-4 ring-brand-accent" : "border-border-subtle"}`}>
                 <h2 className="text-h2 text-text-primary">
                   {t("booking.calendar_title")}
                 </h2>

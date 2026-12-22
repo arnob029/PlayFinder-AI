@@ -95,6 +95,7 @@
     "explanation": "This facility is listed in the Player catalog. The recorded name, general location, type and sports are shown. Verification is pending; listing does not imply booking availability.",
     "booking_disabled": "Booking unavailable",
     "booking_reason": "Booking is unavailable because legitimate published slots are not available. No owners, map pins or availability have been inferred.",
+    "booking_notice": "You can't book this facility yet: it has no published time slots. Check back later or contact the facility using the details above.",
     "unavailable": "The Player facility catalog could not be loaded. Please try again later."
   },
   "no_match": {

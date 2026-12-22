@@ -1,5 +1,5 @@
 import {beforeEach,describe,expect,it,vi} from "vitest";
-import {render,screen} from "@testing-library/react";
+import {fireEvent,render,screen} from "@testing-library/react";
 import {FacilityLocation} from "./FacilityLocation";
 import {PendingFacilityPreview} from "./PendingFacilityPreview";
 import {facilityDirectionsHref} from "@/lib/data/facility-directions";
@@ -56,6 +56,10 @@ describe("facility maps, directions and actual details",()=>{
   expect(screen.getByText(facility.displayAddress!)).toBeInTheDocument();
   expect(screen.getByRole("link",{name:facility.businessPhone!})).toHaveAttribute("href",`tel:${facility.businessPhone}`);
   expect(screen.getByRole("link",{name:messages.location.directions})).toHaveAttribute("target","_blank");
-  expect(screen.getByRole("button",{name:messages.pending.booking_disabled})).toBeDisabled();
+  const unavailable=screen.getByRole("button",{name:messages.pending.booking_disabled});
+  expect(unavailable).toHaveAttribute("aria-disabled","true");
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  fireEvent.click(unavailable);
+  expect(screen.getByRole("alert")).toHaveTextContent(messages.pending.booking_notice);
  });
 });

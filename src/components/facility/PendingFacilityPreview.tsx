@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { FacilitySummary } from "@/lib/data/contracts";
 import { SportsHero } from "@/components/ui/SportsHero";
 import { FacilityLocation } from "./FacilityLocation";
+import { BookingUnavailable } from "./BookingUnavailable";
 import { facilityDirectionsHref } from "@/lib/data/facility-directions";
 import { facilityLocationHref } from "@/lib/data/facility-location";
 
@@ -25,8 +26,7 @@ export async function PendingFacilityPreview({ facility, locale }: { facility: F
         {directions && <a href={directions} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-4 font-semibold text-brand-primary">{detail("directions")}</a>}
         {facility.businessPhone && <a href={`tel:${facility.businessPhone.replace(/[^+\d]/g,"")}`} className="inline-flex min-h-11 items-center rounded-lg border border-border-strong px-4 font-semibold text-brand-primary">{detail("contact")}</a>}
       </div>
-      <button type="button" disabled aria-describedby="pending-booking-reason" className="min-h-12 rounded-lg bg-bg-surface-muted px-5 font-semibold text-text-secondary">{t("booking_disabled")}</button>
-      <p id="pending-booking-reason" className="text-sm text-text-secondary">{t("booking_reason")}</p>
+      <BookingUnavailable label={t("booking_disabled")} reason={t("booking_reason")} notice={t("booking_notice")} />
     </section>
     <FacilityLocation facility={facility} />
   </main>;
