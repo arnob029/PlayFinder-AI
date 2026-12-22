@@ -6,8 +6,9 @@ import { updatePersonalAccount } from "@/lib/auth/profile-actions";
 import { AvatarSettings } from "./AvatarSettings";
 import { UsernameSettings } from "./UsernameSettings";
 import { useSubmitWithoutReset } from "./useSubmitWithoutReset";
+import { PersonalInformation, type PersonalInformationProps } from "./PersonalInformation";
 
-export function PersonalAccountSettings({ name, avatarUrl, username }: { name: string; avatarUrl?: string | null; username?: string | null }) {
+export function PersonalAccountSettings({ name, avatarUrl, username, personal }: { name: string; avatarUrl?: string | null; username?: string | null; personal?: Omit<PersonalInformationProps, "name" | "username"> }) {
   const t = useTranslations("auth.settings");
   const [profileStatus, saveProfile, profilePending] = useActionState(updatePersonalAccount, "idle");
   const [emailStatus, saveEmail, emailPending] = useActionState(updatePersonalAccount, "idle");
@@ -25,6 +26,7 @@ export function PersonalAccountSettings({ name, avatarUrl, username }: { name: s
       <h2 className="text-h2 text-text-primary">{t("heading")}</h2>
       <div className="mt-5 flex max-w-3xl flex-col gap-6">
         <AvatarSettings name={name} avatarUrl={avatarUrl} />
+        {personal ? <PersonalInformation name={name} username={username ?? null} {...personal} /> : <>
         <form onSubmit={submitProfile} className="space-y-3">
           <h3 className="text-h3">{t("profile_heading")}</h3>
           <input type="hidden" name="operation" value="profile" />
@@ -48,8 +50,9 @@ export function PersonalAccountSettings({ name, avatarUrl, username }: { name: s
           <button disabled={emailPending} className={buttonClass}>{t("change_email")}</button>
           {feedback(emailStatus)}
         </form>
+        </>}
         <form action={savePassword} className="space-y-3">
-          <h3 className="text-h3">{t("password_heading")}</h3>
+          <h3 className="text-h3">{personal ? t("personal.password_heading") : t("password_heading")}</h3>
           <input type="hidden" name="operation" value="password" />
           <label className="block">{t("current_password")}
             <input name="currentPassword" type="password" required autoComplete="current-password" className={inputClass} />

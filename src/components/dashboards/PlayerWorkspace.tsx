@@ -12,7 +12,8 @@ import type { AppLocale } from "@/lib/i18n/config";
 import { AccountBookingList } from "./AccountBookingList";
 import { PersonalAccountSettings } from "./PersonalAccountSettings";
 import { ConnectedPlayerPreferences } from "./ConnectedPlayerPreferences";
-import { PlayerContactForm } from "@/components/player/PlayerContactForm";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { greetingName } from "@/lib/auth/greeting-name";
 import { getMyPlayerContact } from "@/lib/data/services/player-contact";
 import { ConnectedInvitations } from "./ConnectedInvitations";
 import { PlayerInvitationsInbox } from "./PlayerInvitationsInbox";
@@ -32,10 +33,13 @@ export async function PlayerWorkspace({ locale, section = "overview" }: { locale
   const t = await getTranslations({ locale, namespace: "dashboard" });
   const bookings = section === "overview" || section === "bookings" ? await getAccountBookings(session) : undefined;
   const avatarUrl = section === "settings" && session.username ? (await getAvatarUrls([session.username])).get(session.username) : null;
+  const greeting = greetingName(session.displayName);
+  const accountEmail = section === "settings" ? (await (await createSupabaseServerClient())?.auth.getUser())?.data.user?.email ?? "" : "";
+  const contact = section === "settings" ? await getMyPlayerContact().catch(() => null) : null;
   const label = section === "profile" ? "my_profile" : section;
   return <DashboardLayout connected>
     <div className="space-y-6">
-      <SportsHero image={section === "overview" ? SITE_IMAGES.playerWelcome : undefined} eyebrow={`PlayFinder AI / ${t(`sidebar.${label}`)}`} title={section === "overview" ? t("design.welcome", { name: session.displayName ?? "" }) : t(`sidebar.${label}`)}
+      <SportsHero image={section === "overview" ? SITE_IMAGES.playerWelcome : undefined} eyebrow={`PlayFinder AI / ${t(`sidebar.${label}`)}`} title={section === "overview" ? greeting ? t("design.welcome", { name: greeting }) : t("design.welcome_no_name") : t(`sidebar.${label}`)}
         description={t(section === "overview" ? "design.subtitle" : "design.section_subtitle")}>
         <Link className="sports-action" href={`/${locale}/discover`}>{t("design.find_venue")} <span className="ml-3" aria-hidden="true">↗︎</span></Link>
         {section === "overview" && <Link className="inline-flex min-h-11 items-center rounded-lg border border-white/30 px-4 text-sm font-semibold text-white hover:bg-white/10" href={`/${locale}/dashboard/profile`}>{t("design.edit_sports")}</Link>}
@@ -64,12 +68,11 @@ export async function PlayerWorkspace({ locale, section = "overview" }: { locale
         })}
       </div>}
       {section === "notifications" && <ConnectedCommunityNotifications locale={locale} />}
-      {section === "settings" && <PersonalAccountSettings name={session.displayName ?? ""} avatarUrl={avatarUrl} username={session.username} />}
+      {section === "settings" && <PersonalAccountSettings name={session.displayName ?? ""} avatarUrl={avatarUrl} username={session.username} personal={{ email: accountEmail, contact }} />}
       {section === "profile" && <section className="rounded-2xl border border-border-subtle bg-bg-surface p-6"><h2 className="text-h2">{t("sections.profile")}</h2><ConnectedPlayerPreferences locale={locale} />
         {session.username && <Link className="mt-5 inline-flex min-h-11 items-center font-semibold text-brand-primary hover:underline" href={`/${locale}/players/${encodeURIComponent(session.username)}`}>{t("sidebar.my_profile")} ↗︎</Link>}
       </section>}
       {section === "matches" && <><PlayerInvitationsInbox locale={locale} /><ConnectedInvitations locale={locale} /><PlayerMatchCards locale={locale} /></>}
-      {section === "profile" && <section className="rounded-2xl border border-border-subtle bg-bg-surface p-6"><PlayerContactForm initial={await getMyPlayerContact().catch(() => null)} /></section>}
       {section === "favourites" && <section className="flex flex-col items-center gap-4 rounded-2xl border border-border-subtle bg-bg-surface p-10 text-center shadow-sm">
         <span aria-hidden="true" className="relative block size-40 overflow-hidden rounded-2xl bg-brand-accent-subtle">
           <SiteImage src={SITE_IMAGES.favourites} sizes="160px" />

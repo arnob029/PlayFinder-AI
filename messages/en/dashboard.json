@@ -54,6 +54,7 @@
   },
   "design": {
     "welcome": "Ready to play, {name}?",
+    "welcome_no_name": "Ready to play?",
     "subtitle": "Your sports life, all in one place. Find your next game and keep track of the moments that matter.",
     "section_subtitle": "Your account. Your activity. Everything you need for your next game.",
     "find_venue": "Find a venue",

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { greetingName } from "@/lib/auth/greeting-name";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -144,7 +145,7 @@ export function PlayerDashboardContent({ accountBookings, section = "overview" }
   return (
     <DashboardLayout>
       <div className="space-y-8">
-        <SportsHero eyebrow={`PlayFinder AI / ${t("title")}`} title={section === "overview" ? t("design.welcome", { name: store.playerProfile.displayName }) : t(`sidebar.${section === "profile" ? "my_profile" : section}`)} description={t("design.subtitle")}>
+        <SportsHero eyebrow={`PlayFinder AI / ${t("title")}`} title={section === "overview" ? greetingName(store.playerProfile.displayName) ? t("design.welcome", { name: greetingName(store.playerProfile.displayName) }) : t("design.welcome_no_name") : t(`sidebar.${section === "profile" ? "my_profile" : section}`)} description={t("design.subtitle")}>
           <Link className="sports-action" href={`/${locale}/discover`}>{t("design.find_venue")} ?</Link>
           <Link className="inline-flex min-h-11 items-center rounded-lg border border-white/30 px-4 text-sm font-semibold text-white hover:bg-white/10" href={`/${locale}/players/${session.username}`}>{t("sidebar.my_profile")}</Link>
           <button type="button" onClick={() => setRole("guest")} className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-white hover:underline">{t("actions.logout")}</button>

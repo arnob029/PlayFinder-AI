@@ -9,6 +9,9 @@ import { getConnectedPlayer, listConnectedPlayers, PLAYER_SKILLS, type Connected
 import { BANGLADESH_DIVISIONS, findDistrictBySlugOrName, SPORT_POSITIONS_BY_SPORT } from "@/lib/data/bangladesh-locations";
 import type { AppLocale } from "@/lib/i18n/config";
 import { CompatibilityEstimator } from "./CompatibilityEstimator";
+import { CompatibilityProvider } from "./CompatibilityProvider";
+import { getPlayerBrief } from "@/lib/ai/compatibility";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { SITE_IMAGES } from "@/lib/assets/site-images";
 import { SportsHero, PlayerInitials } from "@/components/ui/SportsHero";
 import { getAccountSession } from "@/lib/auth/account-session";
@@ -76,6 +79,9 @@ export async function ConnectedPlayerDirectory({ locale, searchParams }: {
   const district = districts.find((entry) => entry.slug === query.district)?.slug ?? "";
   const after = typeof query.after === "string" ? query.after : "";
   const booking = typeof query.booking === "string" && isUuid(query.booking) ? query.booking : "";
+  const [session, supabase] = await Promise.all([getAccountSession(), createSupabaseServerClient()]);
+  const viewer = supabase && session.isAuthenticated && !session.isMockSession && session.role === "player" && session.username
+    ? await getPlayerBrief(supabase, session.username).catch(() => null) : null;
   const profileHref = (username: string) => {
     const params = new URLSearchParams();
     if (sport) params.set("sport", sport);
@@ -86,8 +92,10 @@ export async function ConnectedPlayerDirectory({ locale, searchParams }: {
   if (!result) return (
     <main className="mx-auto max-w-5xl space-y-5 px-4 py-8">
       <SportsHero eyebrow="PlayFinder AI" title={t("discovery.page_title")} description={t("discovery.subtitle")} />
-      <PlayerRecommendations locale={locale} manual={<ErrorBanner message={t("discovery.error")} />} />
-      <CompatibilityEstimator locale={locale} />
+      <CompatibilityProvider>
+        <PlayerRecommendations locale={locale} manual={<ErrorBanner message={t("discovery.error")} />} />
+        <CompatibilityEstimator locale={locale} viewer={viewer} />
+      </CompatibilityProvider>
     </main>
   );
   const { players, nextCursor } = result;
@@ -104,6 +112,7 @@ export async function ConnectedPlayerDirectory({ locale, searchParams }: {
   return (
     <main className="mx-auto max-w-5xl space-y-5 px-4 py-8">
       <SportsHero eyebrow="PlayFinder AI" title={t("discovery.page_title")} description={t("discovery.subtitle")} />
+      <CompatibilityProvider>
       <PlayerRecommendations locale={locale} booking={booking} manual={<><form method="get" action={`/${locale}/players`} className="grid items-end gap-4 rounded-2xl border border-border-subtle bg-bg-surface p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-3">
         {booking && <input type="hidden" name="booking" value={booking} />}
         <Input name="search" type="search" maxLength={100} label={t("discovery.search_label")} defaultValue={search} />
@@ -149,7 +158,8 @@ export async function ConnectedPlayerDirectory({ locale, searchParams }: {
         {nextCursor && <Link href={pageUrl(nextCursor)} className="rounded-full bg-brand-accent px-5 py-2.5 text-sm font-semibold text-brand-primary hover:brightness-95">{t("connected.next_page")}</Link>}
       </nav>
       </>} />
-      <CompatibilityEstimator locale={locale} />
+      <CompatibilityEstimator locale={locale} viewer={viewer} />
+      </CompatibilityProvider>
     </main>
   );
 }
