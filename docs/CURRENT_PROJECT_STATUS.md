@@ -93,6 +93,9 @@ The newer [Phase 1.5 discovery](./SUPABASE_PHASE_1_5_STAGING_READ_ONLY_DISCOVERY
 
 ---
 
+## Generated contact numbers retired on staging (2026-12-23)
+The 1,454 project-generated Player contact numbers were removed from staging (`buoijjanorijrzdrpkcc`) with the owner's request; staging holds 0 `player_contacts` rows, all 1,464 profiles and the one genuine `private_phone` are unchanged, and production was untouched. Contact features remain available for Players who enter their own number.
+
 ## Turf booking and payment demonstration (2026-12-23; released to staging 2026-12-24)
 Booking → payment (demo simulation or ShurjoPay sandbox) → confirmation → existing Find Players → existing invitation is implemented and verified on the disposable local stack. Migration 030 was applied to staging on 2026-12-24 (ledger 001–030; production untouched). Remaining before any ShurjoPay use: ShurjoPay sandbox credentials plus `SUPABASE_SERVICE_ROLE_KEY` as server-only environment variables; a live sandbox test (the integration was exercised against a local test double only).
 

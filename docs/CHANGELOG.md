@@ -5,6 +5,9 @@ All meaningful project changes are recorded here in reverse chronological order.
 **Format:**
 
 ```
+## 2026-12-23 — Generated player contact numbers retired on staging
+- With the project owner's request, the 1,454 project-generated Player contact rows (`player_contacts.source = 'project_generated'`, the temporary `+88012XXXXXXXX` numbers) were removed from the **staging** project only (`buoijjanorijrzdrpkcc`), using the existing reviewed `tools/player-contacts/retire-generated-contacts.sql` (rehearsed first: rolled back, report showed 1,454 removed, nothing else changed; then run in commit mode). No profile, account or other contact row was deleted; the single genuine `profiles.private_phone` value was not touched and matched no generated number. Staging now has 0 contact rows, so generated Players show "Not shared" and no phone or WhatsApp button. Production was not accessed. No application or SQL source files changed.
+
 ## 2026-12-24 — Migration 030 applied to staging; Player search and hover polish
 - **Migration 030 applied to staging only** (`buoijjanorijrzdrpkcc`) with the project owner's approval, SHA-256 `567e490799dafce516d681f6d45d1732e9bb4858c8e6d6dc319a34f77bda4f61`. A read-only dry run listed 030 as the sole pending migration; the staging ledger now holds exactly 001–030 and read-only checks confirmed the table, RLS policy, triggers, check constraint, function grants and `demo_payments_enabled = true`. Staging held no bookings or invitations. Production was not touched.
 - **Manual Player search** no longer reloads the page: `ManualPlayerSearch` turns the form submit into a client-side navigation so only the results update (loading indicator, Back/Forward supported, plain GET fallback without JavaScript).
